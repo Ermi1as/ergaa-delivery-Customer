@@ -1,13 +1,13 @@
 {
-  "name": "Ergaa Delivery — Platform Admin",
-  "short_name": "Ergaa Admin",
+  "name": "Ergaa Delivery — Customer",
+  "short_name": "Ergaa Customer",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#091738",
   "theme_color": "#091738",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%234f46e5'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='76' fill='%23ffffff'%3EER%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230f2557'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='76' fill='%23ffffff'%3EER%3C/text%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml"
     }

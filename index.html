@@ -6,18 +6,18 @@
   <meta name="theme-color" content="#091738" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Ergaa Delivery — Platform Admin Console</title>
+  <title>Ergaa Delivery — Customer App</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23091738'/%3E%3Cstop offset='1' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Cpath d='M60 24l32 14v24c0 21-13 38-32 44-19-6-32-23-32-44V38z' fill='none' stroke='%23fff' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M47 61l9 9 18-18' fill='none' stroke='%2338bdf8' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230f2557'/%3E%3Cstop offset='1' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Cpath d='M30 74h52l10-22H42z' fill='none' stroke='%23fff' stroke-width='7' stroke-linejoin='round'/%3E%3Ccircle cx='44' cy='86' r='7' fill='%2338bdf8'/%3E%3Ccircle cx='78' cy='86' r='7' fill='%2338bdf8'/%3E%3Cpath d='M24 44h16l6 30' fill='none' stroke='%2338bdf8' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --navy-950: #050d24;
       --navy-900: #091738;
       --navy-800: #0f2557;
+      --navy-700: #17377d;
       --blue-600: #1d4ed8;
-      --indigo-600: #4f46e5;
+      --blue-500: #2563eb;
+      --sky-400: #38bdf8;
       --emerald-600: #059669;
-      --emerald-700: #047857;
       --emerald-50: #ecfdf5;
       --amber-600: #d97706;
       --amber-50: #fffbeb;
@@ -30,6 +30,7 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --radius-lg: 18px;
+      --radius-md: 13px;
       --shadow: 0 6px 20px rgba(15, 37, 87, 0.06);
       --app-scale: 1;
       --phone-max: 480px;
@@ -53,31 +54,41 @@
     /* ---------- Auth Screen (Mobile Frame) ---------- */
     .auth-screen {
       min-height: 100dvh;
-      background: linear-gradient(160deg, var(--navy-950) 0%, var(--navy-800) 52%, var(--indigo-600) 100%);
+      background: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-800) 52%, var(--blue-600) 100%);
       display: flex; align-items: center; justify-content: center; padding: 20px 16px;
     }
     .auth-screen.hidden { display: none; }
     .auth-card {
       width: 100%; max-width: 420px; background: var(--card); border-radius: 24px;
-      padding: 24px 20px; box-shadow: 0 22px 48px rgba(5, 13, 36, 0.4);
+      padding: 24px 20px; box-shadow: 0 22px 48px rgba(5, 13, 36, 0.35);
     }
     .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
     .brand-badge {
       width: 48px; height: 48px; border-radius: 15px;
-      background: linear-gradient(135deg, var(--navy-800), var(--indigo-600));
-      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.05rem;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+      background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.15rem;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
     }
-    .brand-title { font-size: 1.2rem; font-weight: 800; color: var(--navy-900); }
+    .brand-title { font-size: 1.22rem; font-weight: 800; color: var(--navy-900); }
     .brand-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: #eff4fc; padding: 4px; border-radius: 12px; margin-bottom: 16px;
+    }
+    .auth-tab {
+      border: none; background: transparent; padding: 9px;
+      font-weight: 700; font-size: 0.85rem; color: var(--muted); border-radius: 9px; cursor: pointer;
+    }
+    .auth-tab.active { background: #fff; color: var(--navy-800); box-shadow: 0 2px 8px rgba(15, 37, 87, 0.1); }
 
     .field { margin-bottom: 13px; }
     .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--navy-800); margin-bottom: 5px; }
     .field input, .field select, .field textarea {
       width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
-      border-radius: 12px; font-size: 0.9rem; color: var(--text); background: #f8fafd; outline: none;
+      border-radius: 12px; font-size: 0.92rem; color: var(--text); background: #f8fafd; outline: none;
     }
-    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--indigo-600); background: #fff; }
+    .field input:focus, .field select:focus { border-color: var(--blue-500); background: #fff; }
 
     .pw-wrap { position: relative; }
     .pw-toggle {
@@ -87,38 +98,15 @@
 
     .btn-primary {
       width: 100%; border: none; border-radius: 13px; padding: 13px;
-      background: linear-gradient(135deg, var(--navy-800), var(--indigo-600));
-      color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.24);
+      background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
+      color: #fff; font-weight: 700; font-size: 0.94rem; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-emerald {
-      width: 100%; border: none; border-radius: 13px; padding: 12px;
-      background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700));
-      color: #fff; font-weight: 800; font-size: 0.9rem; cursor: pointer;
-    }
-    .btn-danger {
-      width: 100%; border: none; border-radius: 13px; padding: 12px;
-      background: linear-gradient(135deg, var(--rose-600), #be123c);
-      color: #fff; font-weight: 800; font-size: 0.9rem; cursor: pointer;
-    }
     .btn-secondary {
       width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px;
-      background: #fff; color: var(--navy-800); font-weight: 700; font-size: 0.85rem; cursor: pointer; margin-top: 8px;
+      background: #fff; color: var(--navy-800); font-weight: 700; font-size: 0.86rem; cursor: pointer; margin-top: 8px;
     }
-
-    .btn-grid-2 {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
-    }
-    .btn-mob {
-      width: 100%; border: 1.5px solid var(--border); border-radius: 11px; padding: 10px 8px;
-      background: #fff; color: var(--navy-800); font-weight: 700; font-size: 0.78rem;
-      cursor: pointer; text-align: center;
-    }
-    .btn-mob.primary { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
-    .btn-mob.emerald { background: var(--emerald-600); color: #fff; border-color: var(--emerald-600); }
-    .btn-mob.danger { background: #fff1f2; color: var(--rose-600); border-color: #fecdd3; }
-
     .otp-box {
       background: #f0f6ff; border: 1.5px dashed #93c5fd; border-radius: 14px;
       padding: 14px; margin-bottom: 14px; text-align: center;
@@ -129,13 +117,13 @@
     .pin-lock-overlay {
       position: fixed; inset: 0; z-index: 120;
       max-width: var(--phone-max); margin: 0 auto;
-      background: linear-gradient(160deg, var(--navy-950), var(--navy-800));
+      background: linear-gradient(160deg, var(--navy-900), var(--navy-800));
       display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .pin-lock-overlay.open { display: flex; }
     .pin-lock-card {
       width: 100%; max-width: 360px; background: #fff; border-radius: 22px;
-      padding: 24px 20px; text-align: center; box-shadow: 0 20px 44px rgba(0,0,0,0.4);
+      padding: 24px 20px; text-align: center; box-shadow: 0 20px 44px rgba(0,0,0,0.35);
     }
 
     /* ---------- App Shell (Centered Mobile Viewport) ---------- */
@@ -144,58 +132,98 @@
 
     .topbar {
       position: sticky; top: 0; z-index: 30;
-      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
       color: #fff; padding: 12px 14px;
-      box-shadow: 0 4px 18px rgba(5, 13, 36, 0.25);
+      box-shadow: 0 4px 18px rgba(9, 23, 56, 0.2);
     }
     .topbar-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .role-badge {
+    .loc-pill {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 7px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
-      white-space: nowrap;
+      padding: 7px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%;
     }
     .sync-chip {
       font-size: 0.72rem; font-weight: 700; padding: 6px 11px; border-radius: 999px;
       background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35);
-      cursor: pointer; white-space: nowrap;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
 
     .container { padding: 12px 14px 24px; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* KPI Strip */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy-800) 0%, var(--blue-600) 100%);
+      color: #fff; border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
-    .kpi-card {
-      background: #fff; border-radius: 14px; padding: 11px 6px;
-      border: 1px solid var(--border); box-shadow: var(--shadow); text-align: center;
+    .hero-card h2 { font-size: 1.08rem; font-weight: 800; margin-bottom: 4px; }
+    .hero-card p { font-size: 0.79rem; color: #dbeafe; line-height: 1.4; }
+    .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .hero-btn {
+      border: none; border-radius: 11px; padding: 10px 10px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center;
     }
-    .kpi-val { font-size: 0.94rem; font-weight: 800; color: var(--navy-900); }
-    .kpi-lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .hero-btn.light { background: #fff; color: var(--navy-800); }
+    .hero-btn.ghost { background: rgba(255, 255, 255, 0.18); color: #fff; }
 
-    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 10px; }
+    .search-bar {
+      display: flex; align-items: center; gap: 8px; background: #fff;
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 13px; margin-bottom: 10px;
+    }
+    .search-bar input { border: none; outline: none; width: 100%; font-size: 0.88rem; background: transparent; }
+
+    .cat-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex-shrink: 0; border: 1.5px solid var(--border); background: #fff; color: var(--navy-800);
+      padding: 7px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .cat-chip.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 10px; }
     .sec-head h3 { font-size: 0.96rem; font-weight: 800; color: var(--navy-900); }
+    .sec-head span { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
 
-    .card {
+    .store-card {
+      background: var(--card); border-radius: var(--radius-lg); padding: 14px;
+      margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .store-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .store-name { font-size: 0.98rem; font-weight: 800; color: var(--navy-900); }
+    .store-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .rating-badge {
+      background: var(--emerald-50); color: var(--emerald-600);
+      font-size: 0.73rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; flex-shrink: 0;
+    }
+
+    .item-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px; border-radius: 12px; background: #f8fafd; border: 1px solid #edf2f7;
+    }
+    .item-info h4 { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .item-info p { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .item-price { font-size: 0.82rem; font-weight: 800; color: var(--navy-800); margin-top: 4px; }
+
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .qty-btn {
+      width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border);
+      background: #fff; color: var(--navy-800); font-weight: 800; font-size: 1rem; cursor: pointer;
+    }
+    .qty-btn.add {
+      background: var(--navy-800); color: #fff; border-color: var(--navy-800);
+      width: auto; padding: 0 13px; font-size: 0.78rem;
+    }
+
+    /* Order Tracking & History Cards */
+    .order-card {
       background: #fff; border-radius: var(--radius-lg); padding: 14px;
       margin-bottom: 12px; border: 1px solid var(--border); box-shadow: var(--shadow);
     }
-    .card.dispute-alert { border: 2px solid var(--rose-600); }
-    .card.verified-ok { border-left: 4px solid var(--emerald-600); }
-
-    .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
-    .filter-strip::-webkit-scrollbar { display: none; }
-    .chip-btn {
-      flex-shrink: 0; border: 1.5px solid var(--border); background: #fff; color: var(--navy-800);
-      padding: 7px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
-    }
-    .chip-btn.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
-
     .status-pill {
       display: inline-block; padding: 4px 9px; border-radius: 999px;
       font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
@@ -203,19 +231,29 @@
     .st-pending { background: var(--amber-50); color: var(--amber-600); }
     .st-accepted, .st-picked_up, .st-on_the_way { background: #eff6ff; color: var(--blue-600); }
     .st-delivered { background: var(--emerald-50); color: var(--emerald-600); }
-    .st-cancelled, .st-disputed { background: var(--rose-50); color: var(--rose-600); }
+    .st-cancelled { background: var(--rose-50); color: var(--rose-600); }
 
-    .meta-box {
-      background: #f8fafd; border: 1px solid #edf2f7; border-radius: 12px;
-      padding: 10px 12px; margin: 9px 0; display: grid; gap: 5px; font-size: 0.8rem;
+    .timeline {
+      margin: 12px 0; padding-left: 14px; border-left: 2px solid #cbd5e1;
+      display: grid; gap: 8px;
     }
+    .tl-step { font-size: 0.79rem; color: var(--muted); position: relative; }
+    .tl-step.done { color: var(--navy-900); font-weight: 700; }
+    .tl-step::before {
+      content: ""; width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1;
+      position: absolute; left: -19.5px; top: 4px;
+    }
+    .tl-step.done::before { background: var(--emerald-600); }
 
-    .audit-banner {
-      margin-top: 8px; padding: 9px 11px; border-radius: 11px; font-size: 0.78rem; font-weight: 700;
+    /* Payment Selector */
+    .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pay-option {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px;
+      background: #f8fafd; cursor: pointer; text-align: left;
     }
-    .audit-banner.ok { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid #a7f3d0; }
-    .audit-banner.warn { background: var(--rose-50); color: var(--rose-600); border: 1px solid #fecdd3; }
-    .audit-banner.wait { background: var(--amber-50); color: var(--amber-600); border: 1px solid #fde68a; }
+    .pay-option.active { border-color: var(--blue-600); background: #eff6ff; }
+    .pay-option strong { display: block; font-size: 0.82rem; color: var(--navy-900); }
+    .pay-option span { font-size: 0.7rem; color: var(--muted); }
 
     /* ---------- BK-Style Settings Groups & Rows ---------- */
     .settings-group {
@@ -260,7 +298,7 @@
     .switch input:checked + .slider { background: var(--navy-800); }
     .switch input:checked + .slider:before { transform: translateX(20px); }
 
-    /* ---------- Mobile Bottom Navigation Bar (4 Tabs Pinned to Phone Width) ---------- */
+    /* ---------- Mobile Bottom Navigation Bar (Pinned to Phone Width) ---------- */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -300,7 +338,7 @@
       color: var(--navy-800);
       background: #eef4ff;
     }
-    .nav-badge {
+    .cart-badge {
       position: absolute;
       top: 4px;
       right: calc(50% - 18px);
@@ -334,7 +372,7 @@
       font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center;
     }
-    .option-pill-btn.active { border-color: var(--indigo-600); background: #eff6ff; color: var(--indigo-600); }
+    .option-pill-btn.active { border-color: var(--blue-600); background: #eff6ff; color: var(--blue-600); }
 
     .toast {
       position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
@@ -350,193 +388,251 @@
   <!-- ==================== PIN LOCK SCREEN ==================== -->
   <div id="pinLockOverlay" class="pin-lock-overlay">
     <div class="pin-lock-card">
-      <div class="brand-badge" style="margin:0 auto 12px;">AD</div>
-      <h3 style="font-size:1.1rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;">Admin Security PIN</h3>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">Enter your 4-digit PIN to unlock Ergaa Admin Console</p>
+      <div class="brand-badge" style="margin:0 auto 12px;">ER</div>
+      <h3 style="font-size:1.1rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;" data-i18n="enterPinTitle">Enter App PIN</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock Ergaa Delivery</p>
       <div class="field">
         <input type="password" id="unlockPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="••••" />
       </div>
-      <button type="button" class="btn-primary" id="unlockPinBtn">Unlock Console</button>
+      <button type="button" class="btn-primary" id="unlockPinBtn" data-i18n="unlockBtn">Unlock</button>
     </div>
   </div>
 
-  <!-- ==================== ADMIN AUTH SCREEN ==================== -->
+  <!-- ==================== AUTH SCREEN ==================== -->
   <section id="authScreen" class="auth-screen">
     <div class="auth-card">
       <div class="brand-row">
-        <div class="brand-badge">AD</div>
+        <div class="brand-badge">ER</div>
         <div>
-          <div class="brand-title">Ergaa Platform Admin</div>
-          <div class="brand-sub">Post Shops &amp; Services • Audit &amp; Verify Deliveries</div>
+          <div class="brand-title">Ergaa Delivery</div>
+          <div class="brand-sub">Customer App — Food, Groceries, Pharmacy &amp; Express Parcel</div>
         </div>
       </div>
 
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabSignIn">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUp">Create Account</button>
+      </div>
+
       <form id="authForm">
-        <div class="field">
-          <label for="authName">Owner / Admin Name</label>
-          <input type="text" id="authName" placeholder="e.g., Betel Adama (Owner)" />
+        <div class="field" id="nameField" style="display:none;">
+          <label for="authName">Full Name</label>
+          <input type="text" id="authName" placeholder="e.g., Abebe Kebede" />
         </div>
         <div class="field">
-          <label for="authEmail">Admin Email Address</label>
-          <input type="email" id="authEmail" required placeholder="admin@ergaadelivery.com" />
+          <label for="authEmail">Email Address</label>
+          <input type="email" id="authEmail" required placeholder="you@example.com" />
+        </div>
+        <div class="field" id="phoneField" style="display:none;">
+          <label for="authPhone">Phone Number (Ethiopia)</label>
+          <input type="tel" id="authPhone" placeholder="+251 9XX XXX XXX" />
         </div>
         <div class="field">
-          <label for="authPassword">Admin Password</label>
+          <label for="authPassword">Password</label>
           <div class="pw-wrap">
             <input type="password" id="authPassword" required minlength="6" placeholder="Minimum 6 characters" style="padding-right:54px;" />
             <button type="button" class="pw-toggle" id="togglePwBtn">Show</button>
           </div>
         </div>
-        <div class="field" style="display:flex; align-items:center; gap:8px;">
-          <input type="checkbox" id="requireOtpChk" style="width:auto;" />
-          <label for="requireOtpChk" style="margin:0; font-weight:600; color:var(--muted);">Verify login with 6-digit EmailJS OTP</label>
-        </div>
-        <button type="submit" class="btn-primary" id="authSubmitBtn">Open Admin Console</button>
+        <button type="submit" class="btn-primary" id="authSubmitBtn">Sign In</button>
       </form>
 
       <div id="otpSection" style="display:none; margin-top:12px;">
         <div class="otp-box">
           <div style="font-size:0.82rem; font-weight:700; color:var(--navy-800); margin-bottom:6px;">
-            Enter 6-Digit Admin Verification Code
+            Enter 6-Digit Email Verification Code
           </div>
           <div style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;" id="otpHintText">
-            Sent to admin email
+            Sent to your email inbox
           </div>
           <input type="text" id="otpCodeInput" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
         </div>
-        <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Enter Console</button>
+        <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Enter App</button>
+        <button type="button" class="btn-secondary" id="resendOtpBtn">Resend Verification Code</button>
         <button type="button" class="btn-secondary" id="cancelOtpBtn">Back</button>
       </div>
     </div>
   </section>
 
-  <!-- ==================== MAIN ADMIN CONSOLE ==================== -->
+  <!-- ==================== MAIN CUSTOMER APP ==================== -->
   <div id="appShell" class="app-shell">
     <header class="topbar">
       <div class="topbar-row">
-        <div class="role-badge">
-          <span>🛡️</span>
-          <span>Ergaa Admin Console</span>
+        <div class="loc-pill" id="changeCityBtn">
+          <span>📍</span>
+          <span id="activeCityLabel">Adama — Bole / Franco</span>
+          <span>▾</span>
         </div>
-        <button type="button" class="sync-chip" id="cloudSyncChip">Live Synced</button>
+        <button type="button" class="sync-chip" id="cloudSyncChip">Cloud Synced</button>
       </div>
     </header>
 
     <main class="container">
-      <!-- Platform KPI Strip -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-val" id="kpiTotalOrders">0</div>
-          <div class="kpi-lbl">Total Orders</div>
+      <!-- TAB 1: HOME / MARKETPLACE -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="hero-card">
+          <h2 data-i18n="heroTitle">Ergaa Fast Delivery to Your Door</h2>
+          <p data-i18n="heroSub">Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.</p>
+          <div class="hero-actions">
+            <button type="button" class="hero-btn light" id="openParcelModalBtn" data-i18n="sendParcelBtn">📦 Express Parcel</button>
+            <button type="button" class="hero-btn ghost" id="jumpOrdersBtn" data-i18n="trackOrderBtn">Track Order</button>
+          </div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-val" id="kpiDisputedCount" style="color:var(--rose-600);">0</div>
-          <div class="kpi-lbl">To Audit / Dispute</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-val" id="kpiGrossVolume">0 ETB</div>
-          <div class="kpi-lbl">Gross Volume</div>
-        </div>
-      </div>
 
-      <!-- TAB 1: TRACE ORDERS & AUDIT DELIVERY RECEIPT -->
-      <section id="tab-orders" class="tab-panel active">
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="search" id="searchInput" placeholder="Search restaurants, groceries, medicine, items..." />
+        </div>
+
+        <div class="cat-strip" id="categoryStrip">
+          <button type="button" class="cat-chip active" data-cat="All">All</button>
+          <button type="button" class="cat-chip" data-cat="Food">🍽️ Food</button>
+          <button type="button" class="cat-chip" data-cat="Groceries">🛒 Groceries</button>
+          <button type="button" class="cat-chip" data-cat="Pharmacy">💊 Pharmacy</button>
+          <button type="button" class="cat-chip" data-cat="Copy & Print">🖨️ Copy &amp; Print</button>
+        </div>
+
         <div class="sec-head">
-          <h3>Trace Orders &amp; Delivery Audit</h3>
-          <button type="button" id="refreshAllBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Sync Now</button>
+          <h3 data-i18n="nearbyStores">Nearby Stores &amp; Providers</h3>
+          <span id="storeCountLabel">4 open now</span>
         </div>
 
-        <div class="filter-strip" id="orderFilterStrip">
-          <button type="button" class="chip-btn active" data-filter="all">All Orders</button>
-          <button type="button" class="chip-btn" data-filter="delivered">Delivered (Audit)</button>
-          <button type="button" class="chip-btn" data-filter="disputed">Not Received / Dispute</button>
-          <button type="button" class="chip-btn" data-filter="active">In Transit</button>
-          <button type="button" class="chip-btn" data-filter="pending">Pending</button>
-        </div>
-
-        <div id="adminOrdersContainer"></div>
+        <div id="storesContainer"></div>
       </section>
 
-      <!-- TAB 2: POST ITEMS FOR SHOPS & SERVICES (Syncs to ergaa_catalog_feed) -->
-      <section id="tab-catalog" class="tab-panel">
+      <!-- TAB 2: CART & CHECKOUT -->
+      <section id="tab-cart" class="tab-panel">
         <div class="sec-head">
-          <h3>Post Shop &amp; Service Items</h3>
-          <span style="font-size:0.75rem; color:var(--muted);" id="catalogCountLabel">4 shops</span>
+          <h3 data-i18n="yourCart">Your Ergaa Cart</h3>
+          <button type="button" id="clearCartBtn" style="border:none;background:none;color:var(--rose-600);font-weight:700;font-size:0.8rem;cursor:pointer;">Clear</button>
         </div>
 
-        <div class="btn-grid-2" style="margin-top:0; margin-bottom:12px;">
-          <button type="button" class="btn-primary" id="addStoreModalBtn" style="padding:11px;">+ Post Shop / Service</button>
-          <button type="button" class="btn-emerald" id="publishCatalogBtn" style="padding:11px;">☁️ Publish Live to App</button>
-        </div>
+        <div id="cartItemsContainer"></div>
 
-        <div id="catalogAdminContainer"></div>
+        <div id="checkoutCard" class="store-card" style="display:none;">
+          <div class="field">
+            <label for="deliveryAddressInput">Drop-off Address &amp; Landmark</label>
+            <input type="text" id="deliveryAddressInput" placeholder="e.g., Adama, Kebele 04, near German Hotel" />
+          </div>
+          <div class="field">
+            <label for="deliveryPhoneInput">Receiver Phone Number</label>
+            <input type="tel" id="deliveryPhoneInput" placeholder="+251 9XX XXX XXX" />
+          </div>
+          <div class="field">
+            <label for="deliveryNoteInput">Rider Instructions (Optional)</label>
+            <input type="text" id="deliveryNoteInput" placeholder="Call on arrival at the main gate" />
+          </div>
+
+          <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--navy-800);margin-bottom:6px;">Payment Method</label>
+          <div class="pay-grid" id="paymentMethodGrid">
+            <button type="button" class="pay-option active" data-pay="Telebirr">
+              <strong>Telebirr SuperApp</strong>
+              <span>Instant mobile transfer</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="CBE Mobile">
+              <strong>CBE Mobile Banking</strong>
+              <span>Commercial Bank transfer</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="Cash on Delivery">
+              <strong>Cash on Delivery</strong>
+              <span>Pay rider at drop-off</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="Chapa / Card">
+              <strong>Chapa / Wallet</strong>
+              <span>Online checkout</span>
+            </button>
+          </div>
+
+          <div class="field" id="txRefField">
+            <label for="paymentRefInput">Payment Reference / FT Number (Optional)</label>
+            <input type="text" id="paymentRefInput" placeholder="e.g., FT26335XXXX or Telebirr Ref" />
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:10px; display:grid; gap:6px; font-size:0.85rem;">
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--muted);">Items Subtotal</span>
+              <strong id="subTotalText">0.00 ETB</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--muted);">Delivery Fee</span>
+              <strong id="deliveryFeeText">60.00 ETB</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:1rem; color:var(--navy-900); margin-top:4px;">
+              <strong>Total Payable</strong>
+              <strong id="grandTotalText">0.00 ETB</strong>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="placeOrderBtn" style="margin-top:14px;">Place Delivery Order</button>
+        </div>
       </section>
 
-      <!-- TAB 3: CLOUD DATABASE & EMAILJS SUPPORT -->
-      <section id="tab-cloud" class="tab-panel">
+      <!-- TAB 3: LIVE ORDERS & TRACKING -->
+      <section id="tab-orders" class="tab-panel">
         <div class="sec-head">
-          <h3>Support &amp; EmailJS Resolution</h3>
-          <span style="font-size:0.74rem; color:var(--muted);"><code>service_44bl0ou</code></span>
+          <h3 data-i18n="myOrdersTitle">My Orders &amp; Live Status</h3>
+          <button type="button" id="refreshOrdersBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Refresh</button>
         </div>
-
-        <div class="card">
-          <div class="field">
-            <label for="supRecipientEmail">Customer or Rider Email</label>
-            <input type="email" id="supRecipientEmail" placeholder="user@example.com" />
-          </div>
-          <div class="field">
-            <label for="supRecipientName">Recipient Name</label>
-            <input type="text" id="supRecipientName" placeholder="Name" />
-          </div>
-          <div class="field">
-            <label for="supMessageCode">Audit / Resolution Reference Code</label>
-            <input type="text" id="supMessageCode" placeholder="e.g., AUDIT-ERG-283507-RESOLVED" />
-          </div>
-          <button type="button" class="btn-primary" id="sendSupportEmailBtn">Send Email via EmailJS</button>
-        </div>
-
-        <div class="sec-head">
-          <h3>Supabase Rows (<code>galmee_user_data</code>)</h3>
-          <button type="button" id="reloadDbRowsBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Reload</button>
-        </div>
-        <div class="card" style="padding:10px 12px;">
-          <input type="search" id="dbSearchInput" placeholder="Filter keys (ergaa_customer:, ergaa_provider:, ergaa_orders_feed)..." style="width:100%;border:none;outline:none;font-size:0.85rem;background:transparent;" />
-        </div>
-        <div id="dbRowsContainer"></div>
+        <div id="ordersContainer"></div>
       </section>
 
-      <!-- TAB 4: SETTINGS (Matches BK Ledger / Customer / Provider Settings) -->
+      <!-- TAB 4: FULL SETTINGS -->
       <section id="tab-settings" class="tab-panel">
         <div class="settings-group">
-          <div class="settings-group-label">PLATFORM OWNER PROFILE</div>
-          <div style="font-size:0.84rem; color:var(--text); display:grid; gap:4px;">
-            <div><strong>Admin:</strong> <span id="adminProfileName">Owner</span></div>
-            <div><strong>Email:</strong> <span id="adminProfileEmail">-</span></div>
-            <div><strong>Cloud Feed:</strong> <code>ergaa_orders_feed</code> &amp; <code>ergaa_catalog_feed</code></div>
+          <div class="settings-group-label" data-i18n="deliveryAddressSec">DELIVERY PROFILE &amp; ADDRESS</div>
+          <div style="margin-bottom:10px;">
+            <div style="font-size:1rem; font-weight:800; color:var(--navy-900);" id="profileName">Customer</div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="profileEmail">user@example.com</div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="profilePhone">+251 ---</div>
           </div>
+          <div class="field">
+            <label for="savedCitySelect">City / Zone</label>
+            <select id="savedCitySelect">
+              <option value="Adama — Bole / Franco">Adama — Bole / Franco</option>
+              <option value="Adama — Posta / Stadium">Adama — Posta / Stadium</option>
+              <option value="Bishoftu — Babogaya / Town">Bishoftu — Babogaya / Town</option>
+              <option value="Addis Ababa — Bole / Kazanchis">Addis Ababa — Bole / Kazanchis</option>
+              <option value="Dire Dawa — Kezira / Sabian">Dire Dawa — Kezira / Sabian</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="savedAddressInput">Default Landmark</label>
+            <input type="text" id="savedAddressInput" placeholder="House / Office / Shop landmark" />
+          </div>
+          <button type="button" class="btn-primary" id="saveProfileBtn" style="padding:11px;">Save Address</button>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-label">ACCOUNT &amp; EMAIL OTP</div>
+          <div class="settings-group-label" data-i18n="accountSec">ACCOUNT &amp; EMAIL OTP</div>
           <div class="settings-row" id="signOutRow">
             <div class="settings-left">
               <div class="settings-icon danger">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               </div>
-              <span class="settings-name danger">Sign Out / Switch Admin</span>
+              <span class="settings-name danger" data-i18n="signOutSwitch">Sign Out / Switch User</span>
             </div>
             <span class="settings-right">›</span>
           </div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-label">SETTINGS</div>
+          <div class="settings-group-label" data-i18n="settingsSec">SETTINGS</div>
+          <div class="settings-row" id="languageRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="language">Language</span>
+            </div>
+            <span class="settings-right"><span id="languageVal">English</span> ›</span>
+          </div>
+
           <div class="settings-row" id="currencyRow">
             <div class="settings-left">
               <div class="settings-icon">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
               </div>
-              <span class="settings-name">Currency</span>
+              <span class="settings-name" data-i18n="currency">Currency</span>
             </div>
             <span class="settings-right"><span id="currencyVal">ETB</span> ›</span>
           </div>
@@ -546,86 +642,163 @@
               <div class="settings-icon">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
               </div>
-              <span class="settings-name">Text Size</span>
+              <span class="settings-name" data-i18n="textSize">Text Size</span>
             </div>
             <span class="settings-right"><span id="textSizeVal">Medium</span> ›</span>
           </div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-label">PREFERENCES</div>
+          <div class="settings-group-label" data-i18n="preferencesSec">PREFERENCES</div>
           <div class="settings-row">
             <div class="settings-left">
               <div class="settings-icon">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               </div>
-              <span class="settings-name">Use Ethiopian Calendar</span>
+              <span class="settings-name" data-i18n="ethCalendar">Use Ethiopian Calendar</span>
             </div>
             <label class="switch">
               <input type="checkbox" id="ethCalendarToggle">
               <span class="slider"></span>
             </label>
           </div>
-        </div>
 
-        <div class="settings-group">
-          <div class="settings-group-label">DATA MANAGEMENT</div>
-          <div class="settings-row" id="exportAllCsvRow">
+          <div class="settings-row">
             <div class="settings-left">
               <div class="settings-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               </div>
-              <span class="settings-name">Backup Audit Ledger (.csv)</span>
+              <span class="settings-name" data-i18n="notifications">Notifications</span>
             </div>
-            <span class="settings-right">›</span>
+            <label class="switch">
+              <input type="checkbox" id="pushToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="autoSmsCapture">Auto-Capture SMS</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autoSmsToggle">
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
 
         <div class="settings-group">
-          <div class="settings-group-label">SECURITY</div>
+          <div class="settings-group-label" data-i18n="dataMgmtSec">DATA MANAGEMENT</div>
+          <div class="settings-row" id="backupCsvRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="backupCsv">Backup Data (.csv)</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+
+          <div class="settings-row" id="restoreCsvRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="restoreCsv">Restore Data (.csv)</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="securitySec">SECURITY</div>
           <div class="settings-row" id="pinLockRow">
             <div class="settings-left">
               <div class="settings-icon">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </div>
-              <span class="settings-name">Set up PIN Lock</span>
+              <span class="settings-name" data-i18n="pinLock">Set up PIN Lock</span>
             </div>
             <span class="settings-right"><span id="pinStatusVal">Off</span> ›</span>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="supportSec">SUPPORT TEAM</div>
+          <div class="settings-row" id="emailSupportRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="emailSupport">Email Support</span>
+            </div>
+            <span class="settings-right">›</span>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Mobile Bottom Navigation (4 Tabs Pinned to 480px Phone Frame) -->
+    <!-- Mobile Bottom Navigation -->
     <nav class="bottom-nav">
-      <button type="button" class="nav-btn active" data-tab="orders">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Trace &amp; Audit</span>
-        <span class="nav-badge" id="disputeBadge" style="display:none;">0</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="catalog">
+      <button type="button" class="nav-btn active" data-tab="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span>Post Items</span>
+        <span data-i18n="navBrowse">Browse</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="cloud">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-        <span>Cloud &amp; Mail</span>
+      <button type="button" class="nav-btn" data-tab="cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span data-i18n="navCart">Cart</span>
+        <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <span data-i18n="navOrders">Orders</span>
       </button>
       <button type="button" class="nav-btn" data-tab="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Settings</span>
+        <span data-i18n="navSettings">Settings</span>
       </button>
     </nav>
   </div>
 
-  <!-- ==================== MODAL SHEET ==================== -->
-  <div class="modal-backdrop" id="adminModal">
+  <!-- ==================== EXPRESS PARCEL MODAL ==================== -->
+  <div class="modal-backdrop" id="parcelModal">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:1.02rem; font-weight:800;" id="adminModalTitle">Modal</h3>
-        <button type="button" id="closeAdminModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+        <h3 style="font-size:1.02rem; font-weight:800;">Send Express Parcel / Document</h3>
+        <button type="button" id="closeParcelModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
       </div>
-      <div id="adminModalBody"></div>
+      <div class="field">
+        <label for="parcelPickupInput">Pickup Location</label>
+        <input type="text" id="parcelPickupInput" placeholder="e.g., Franco Copy House, Adama" />
+      </div>
+      <div class="field">
+        <label for="parcelDropoffInput">Drop-off Location</label>
+        <input type="text" id="parcelDropoffInput" placeholder="e.g., ASTU Main Gate, Adama" />
+      </div>
+      <div class="field">
+        <label for="parcelDescInput">Package Description &amp; Size</label>
+        <input type="text" id="parcelDescInput" placeholder="e.g., Printed documents / Small box (1.5 kg)" />
+      </div>
+      <div class="field">
+        <label for="parcelRecipientPhone">Recipient Phone</label>
+        <input type="tel" id="parcelRecipientPhone" placeholder="+251 9XX XXX XXX" />
+      </div>
+      <button type="button" class="btn-primary" id="addParcelToCartBtn">Add Parcel Delivery (90.00 ETB)</button>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS PICKER MODAL ==================== -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.02rem; font-weight:800;" id="settingsModalTitle">Select Option</h3>
+        <button type="button" id="closeSettingsModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+      </div>
+      <div id="settingsModalBody"></div>
     </div>
   </div>
 
@@ -746,7 +919,67 @@
       await cloudUpsertRow(ORDER_PREFIX + orderObj.id, orderObj);
     }
 
-    const DEFAULT_CATALOG = [
+    const I18N = {
+      en: {
+        label: 'English',
+        navBrowse: 'Browse', navCart: 'Cart', navOrders: 'Orders', navSettings: 'Settings',
+        heroTitle: 'Ergaa Fast Delivery to Your Door',
+        heroSub: 'Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.',
+        sendParcelBtn: '📦 Express Parcel', trackOrderBtn: 'Track Order',
+        nearbyStores: 'Nearby Stores & Providers', yourCart: 'Your Ergaa Cart', myOrdersTitle: 'My Orders & Live Status',
+        deliveryAddressSec: 'DELIVERY PROFILE & ADDRESS', accountSec: 'ACCOUNT & EMAIL OTP',
+        signOutSwitch: 'Sign Out / Switch User', settingsSec: 'SETTINGS',
+        language: 'Language', currency: 'Currency', textSize: 'Text Size',
+        preferencesSec: 'PREFERENCES', ethCalendar: 'Use Ethiopian Calendar',
+        notifications: 'Notifications', autoSmsCapture: 'Auto-Capture SMS',
+        dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
+        securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
+        supportSec: 'SUPPORT TEAM', emailSupport: 'Email Support',
+        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock Ergaa Delivery', unlockBtn: 'Unlock'
+      },
+      om: {
+        label: 'Afaan Oromoo',
+        navBrowse: 'Sakatta\'i', navCart: 'Kaartii', navOrders: 'Ajaja', navSettings: 'Qindaa\'ina',
+        heroTitle: 'Ergaa Saffisaa Balbala Keessanitti',
+        heroSub: 'Nyaata, mi\'a manaa, qoricha ykn ergaa ariifachiisaa Telebirr, CBE ykn Maallaqaan ajajadhaa.',
+        sendParcelBtn: '📦 Ergaa Ergi', trackOrderBtn: 'Ajaja Hordofi',
+        nearbyStores: 'Suuqiiwwan Dhihoo Jiran', yourCart: 'Kaartii Ergaa Keessan', myOrdersTitle: 'Ajajawwan Koo',
+        deliveryAddressSec: 'TEESSOO GEESSAA', accountSec: 'HERREGA & EMAIL OTP',
+        signOutSwitch: 'Ba\'i / Fayyadamaa Jijjiiri', settingsSec: 'QINDAA\'INA',
+        language: 'Afaan', currency: 'Maallaqa', textSize: 'Guddina Barreeffamaa',
+        preferencesSec: 'FILANNOOWWAN', ethCalendar: 'Kalaandarii Itoophiyaa Fayyadami',
+        notifications: 'Beeksisa', autoSmsCapture: 'SMS Ofumaan Galchi',
+        dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
+        securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
+        supportSec: 'GARGAARSA', emailSupport: 'Deeggarsa Imeelii',
+        enterPinTitle: 'PIN Galchi', enterPinSub: 'Ergaa Delivery banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
+      },
+      am: {
+        label: 'አማርኛ',
+        navBrowse: 'ፈልግ', navCart: 'ጋሪ', navOrders: 'ትዕዛዞች', navSettings: 'ቅንብሮች',
+        heroTitle: 'ፈጣን የኤርጋ ዴሊቨሪ እስከ በርዎ',
+        heroSub: 'ምግብ፣ ግሮሰሪ፣ መድኃኒት ወይም ፈጣን እሽግ በቴሌብር፣ ሲቢኢ ወይም በጥሬ ገንዘብ ይዘዙ።',
+        sendParcelBtn: '📦 ፈጣን እሽግ', trackOrderBtn: 'ትዕዛዝ ተከታተል',
+        nearbyStores: 'በአቅራቢያ ያሉ መደብሮች', yourCart: 'የእርስዎ ጋሪ', myOrdersTitle: 'የእኔ ትዕዛዞች',
+        deliveryAddressSec: 'የመድረሻ አድራሻ', accountSec: 'መለያ እና ኢሜይል OTP',
+        signOutSwitch: 'ውጣ / ተጠቃሚ ቀይር', settingsSec: 'ቅንብሮች',
+        language: 'ቋንቋ', currency: 'ምንዛሬ', textSize: 'የጽሑፍ መጠን',
+        preferencesSec: 'ምርጫዎች', ethCalendar: 'የኢትዮጵያ የቀን መቁጠሪያ ተጠቀም',
+        notifications: 'ማሳወቂያዎች', autoSmsCapture: 'SMS በራስ-ሰር መዝግብ',
+        dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
+        securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
+        supportSec: 'የድጋፍ ቡድን', emailSupport: 'የኢሜይል ድጋፍ',
+        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'Ergaa Delivery ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
+      }
+    };
+
+    const CURRENCY_RATES = {
+      ETB: { symbol: 'ETB', rate: 1 },
+      USD: { symbol: 'USD', rate: 1 / 130 },
+      EUR: { symbol: 'EUR', rate: 1 / 140 }
+    };
+
+    const DEFAULT_STORE_CATALOG = [
       {
         id: 'st_rift_grill',
         name: 'Rift Valley Kitchen & Grill',
@@ -754,7 +987,6 @@
         eta: '25–35 min',
         rating: '4.9',
         fee: 60,
-        active: true,
         items: [
           { id: 'itm_tibs', name: 'Special Beef Tibs + Injera', desc: 'Sizzling pan-fried beef with awaze & salad', price: 420 },
           { id: 'itm_beyaynet', name: 'Fasting Beyaynetu Platter', desc: 'Lentils, shiro, gomen, beetroot & injera', price: 240 },
@@ -768,7 +1000,6 @@
         eta: '20–30 min',
         rating: '4.8',
         fee: 50,
-        active: true,
         items: [
           { id: 'itm_oil', name: 'Sunflower Cooking Oil (3L)', desc: 'Pure fortified cooking oil bottle', price: 690 },
           { id: 'itm_sugar', name: 'White Sugar (2 kg Pack)', desc: 'Fine granulated household sugar', price: 230 },
@@ -782,7 +1013,6 @@
         eta: '15–25 min',
         rating: '4.9',
         fee: 55,
-        active: true,
         items: [
           { id: 'itm_para', name: 'Paracetamol 500mg (Strip of 10)', desc: 'Pain & fever relief tablets', price: 65 },
           { id: 'itm_vitc', name: 'Vitamin C + Zinc Effervescent', desc: '20 tablets immune support tube', price: 340 },
@@ -796,7 +1026,6 @@
         eta: '20–30 min',
         rating: '5.0',
         fee: 50,
-        active: true,
         items: [
           { id: 'itm_fayda_card', name: 'Fayda ID CR80 PVC Card Print', desc: 'Wallet-size laminated double-sided print', price: 120 },
           { id: 'itm_doc_bind', name: 'Spiral Document Print & Binding (50p)', desc: 'A4 crisp laser print + clear cover', price: 260 },
@@ -805,23 +1034,27 @@
       }
     ];
 
-    const CURRENCY_RATES = {
-      ETB: { symbol: 'ETB', rate: 1 },
-      USD: { symbol: 'USD', rate: 1 / 130 },
-      EUR: { symbol: 'EUR', rate: 1 / 140 }
-    };
+    // =========================================================================
+    // STATE, SETTINGS & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'ergaa_delivery_customer_v4';
+    const ACCOUNTS_KEY = 'ergaa_customer_accounts_v1';
 
-    const STORAGE_KEY = 'ergaa_delivery_admin_v2';
     let state = {
-      admin: null,
+      user: null,
+      city: 'Adama — Bole / Franco',
+      address: '',
+      cart: [],
       orders: [],
-      catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
-      dbRows: [],
-      orderFilter: 'all',
+      catalog: JSON.parse(JSON.stringify(DEFAULT_STORE_CATALOG)),
+      paymentMethod: 'Telebirr',
       settings: {
+        language: 'en',
         currency: 'ETB',
         textSize: 'Medium',
         ethCalendar: true,
+        pushEnabled: true,
+        autoSmsCapture: true,
         pinCode: ''
       }
     };
@@ -831,14 +1064,34 @@
       if (saved && typeof saved === 'object') {
         state = Object.assign(state, saved);
         if (!Array.isArray(state.catalog) || !state.catalog.length) {
-          state.catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+          state.catalog = JSON.parse(JSON.stringify(DEFAULT_STORE_CATALOG));
         }
-        state.settings = Object.assign({ currency: 'ETB', textSize: 'Medium', ethCalendar: true, pinCode: '' }, saved.settings || {});
+        state.settings = Object.assign({
+          language: 'en',
+          currency: 'ETB',
+          textSize: 'Medium',
+          ethCalendar: true,
+          pushEnabled: true,
+          autoSmsCapture: true,
+          pinCode: ''
+        }, saved.settings || {});
       }
     } catch (_) {}
 
     function saveLocal() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function getLocalAccounts() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}') || {}; } catch (_) { return {}; }
+    }
+
+    function saveLocalAccount(email, record) {
+      try {
+        const db = getLocalAccounts();
+        db[email] = record;
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
+      } catch (_) {}
     }
 
     function showToast(msg) {
@@ -849,9 +1102,10 @@
       el._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    function money(etb) {
+    function money(etbAmount) {
       const cur = CURRENCY_RATES[state.settings.currency] || CURRENCY_RATES.ETB;
-      return (Number(etb || 0) * cur.rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur.symbol;
+      const converted = Number(etbAmount || 0) * cur.rate;
+      return converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur.symbol;
     }
 
     function toEthiopianDateTime(ts) {
@@ -880,16 +1134,49 @@
     }
 
     function applySettingsUI() {
+      const lang = I18N[state.settings.language] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (lang[key]) el.textContent = lang[key];
+      });
+
       const scaleMap = { Small: '0.92', Medium: '1', Large: '1.1' };
       document.documentElement.style.setProperty('--app-scale', scaleMap[state.settings.textSize] || '1');
+
+      document.getElementById('languageVal').textContent = lang.label;
       document.getElementById('currencyVal').textContent = state.settings.currency;
       document.getElementById('textSizeVal').textContent = state.settings.textSize;
       document.getElementById('ethCalendarToggle').checked = Boolean(state.settings.ethCalendar);
+      document.getElementById('pushToggle').checked = Boolean(state.settings.pushEnabled);
+      document.getElementById('autoSmsToggle').checked = Boolean(state.settings.autoSmsCapture);
       document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? 'On' : 'Off';
     }
 
     // =========================================================================
-    // SUPABASE ADMIN REST API
+    // AUTOMATIC SMS PAYMENT CAPTURE (Telebirr / CBE Reference)
+    // =========================================================================
+    window.onNativeSmsReceived = function(sender, body) {
+      if (!state.settings.autoSmsCapture) return { status: 'disabled' };
+      const txt = String(body || '');
+      const refMatch = txt.match(/\b(FT[A-Z0-9]{6,}|[A-Z0-9]{10,14})\b/i);
+      if (refMatch) {
+        const refInput = document.getElementById('paymentRefInput');
+        if (refInput && !refInput.value) {
+          refInput.value = refMatch[1].toUpperCase();
+        }
+        if (/telebirr/i.test(txt)) state.paymentMethod = 'Telebirr';
+        else if (/cbe|commercial bank/i.test(txt)) state.paymentMethod = 'CBE Mobile';
+        document.querySelectorAll('.pay-option').forEach(b => {
+          b.classList.toggle('active', b.dataset.pay === state.paymentMethod);
+        });
+        showToast(`Captured SMS payment ref: ${refMatch[1].toUpperCase()}`);
+        return { status: 'captured', ref: refMatch[1] };
+      }
+      return { status: 'ignored' };
+    };
+
+    // =========================================================================
+    // SUPABASE REST SYNC (Orders Feed + Admin Published Store Catalog)
     // =========================================================================
     function sbHeaders() {
       return {
@@ -923,50 +1210,62 @@
       if (!res.ok) throw new Error('Cloud save failed');
     }
 
-    async function cloudListAllRows() {
-      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?select=user_email,payload,updated_at&order=updated_at.desc&limit=250`;
-      const res = await fetch(url, { headers: sbHeaders() });
-      if (!res.ok) throw new Error('DB list failed');
-      return await res.json();
-    }
-
-    async function cloudDeleteRow(rowKey) {
-      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}`;
-      const res = await fetch(url, { method: 'DELETE', headers: sbHeaders() });
-      if (!res.ok) throw new Error('Delete failed');
-    }
-
-    async function refreshPlatformData(silent = true) {
-      if (!state.admin) return;
+    async function syncCustomerAndOrders(silent = true) {
+      if (!state.user) return;
       const chip = document.getElementById('cloudSyncChip');
       try {
-        const [allOrders, catalogPayload, allRows] = await Promise.all([
-          cloudFetchAllOrders(),
-          cloudGetRow(CATALOG_FEED_KEY).catch(() => null),
-          cloudListAllRows().catch(() => [])
-        ]);
+        // 1. Pull Admin-published Store Catalog
+        const remoteCatalog = await cloudGetRow(CATALOG_FEED_KEY).catch(() => null);
+        if (remoteCatalog && Array.isArray(remoteCatalog.stores) && remoteCatalog.stores.length) {
+          state.catalog = remoteCatalog.stores;
+          renderStores();
+        }
 
-        state.orders = allOrders;
-        if (catalogPayload && Array.isArray(catalogPayload.stores) && catalogPayload.stores.length) {
-          state.catalog = catalogPayload.stores;
+        // 2. Fetch all atomic order rows from Supabase
+        const allRemote = await cloudFetchAllOrders();
+        const remoteById = new Map(allRemote.map(o => [o.id, o]));
+
+        // 3. Push any local customer orders that are newer or not yet in cloud
+        for (let i = 0; i < state.orders.length; i++) {
+          const lo = state.orders[i];
+          const ro = remoteById.get(lo.id);
+          if (!ro || (lo.updatedAt || 0) > (ro.updatedAt || 0)) {
+            await cloudSaveSingleOrder(lo);
+            remoteById.set(lo.id, lo);
+          }
         }
-        if (Array.isArray(allRows)) {
-          state.dbRows = allRows;
-        }
+
+        // 4. Merge latest rider/admin updates into local customer orders
+        const myOrders = [];
+        remoteById.forEach(o => {
+          if (o && o.customerEmail === state.user.email) {
+            const prev = state.orders.find(x => x.id === o.id);
+            if (prev && prev.status !== o.status && state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'granted') {
+              try { new Notification('Ergaa Delivery Update', { body: `Order ${o.id} is now ${o.status.replace('_', ' ')}` }); } catch (_) {}
+            }
+            myOrders.push(o);
+          }
+        });
+        state.orders = myOrders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        // 5. Save customer profile snapshot
+        await cloudUpsertRow('ergaa_customer:' + state.user.email, {
+          user: state.user,
+          passwordHash: state.user.passwordHash || '',
+          city: state.city,
+          address: state.address,
+          settings: state.settings
+        });
 
         lastSyncError = '';
         saveLocal();
-        renderKpis();
-        renderAdminOrders();
-        renderCatalogAdmin();
-        renderDbRows();
-
+        renderOrders();
         if (chip) {
           chip.textContent = 'Live Synced';
           chip.style.background = 'rgba(16, 185, 129, 0.2)';
           chip.style.color = '#6ee7b7';
         }
-        if (!silent) showToast(`Synced (${allOrders.length} orders, ${allRows.length} cloud rows)`);
+        if (!silent) showToast('Synced live with Ergaa riders & admin');
       } catch (err) {
         lastSyncError = err && err.message ? err.message : 'Network error';
         if (chip) {
@@ -979,467 +1278,39 @@
     }
 
     // =========================================================================
-    // KPI & DELIVERY TRACE / RECEIPT AUDIT ENGINE
+    // EMAIL OTP AUTHENTICATION (EmailJS)
     // =========================================================================
-    function renderKpis() {
-      const total = state.orders.length;
-      const disputes = state.orders.filter(o => o && (o.disputed || o.customerClaimNotReceived || o.status === 'disputed')).length;
-      const gross = state.orders.filter(o => o && o.status !== 'cancelled').reduce((s, o) => s + Number(o.total || 0), 0);
+    let isSignUp = false;
+    let pendingAuth = null;
+    let generatedOtp = '';
+    let otpExpiresAt = 0;
 
-      document.getElementById('kpiTotalOrders').textContent = total;
-      document.getElementById('kpiDisputedCount').textContent = disputes;
-      document.getElementById('kpiGrossVolume').textContent = money(gross);
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const nameField = document.getElementById('nameField');
+    const phoneField = document.getElementById('phoneField');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
 
-      const badge = document.getElementById('disputeBadge');
-      badge.style.display = disputes > 0 ? 'grid' : 'none';
-      badge.textContent = disputes;
-    }
-
-    async function adminUpdateOrder(orderId, updaterFn, toastMsg) {
-      try {
-        let target = await cloudGetRow(ORDER_PREFIX + orderId).catch(() => null);
-        if (!target) target = state.orders.find(o => o && o.id === orderId);
-        if (!target) return;
-
-        updaterFn(target);
-        target.updatedAt = Date.now();
-
-        await cloudSaveSingleOrder(target);
-
-        const idx = state.orders.findIndex(o => o && o.id === orderId);
-        if (idx !== -1) state.orders[idx] = target;
-        else state.orders.unshift(target);
-
-        saveLocal();
-        renderKpis();
-        renderAdminOrders();
-        showToast(toastMsg || 'Order audit updated');
-      } catch (err) {
-        showToast('Sync error: ' + (err && err.message ? err.message : 'failed'));
-      }
-    }
-
-    function renderAdminOrders() {
-      const wrap = document.getElementById('adminOrdersContainer');
-      const f = state.orderFilter;
-      const list = state.orders.filter(o => {
-        if (!o) return false;
-        if (f === 'all') return true;
-        if (f === 'delivered') return o.status === 'delivered';
-        if (f === 'disputed') return o.disputed || o.customerClaimNotReceived || o.status === 'disputed';
-        if (f === 'active') return ['accepted', 'picked_up', 'on_the_way'].includes(o.status);
-        if (f === 'pending') return o.status === 'pending';
-        return true;
-      });
-
-      if (!list.length) {
-        wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:26px;">No orders in this filter.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = list.map(o => {
-        const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
-        const isDisputed = Boolean(o.disputed || o.customerClaimNotReceived || o.status === 'disputed');
-        const stCls = isDisputed ? 'st-disputed' : ('st-' + (o.status || 'pending'));
-        const stLabel = isDisputed ? 'NOT RECEIVED / DISPUTE' : (o.status || 'pending').replace('_', ' ');
-
-        let auditBanner = '';
-        if (isDisputed) {
-          auditBanner = `<div class="audit-banner warn">⚠️ Delivery Dispute: ${o.disputeNote || 'Rider marked delivered, customer reported not received — verify with both parties.'}</div>`;
-        } else if (o.adminDeliveryConfirmed) {
-          auditBanner = `<div class="audit-banner ok">✅ Admin Audited &amp; Confirmed Received by Customer${o.auditNote ? ' — ' + o.auditNote : ''}</div>`;
-        } else if (o.status === 'delivered') {
-          auditBanner = `<div class="audit-banner wait">🔎 Rider Marked Delivered — Pending Admin &amp; Customer Receipt Verification</div>`;
-        }
-
-        return `
-          <div class="card ${isDisputed ? 'dispute-alert' : (o.adminDeliveryConfirmed ? 'verified-ok' : '')}">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div>
-                <strong style="font-size:0.95rem; color:var(--navy-900);">${o.id}</strong>
-                <div style="font-size:0.73rem; color:var(--muted);">${toEthiopianDateTime(o.createdAt)}</div>
-              </div>
-              <span class="status-pill ${stCls}">${stLabel}</span>
-            </div>
-
-            <div style="font-size:0.85rem; font-weight:700; margin-top:6px;">${itemsSummary}</div>
-
-            <div class="meta-box">
-              <div>👤 <strong>Customer:</strong> ${o.customerName || '-'} • <a href="tel:${o.customerPhone || ''}" style="color:var(--blue-600);font-weight:700;text-decoration:none;">📞 ${o.customerPhone || '-'}</a></div>
-              <div>📍 <strong>Drop-off:</strong> ${o.address} ${o.city ? '(' + o.city + ')' : ''}</div>
-              <div>🛵 <strong>Rider:</strong> ${o.providerName ? `${o.providerName} • <a href="tel:${o.providerPhone || ''}" style="color:var(--blue-600);font-weight:700;text-decoration:none;">📞 ${o.providerPhone || ''}</a>` : 'Waiting for Rider'} • 🔐 PIN: <strong>${o.handoverPin || '----'}</strong></div>
-              <div>💳 <strong>Payment:</strong> ${o.paymentMethod}${o.paymentRef ? ' • Ref: ' + o.paymentRef : ''} • <strong>${money(o.total)}</strong> ${o.paymentVerified ? '✅' : ''}</div>
-            </div>
-
-            ${auditBanner}
-
-            <div class="btn-grid-2">
-              <button type="button" class="btn-mob emerald" data-confirm-recv="${o.id}">
-                ${o.adminDeliveryConfirmed ? '✓ Receipt Confirmed' : '✅ Confirm Delivered'}
-              </button>
-              <button type="button" class="btn-mob danger" data-not-recv="${o.id}">
-                ${isDisputed ? '✓ Resolve Dispute' : '⚠️ Not Received'}
-              </button>
-              <button type="button" class="btn-mob primary" data-verify-pay="${o.id}">
-                ${o.paymentVerified ? '✓ Payment Checked' : '💳 Verify Payment'}
-              </button>
-              <button type="button" class="btn-mob" data-force-status="${o.id}">
-                🔄 Override Status
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // 1. Confirm Customer Actually Received Item
-      wrap.querySelectorAll('[data-confirm-recv]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          adminUpdateOrder(btn.dataset.confirmRecv, (o) => {
-            o.status = 'delivered';
-            o.adminDeliveryConfirmed = true;
-            o.disputed = false;
-            o.customerClaimNotReceived = false;
-            o.auditNote = `Verified by ${state.admin.name} on ${new Date().toLocaleDateString()}`;
-          }, 'Confirmed: Customer received the delivery');
-        });
-      });
-
-      // 2. Customer Did Not Receive Item (Rider marked delivered falsely or lost item)
-      wrap.querySelectorAll('[data-not-recv]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const ord = state.orders.find(x => x.id === btn.dataset.notRecv);
-          if (!ord) return;
-          const isDisputed = Boolean(ord.disputed || ord.customerClaimNotReceived || ord.status === 'disputed');
-          if (isDisputed) {
-            adminUpdateOrder(ord.id, (o) => {
-              o.disputed = false;
-              o.customerClaimNotReceived = false;
-              o.disputeNote = '';
-              if (o.status === 'disputed') o.status = 'on_the_way';
-            }, 'Dispute resolved & cleared');
-            return;
-          }
-          openAdminModal(`Audit Missing Delivery — ${ord.id}`, `
-            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
-              Use this when the rider marked <strong>Delivered</strong> but the customer reports they did not receive the item.
-            </p>
-            <div class="field">
-              <label for="disputeReasonInput">Investigation &amp; Action Note</label>
-              <input type="text" id="disputeReasonInput" placeholder="e.g., Customer called — rider handed to wrong gate, re-dispatching" />
-            </div>
-            <div class="field">
-              <label for="disputeActionSelect">Immediate Order Action</label>
-              <select id="disputeActionSelect">
-                <option value="hold_dispute">Hold as Disputed (Investigate Rider &amp; Customer)</option>
-                <option value="reopen_transit">Re-open Delivery (Set back to On The Way)</option>
-                <option value="requeue_rider">Re-queue for Another Rider (Set to Pending)</option>
-              </select>
-            </div>
-            <button type="button" class="btn-danger" id="saveDisputeBtn">Flag &amp; Notify Both Apps</button>
-          `, (modalEl) => {
-            modalEl.querySelector('#saveDisputeBtn').addEventListener('click', () => {
-              const reason = modalEl.querySelector('#disputeReasonInput').value.trim() || 'Rider marked delivered, customer did not receive item';
-              const action = modalEl.querySelector('#disputeActionSelect').value;
-              adminUpdateOrder(ord.id, (o) => {
-                o.adminDeliveryConfirmed = false;
-                o.customerClaimNotReceived = true;
-                o.disputed = true;
-                o.disputeNote = reason;
-                if (action === 'reopen_transit') o.status = 'on_the_way';
-                else if (action === 'requeue_rider') {
-                  o.status = 'pending';
-                  o.providerEmail = '';
-                  o.providerName = '';
-                  o.providerPhone = '';
-                }
-              }, 'Dispute logged & synced to Customer and Rider');
-              closeAdminModal();
-            });
-          });
-        });
-      });
-
-      // 3. Verify Payment
-      wrap.querySelectorAll('[data-verify-pay]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          adminUpdateOrder(btn.dataset.verifyPay, (o) => { o.paymentVerified = !o.paymentVerified; }, 'Payment audit status updated');
-        });
-      });
-
-      // 4. Override Delivery Status
-      wrap.querySelectorAll('[data-force-status]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const ord = state.orders.find(x => x.id === btn.dataset.forceStatus);
-          if (!ord) return;
-          openAdminModal(`Override Status — ${ord.id}`, ['pending', 'accepted', 'picked_up', 'on_the_way', 'delivered', 'cancelled'].map(st => `
-            <button type="button" class="option-pill-btn ${ord.status === st ? 'active' : ''}" data-set-st="${st}">
-              <span>${st.toUpperCase()}</span><span>${ord.status === st ? '✓' : ''}</span>
-            </button>
-          `).join(''), (modalEl) => {
-            modalEl.querySelectorAll('[data-set-st]').forEach(b => {
-              b.addEventListener('click', () => {
-                adminUpdateOrder(ord.id, (o) => { o.status = b.dataset.setSt; }, `Status set to ${b.dataset.setSt}`);
-                closeAdminModal();
-              });
-            });
-          });
-        });
-      });
-    }
-
-    // =========================================================================
-    // POST ITEMS FOR DIFFERENT SHOPS & SERVICES (Syncs to Customer App)
-    // =========================================================================
-    function renderCatalogAdmin() {
-      const wrap = document.getElementById('catalogAdminContainer');
-      document.getElementById('catalogCountLabel').textContent = `${state.catalog.length} shops/services`;
-
-      wrap.innerHTML = state.catalog.map((st, sIdx) => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
-            <div>
-              <strong style="font-size:0.98rem; color:var(--navy-900);">${st.name}</strong>
-              <div style="font-size:0.75rem; color:var(--muted);">${st.category} • ETA ${st.eta || '25 min'} • Fee: <strong>${money(st.fee)}</strong></div>
-            </div>
-          </div>
-
-          <div style="display:grid; gap:7px; margin-bottom:10px;">
-            ${(st.items || []).map((it, iIdx) => `
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f8fafd; padding:9px 11px; border-radius:11px; border:1px solid #edf2f7;">
-                <div style="min-width:0;">
-                  <div style="font-size:0.85rem; font-weight:700;">${it.name}</div>
-                  <div style="font-size:0.73rem; color:var(--muted);">${it.desc || ''} • <strong>${money(it.price)}</strong></div>
-                </div>
-                <div style="display:flex; gap:5px; flex-shrink:0;">
-                  <button type="button" class="btn-mob" style="padding:6px 9px;width:auto;" data-edit-price="${sIdx}:${iIdx}">Edit</button>
-                  <button type="button" class="btn-mob danger" style="padding:6px 9px;width:auto;" data-del-item="${sIdx}:${iIdx}">✕</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="btn-grid-2" style="margin-top:0;">
-            <button type="button" class="btn-mob primary" data-add-item="${sIdx}">+ Post Item to Shop</button>
-            <button type="button" class="btn-mob danger" data-del-store="${sIdx}">Remove Shop</button>
-          </div>
-        </div>
-      `).join('');
-
-      wrap.querySelectorAll('[data-del-store]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.catalog.splice(Number(btn.dataset.delStore), 1);
-          saveLocal();
-          renderCatalogAdmin();
-          showToast('Shop removed — tap Publish Live to App');
-        });
-      });
-
-      wrap.querySelectorAll('[data-del-item]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [sIdx, iIdx] = btn.dataset.delItem.split(':').map(Number);
-          state.catalog[sIdx].items.splice(iIdx, 1);
-          saveLocal();
-          renderCatalogAdmin();
-          showToast('Item removed');
-        });
-      });
-
-      wrap.querySelectorAll('[data-edit-price]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [sIdx, iIdx] = btn.dataset.editPrice.split(':').map(Number);
-          const item = state.catalog[sIdx].items[iIdx];
-          openAdminModal(`Edit Item — ${item.name}`, `
-            <div class="field">
-              <label for="editItemName">Item / Service Name</label>
-              <input type="text" id="editItemName" value="${item.name.replace(/"/g, '&quot;')}" />
-            </div>
-            <div class="field">
-              <label for="editItemDesc">Description</label>
-              <input type="text" id="editItemDesc" value="${(item.desc || '').replace(/"/g, '&quot;')}" />
-            </div>
-            <div class="field">
-              <label for="editItemPrice">Price (ETB)</label>
-              <input type="number" id="editItemPrice" value="${item.price}" min="1" step="1" />
-            </div>
-            <button type="button" class="btn-primary" id="saveItemEditBtn">Save Item</button>
-          `, (modalEl) => {
-            modalEl.querySelector('#saveItemEditBtn').addEventListener('click', () => {
-              item.name = modalEl.querySelector('#editItemName').value.trim() || item.name;
-              item.desc = modalEl.querySelector('#editItemDesc').value.trim();
-              item.price = Number(modalEl.querySelector('#editItemPrice').value) || item.price;
-              saveLocal();
-              renderCatalogAdmin();
-              closeAdminModal();
-              showToast('Item updated — tap Publish Live to App');
-            });
-          });
-        });
-      });
-
-      wrap.querySelectorAll('[data-add-item]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sIdx = Number(btn.dataset.addItem);
-          openAdminModal(`Post Item to ${state.catalog[sIdx].name}`, `
-            <div class="field">
-              <label for="newItemName">Item / Service Name</label>
-              <input type="text" id="newItemName" placeholder="e.g., Special Kitfo or A4 Print Pack" />
-            </div>
-            <div class="field">
-              <label for="newItemDesc">Description</label>
-              <input type="text" id="newItemDesc" placeholder="Details shown to customers" />
-            </div>
-            <div class="field">
-              <label for="newItemPrice">Price (ETB)</label>
-              <input type="number" id="newItemPrice" placeholder="350" min="1" />
-            </div>
-            <button type="button" class="btn-primary" id="createItemBtn">Add Item to Shop</button>
-          `, (modalEl) => {
-            modalEl.querySelector('#createItemBtn').addEventListener('click', () => {
-              const name = modalEl.querySelector('#newItemName').value.trim();
-              const desc = modalEl.querySelector('#newItemDesc').value.trim();
-              const price = Number(modalEl.querySelector('#newItemPrice').value) || 0;
-              if (!name || price <= 0) {
-                showToast('Enter valid item name and ETB price');
-                return;
-              }
-              state.catalog[sIdx].items.push({ id: 'itm_' + Date.now(), name, desc, price });
-              saveLocal();
-              renderCatalogAdmin();
-              closeAdminModal();
-              showToast('Item added — tap Publish Live to App');
-            });
-          });
-        });
-      });
-    }
-
-    document.getElementById('addStoreModalBtn').addEventListener('click', () => {
-      openAdminModal('Post New Shop or Service', `
-        <div class="field">
-          <label for="newStoreName">Shop / Restaurant / Service Name</label>
-          <input type="text" id="newStoreName" placeholder="e.g., Adama Habesha Restaurant" />
-        </div>
-        <div class="field">
-          <label for="newStoreCat">Service Category</label>
-          <select id="newStoreCat">
-            <option value="Food">Food</option>
-            <option value="Groceries">Groceries</option>
-            <option value="Pharmacy">Pharmacy</option>
-            <option value="Copy & Print">Copy &amp; Print</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="newStoreEta">Estimated Delivery Time</label>
-          <input type="text" id="newStoreEta" value="20–30 min" />
-        </div>
-        <div class="field">
-          <label for="newStoreFee">Delivery Fee (ETB)</label>
-          <input type="number" id="newStoreFee" value="60" min="0" />
-        </div>
-        <button type="button" class="btn-primary" id="createStoreBtn">Create Shop / Service</button>
-      `, (modalEl) => {
-        modalEl.querySelector('#createStoreBtn').addEventListener('click', () => {
-          const name = modalEl.querySelector('#newStoreName').value.trim();
-          const category = modalEl.querySelector('#newStoreCat').value;
-          const eta = modalEl.querySelector('#newStoreEta').value.trim() || '20–30 min';
-          const fee = Number(modalEl.querySelector('#newStoreFee').value) || 60;
-          if (!name) {
-            showToast('Enter shop or service name');
-            return;
-          }
-          state.catalog.push({
-            id: 'st_' + Date.now(),
-            name,
-            category,
-            eta,
-            rating: '5.0',
-            fee,
-            active: true,
-            items: []
-          });
-          saveLocal();
-          renderCatalogAdmin();
-          closeAdminModal();
-          showToast('Shop created — add items and tap Publish Live to App');
-        });
-      });
+    document.getElementById('togglePwBtn').addEventListener('click', () => {
+      const pw = document.getElementById('authPassword');
+      const btn = document.getElementById('togglePwBtn');
+      const isHidden = pw.type === 'password';
+      pw.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Hide' : 'Show';
     });
 
-    document.getElementById('publishCatalogBtn').addEventListener('click', async () => {
-      try {
-        await cloudUpsertRow(CATALOG_FEED_KEY, {
-          stores: state.catalog,
-          updatedBy: state.admin.email,
-          updatedAt: Date.now()
-        });
-        showToast('Catalog published live to Customer App!');
-      } catch (_) {
-        showToast('Failed to publish catalog — check connection');
-      }
-    });
-
-    // =========================================================================
-    // SUPABASE DATABASE INSPECTOR & EMAILJS SUPPORT
-    // =========================================================================
-    function renderDbRows() {
-      const wrap = document.getElementById('dbRowsContainer');
-      const q = (document.getElementById('dbSearchInput').value || '').toLowerCase().trim();
-      const rows = state.dbRows.filter(r => !q || (r.user_email || '').toLowerCase().includes(q));
-
-      if (!rows.length) {
-        wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:20px;">No matching rows in <code>galmee_user_data</code>.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = rows.map(r => {
-        const key = r.user_email || '';
-        let roleTag = 'Ledger / Data';
-        if (key === ORDERS_FEED_KEY) roleTag = 'Live Orders Feed';
-        else if (key === CATALOG_FEED_KEY) roleTag = 'Published Catalog';
-        else if (key.startsWith('ergaa_customer:')) roleTag = 'Customer';
-        else if (key.startsWith('ergaa_provider:')) roleTag = 'Rider / Provider';
-
-        return `
-          <div class="card" style="padding:12px;">
-            <div style="font-size:0.83rem; font-weight:800; color:var(--navy-900); word-break:break-all;">${key}</div>
-            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">${roleTag} • ${r.updated_at ? new Date(r.updated_at).toLocaleString() : '-'}</div>
-            <div class="btn-grid-2">
-              <button type="button" class="btn-mob" data-view-row="${encodeURIComponent(key)}">View JSON</button>
-              <button type="button" class="btn-mob danger" data-del-row="${encodeURIComponent(key)}">Delete Row</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      wrap.querySelectorAll('[data-view-row]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const key = decodeURIComponent(btn.dataset.viewRow);
-          const row = state.dbRows.find(x => x.user_email === key);
-          openAdminModal(`Row — ${key}`, `
-            <pre style="background:#091738;color:#e2e8f0;padding:12px;border-radius:12px;font-size:0.72rem;overflow-x:auto;max-height:55dvh;">${JSON.stringify(row ? row.payload : {}, null, 2)}</pre>
-          `);
-        });
-      });
-
-      wrap.querySelectorAll('[data-del-row]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const key = decodeURIComponent(btn.dataset.delRow);
-          try {
-            await cloudDeleteRow(key);
-            state.dbRows = state.dbRows.filter(x => x.user_email !== key);
-            renderDbRows();
-            showToast(`Deleted: ${key}`);
-          } catch (_) {
-            showToast('Could not delete row');
-          }
-        });
-      });
+    function setAuthMode(signup) {
+      isSignUp = signup;
+      tabSignIn.classList.toggle('active', !signup);
+      tabSignUp.classList.toggle('active', signup);
+      nameField.style.display = signup ? 'block' : 'none';
+      phoneField.style.display = signup ? 'block' : 'none';
+      authSubmitBtn.textContent = signup ? 'Send Email Verification Code' : 'Sign In';
     }
+    tabSignIn.addEventListener('click', () => setAuthMode(false));
+    tabSignUp.addEventListener('click', () => setAuthMode(true));
 
-    document.getElementById('dbSearchInput').addEventListener('input', renderDbRows);
-    document.getElementById('reloadDbRowsBtn').addEventListener('click', () => refreshPlatformData(false));
-
-    async function dispatchEmailJS(toEmail, toName, codeOrRef) {
+    async function dispatchOtpEmail(toEmail, toName, otpCode) {
       const payload = {
         service_id: EMAILJS_CFG.serviceId,
         template_id: EMAILJS_CFG.templateId,
@@ -1448,100 +1319,129 @@
           to_email: toEmail,
           email: toEmail,
           to_name: toName || toEmail.split('@')[0],
-          otp_code: codeOrRef,
-          code: codeOrRef,
-          from_name: 'Ergaa Delivery Admin',
+          otp_code: otpCode,
+          code: otpCode,
+          from_name: 'Ergaa Delivery',
           app_name: 'Ergaa Delivery'
         }
       };
       if (EMAILJS_CFG.privateKey) payload.accessToken = EMAILJS_CFG.privateKey;
+
       const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) throw new Error(await res.text().catch(() => 'EmailJS failed'));
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
     }
 
-    document.getElementById('sendSupportEmailBtn').addEventListener('click', async () => {
-      const toEmail = document.getElementById('supRecipientEmail').value.trim();
-      const toName = document.getElementById('supRecipientName').value.trim();
-      const codeVal = document.getElementById('supMessageCode').value.trim();
-      if (!toEmail || !codeVal) {
-        showToast('Enter recipient email and reference/code');
-        return;
-      }
-      const btn = document.getElementById('sendSupportEmailBtn');
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
+    async function startSignupOtpFlow() {
+      if (!pendingAuth) return;
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpExpiresAt = Date.now() + 10 * 60 * 1000;
+
+      document.getElementById('authForm').style.display = 'none';
+      document.getElementById('otpSection').style.display = 'block';
+      document.getElementById('otpCodeInput').value = '';
+
       try {
-        await dispatchEmailJS(toEmail, toName, codeVal);
-        showToast(`Email sent to ${toEmail}`);
+        await dispatchOtpEmail(pendingAuth.email, pendingAuth.name, generatedOtp);
+        document.getElementById('otpHintText').textContent = `6-digit verification code sent to ${pendingAuth.email}`;
+        showToast('6-digit verification code sent to your email');
       } catch (err) {
-        showToast(`EmailJS notice: ${err.message || 'failed'}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Send Email via EmailJS';
+        document.getElementById('otpHintText').innerHTML =
+          `Email service notice (${err.message || 'offline'}). Use instant verification code: <strong style="color:var(--navy-900);font-size:0.95rem;">${generatedOtp}</strong>`;
+        showToast('Email notice — instant code displayed on screen');
       }
-    });
-
-    // =========================================================================
-    // AUTHENTICATION & SETTINGS HANDLERS
-    // =========================================================================
-    let pendingAdmin = null;
-    let generatedAdminOtp = '';
-
-    document.getElementById('togglePwBtn').addEventListener('click', () => {
-      const pw = document.getElementById('authPassword');
-      const btn = document.getElementById('togglePwBtn');
-      pw.type = pw.type === 'password' ? 'text' : 'password';
-      btn.textContent = pw.type === 'password' ? 'Show' : 'Hide';
-    });
+    }
 
     document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('authName').value.trim() || 'Platform Owner';
       const email = document.getElementById('authEmail').value.trim().toLowerCase();
       const password = document.getElementById('authPassword').value;
-      const useOtp = document.getElementById('requireOtpChk').checked;
+      const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+      const phone = document.getElementById('authPhone').value.trim() || '+251 900 000 000';
 
       if (!email || password.length < 6) {
-        showToast('Enter valid admin email and 6+ character password');
+        showToast('Enter a valid email and 6+ character password');
         return;
       }
 
-      if (!useOtp) {
-        state.admin = { name, email };
-        saveLocal();
-        enterAdminConsole();
+      if (!isSignUp) {
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = 'Signing in...';
+        try {
+          const localAcct = getLocalAccounts()[email];
+          const remoteProfile = await cloudGetRow('ergaa_customer:' + email).catch(() => null);
+          const storedHash = (remoteProfile && remoteProfile.passwordHash) || (localAcct && localAcct.passwordHash) || '';
+
+          if (storedHash && storedHash !== btoa(password)) {
+            showToast('Incorrect password for this account');
+            return;
+          }
+
+          state.user = (remoteProfile && remoteProfile.user) ||
+            (localAcct && localAcct.user) ||
+            { email, name, phone, passwordHash: btoa(password) };
+          if (!state.user.passwordHash) state.user.passwordHash = btoa(password);
+
+          if (remoteProfile && remoteProfile.city) state.city = remoteProfile.city;
+          if (remoteProfile && remoteProfile.address) state.address = remoteProfile.address;
+          if (remoteProfile && remoteProfile.settings) state.settings = Object.assign(state.settings, remoteProfile.settings);
+          if (remoteProfile && Array.isArray(remoteProfile.orders)) state.orders = remoteProfile.orders;
+
+          saveLocalAccount(email, { user: state.user, passwordHash: state.user.passwordHash });
+          saveLocal();
+          enterApp();
+        } finally {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = 'Sign In';
+        }
         return;
       }
 
-      generatedAdminOtp = String(Math.floor(100000 + Math.random() * 900000));
-      pendingAdmin = { name, email };
-      document.getElementById('authForm').style.display = 'none';
-      document.getElementById('otpSection').style.display = 'block';
-      try {
-        await dispatchEmailJS(email, name, generatedAdminOtp);
-        document.getElementById('otpHintText').textContent = `6-digit code sent to ${email}`;
-        showToast('OTP sent to admin email');
-      } catch (_) {
-        document.getElementById('otpHintText').innerHTML = `Instant admin code: <strong>${generatedAdminOtp}</strong>`;
+      pendingAuth = { email, name, phone, passwordHash: btoa(password) };
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = 'Sending code...';
+      try { await startSignupOtpFlow(); } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = 'Send Email Verification Code';
+      }
+    });
+
+    document.getElementById('resendOtpBtn').addEventListener('click', async () => {
+      if (!pendingAuth) return;
+      const btn = document.getElementById('resendOtpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Resending...';
+      try { await startSignupOtpFlow(); } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend Verification Code';
       }
     });
 
     document.getElementById('verifyOtpBtn').addEventListener('click', () => {
       const code = document.getElementById('otpCodeInput').value.trim();
-      if (!pendingAdmin || code !== generatedAdminOtp) {
-        showToast('Invalid verification code');
+      if (!pendingAuth || code !== generatedOtp) {
+        showToast('Incorrect 6-digit verification code');
         return;
       }
-      state.admin = pendingAdmin;
-      pendingAdmin = null;
+      if (Date.now() > otpExpiresAt) {
+        showToast('Code expired — tap Resend Verification Code');
+        return;
+      }
+      state.user = pendingAuth;
+      saveLocalAccount(pendingAuth.email, { user: pendingAuth, passwordHash: pendingAuth.passwordHash });
+      pendingAuth = null;
+      generatedOtp = '';
       saveLocal();
       document.getElementById('otpSection').style.display = 'none';
       document.getElementById('authForm').style.display = 'block';
-      enterAdminConsole();
+      enterApp();
+      showToast('Account verified & signed in');
     });
 
     document.getElementById('cancelOtpBtn').addEventListener('click', () => {
@@ -1549,121 +1449,630 @@
       document.getElementById('authForm').style.display = 'block';
     });
 
-    const adminModal = document.getElementById('adminModal');
-    const adminModalTitle = document.getElementById('adminModalTitle');
-    const adminModalBody = document.getElementById('adminModalBody');
+    // =========================================================================
+    // STORE BROWSING, CART & CHECKOUT
+    // =========================================================================
+    let activeCategory = 'All';
+    let searchQuery = '';
 
-    function openAdminModal(title, html, bindFn) {
-      adminModalTitle.textContent = title;
-      adminModalBody.innerHTML = html;
-      adminModal.classList.add('open');
-      if (typeof bindFn === 'function') bindFn(adminModalBody);
+    function getItemQty(itemId) {
+      const found = state.cart.find(c => c.id === itemId);
+      return found ? found.qty : 0;
     }
-    function closeAdminModal() { adminModal.classList.remove('open'); }
-    document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+
+    function updateCartQty(store, item, delta) {
+      const idx = state.cart.findIndex(c => c.id === item.id);
+      if (idx === -1 && delta > 0) {
+        state.cart.push({
+          id: item.id,
+          storeId: store.id,
+          storeName: store.name,
+          name: item.name,
+          price: item.price,
+          fee: store.fee || 60,
+          qty: 1
+        });
+      } else if (idx !== -1) {
+        state.cart[idx].qty += delta;
+        if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      }
+      saveLocal();
+      renderStores();
+      renderCart();
+    }
+
+    function renderStores() {
+      const wrap = document.getElementById('storesContainer');
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = state.catalog.filter(st => {
+        if (st.active === false) return false;
+        const catOk = activeCategory === 'All' || st.category === activeCategory;
+        if (!catOk) return false;
+        if (!q) return true;
+        return st.name.toLowerCase().includes(q) ||
+          st.category.toLowerCase().includes(q) ||
+          (st.items || []).some(i => i.name.toLowerCase().includes(q) || (i.desc || '').toLowerCase().includes(q));
+      });
+
+      document.getElementById('storeCountLabel').textContent = `${filtered.length} open now`;
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);">No matching stores or items found.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = filtered.map(st => `
+        <div class="store-card">
+          <div class="store-top">
+            <div>
+              <div class="store-name">${st.name}</div>
+              <div class="store-meta">${st.category} • ⏱ ${st.eta || '25 min'} • Delivery ${money(st.fee)}</div>
+            </div>
+            <div class="rating-badge">★ ${st.rating || '4.9'}</div>
+          </div>
+          <div class="item-grid">
+            ${(st.items || []).map(it => {
+              const qty = getItemQty(it.id);
+              return `
+                <div class="item-row">
+                  <div class="item-info">
+                    <h4>${it.name}</h4>
+                    <p>${it.desc || ''}</p>
+                    <div class="item-price">${money(it.price)}</div>
+                  </div>
+                  <div class="qty-ctrl">
+                    ${qty > 0 ? `
+                      <button type="button" class="qty-btn" data-act="dec" data-store="${st.id}" data-item="${it.id}">−</button>
+                      <strong style="min-width:18px;text-align:center;font-size:0.86rem;">${qty}</strong>
+                      <button type="button" class="qty-btn" data-act="inc" data-store="${st.id}" data-item="${it.id}">+</button>
+                    ` : `
+                      <button type="button" class="qty-btn add" data-act="inc" data-store="${st.id}" data-item="${it.id}">+ Add</button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.qty-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.catalog.find(s => s.id === btn.dataset.store);
+          const it = st && (st.items || []).find(i => i.id === btn.dataset.item);
+          if (!st || !it) return;
+          updateCartQty(st, it, btn.dataset.act === 'inc' ? 1 : -1);
+        });
+      });
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItemsContainer');
+      const checkoutCard = document.getElementById('checkoutCard');
+      const badge = document.getElementById('cartBadge');
+      const totalCount = state.cart.reduce((s, c) => s + c.qty, 0);
+
+      badge.style.display = totalCount > 0 ? 'grid' : 'none';
+      badge.textContent = totalCount;
+
+      if (!state.cart.length) {
+        container.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">Your cart is empty. Browse food, groceries, or send an express parcel.</div>`;
+        checkoutCard.style.display = 'none';
+        return;
+      }
+
+      checkoutCard.style.display = 'block';
+      container.innerHTML = state.cart.map(c => `
+        <div class="store-card" style="padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-size:0.72rem; color:var(--blue-600); font-weight:700;">${c.storeName}</div>
+            <div style="font-size:0.88rem; font-weight:800;">${c.name}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">${money(c.price)} × ${c.qty}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" data-cart-dec="${c.id}">−</button>
+            <strong style="min-width:18px;text-align:center;font-size:0.86rem;">${c.qty}</strong>
+            <button type="button" class="qty-btn" data-cart-inc="${c.id}">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-cart-dec]').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = state.cart.find(x => x.id === b.dataset.cartDec);
+          if (item) updateCartQty({ id: item.storeId, name: item.storeName, fee: item.fee }, item, -1);
+        });
+      });
+      container.querySelectorAll('[data-cart-inc]').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = state.cart.find(x => x.id === b.dataset.cartInc);
+          if (item) updateCartQty({ id: item.storeId, name: item.storeName, fee: item.fee }, item, 1);
+        });
+      });
+
+      const subTotal = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const deliveryFee = Math.max(...state.cart.map(c => c.fee || 60));
+      const grandTotal = subTotal + deliveryFee;
+
+      document.getElementById('subTotalText').textContent = money(subTotal);
+      document.getElementById('deliveryFeeText').textContent = money(deliveryFee);
+      document.getElementById('grandTotalText').textContent = money(grandTotal);
+    }
+
+    // Express Parcel Modal
+    const parcelModal = document.getElementById('parcelModal');
+    document.getElementById('openParcelModalBtn').addEventListener('click', () => parcelModal.classList.add('open'));
+    document.getElementById('closeParcelModalBtn').addEventListener('click', () => parcelModal.classList.remove('open'));
+    document.getElementById('addParcelToCartBtn').addEventListener('click', () => {
+      const pickup = document.getElementById('parcelPickupInput').value.trim();
+      const dropoff = document.getElementById('parcelDropoffInput').value.trim();
+      const desc = document.getElementById('parcelDescInput').value.trim();
+      const rPhone = document.getElementById('parcelRecipientPhone').value.trim();
+      if (!pickup || !dropoff || !desc) {
+        showToast('Enter pickup, drop-off, and package details');
+        return;
+      }
+      state.cart.push({
+        id: 'parcel_' + Date.now(),
+        storeId: 'express_parcel',
+        storeName: 'Ergaa Express Courier',
+        name: `Parcel: ${desc} (${pickup} → ${dropoff})`,
+        price: 90,
+        fee: 0,
+        qty: 1,
+        recipientPhone: rPhone
+      });
+      if (dropoff && !document.getElementById('deliveryAddressInput').value) {
+        document.getElementById('deliveryAddressInput').value = dropoff;
+      }
+      if (rPhone && !document.getElementById('deliveryPhoneInput').value) {
+        document.getElementById('deliveryPhoneInput').value = rPhone;
+      }
+      saveLocal();
+      renderCart();
+      parcelModal.classList.remove('open');
+      switchTab('cart');
+      showToast('Express parcel added to cart');
+    });
+
+    // Payment method selection
+    document.querySelectorAll('.pay-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pay-option').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.paymentMethod = btn.dataset.pay;
+        document.getElementById('txRefField').style.display = state.paymentMethod === 'Cash on Delivery' ? 'none' : 'block';
+      });
+    });
+
+    // Place Order -> Syncs straight to Ergaa Service Provider App via Supabase
+    document.getElementById('placeOrderBtn').addEventListener('click', async () => {
+      if (!state.cart.length) return;
+      const address = document.getElementById('deliveryAddressInput').value.trim() || state.address;
+      const phone = document.getElementById('deliveryPhoneInput').value.trim() || (state.user && state.user.phone) || '';
+      const note = document.getElementById('deliveryNoteInput').value.trim();
+      const paymentRef = document.getElementById('paymentRefInput').value.trim();
+
+      if (!address || !phone) {
+        showToast('Please enter drop-off address and phone number');
+        return;
+      }
+
+      const subTotal = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const deliveryFee = Math.max(...state.cart.map(c => c.fee || 60));
+      const grandTotal = subTotal + deliveryFee;
+
+      const handoverPin = String(Math.floor(1000 + Math.random() * 9000));
+      const order = {
+        id: 'ERG-' + Date.now().toString().slice(-6),
+        handoverPin,
+        customerEmail: state.user.email,
+        customerName: state.user.name,
+        customerPhone: phone,
+        city: state.city,
+        address,
+        note,
+        paymentMethod: state.paymentMethod,
+        paymentRef,
+        items: state.cart.map(c => ({ name: c.name, storeName: c.storeName, qty: c.qty, price: c.price })),
+        subTotal,
+        deliveryFee,
+        total: grandTotal,
+        status: 'pending',
+        providerEmail: '',
+        providerName: '',
+        providerPhone: '',
+        customerReceiptStatus: 'pending',
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+
+      state.orders.unshift(order);
+      state.cart = [];
+      state.address = address;
+      saveLocal();
+      renderStores();
+      renderCart();
+      renderOrders();
+      switchTab('orders');
+      showToast('Order placed! Broadcasting to nearby Ergaa riders...');
+      await syncCustomerAndOrders(true);
+    });
+
+    // =========================================================================
+    // LIVE ORDERS & TRACKING RENDERER
+    // =========================================================================
+    function statusBadgeInfo(st) {
+      const map = {
+        pending: ['st-pending', 'Waiting for Rider'],
+        accepted: ['st-accepted', 'Rider Assigned'],
+        picked_up: ['st-picked_up', 'Picked Up'],
+        on_the_way: ['st-on_the_way', 'On The Way'],
+        delivered: ['st-delivered', 'Delivered'],
+        cancelled: ['st-cancelled', 'Cancelled']
+      };
+      return map[st] || ['st-pending', st || 'Pending'];
+    }
+
+    function renderOrders() {
+      const wrap = document.getElementById('ordersContainer');
+      if (!state.orders.length) {
+        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No orders yet. Place your first Ergaa delivery from Browse.</div>`;
+        return;
+      }
+
+      const stepOrder = ['pending', 'accepted', 'picked_up', 'on_the_way', 'delivered'];
+
+      wrap.innerHTML = state.orders.map(o => {
+        const [cls, label] = statusBadgeInfo(o.status);
+        const curIdx = stepOrder.indexOf(o.status);
+        const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+        const pinCode = o.handoverPin || '----';
+        return `
+          <div class="order-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <div>
+                <strong style="font-size:0.95rem; color:var(--navy-900);">${o.id}</strong>
+                <div style="font-size:0.74rem; color:var(--muted);">${toEthiopianDateTime(o.createdAt)}</div>
+              </div>
+              <span class="status-pill ${cls}">${label}</span>
+            </div>
+
+            <div style="font-size:0.84rem; font-weight:600; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
+            <div style="font-size:0.77rem; color:var(--muted);">📍 ${o.address}</div>
+            <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">💳 ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
+
+            ${o.status !== 'cancelled' && o.status !== 'delivered' ? `
+              <div style="margin-top:9px; padding:8px 11px; border-radius:11px; background:#f0fdf4; border:1px dashed #6ee7b7; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:0.76rem; font-weight:700; color:#065f46;">🔐 Delivery Handover PIN (Give to Rider):</span>
+                <strong style="font-size:1rem; letter-spacing:3px; color:#047857;">${pinCode}</strong>
+              </div>
+            ` : ''}
+
+            ${o.providerName ? `
+              <div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:#eff6ff; font-size:0.8rem; color:var(--navy-900); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span>🛵 <strong>Rider:</strong> ${o.providerName}</span>
+                ${o.providerPhone ? `<a href="tel:${o.providerPhone}" style="color:var(--blue-600);font-weight:800;text-decoration:none;">📞 Call</a>` : ''}
+              </div>
+            ` : ''}
+
+            ${o.disputed || o.customerClaimNotReceived ? `
+              <div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:#fff1f2; border:1px solid #fecdd3; font-size:0.78rem; font-weight:700; color:var(--rose-600);">
+                ⚠️ Dispute Under Admin Review: ${o.disputeNote || 'Not received reported'}
+              </div>
+            ` : ''}
+
+            ${o.status !== 'cancelled' ? `
+              <div class="timeline">
+                <div class="tl-step ${curIdx >= 0 ? 'done' : ''}">Order Placed &amp; Broadcasted</div>
+                <div class="tl-step ${curIdx >= 1 ? 'done' : ''}">Accepted by Delivery Provider</div>
+                <div class="tl-step ${curIdx >= 2 ? 'done' : ''}">Package / Meal Picked Up</div>
+                <div class="tl-step ${curIdx >= 3 ? 'done' : ''}">Rider On The Way</div>
+                <div class="tl-step ${curIdx >= 4 ? 'done' : ''}">Delivered at Drop-off</div>
+              </div>
+            ` : ''}
+
+            ${o.status === 'pending' ? `
+              <button type="button" class="btn-secondary" data-cancel-ord="${o.id}" style="color:var(--rose-600); border-color:#fecdd3; margin-top:6px;">Cancel Order</button>
+            ` : ''}
+
+            ${o.status === 'delivered' && !o.adminDeliveryConfirmed && o.customerReceiptStatus !== 'received' ? `
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                <button type="button" class="btn-primary" data-confirm-received="${o.id}" style="padding:10px; font-size:0.8rem; background:var(--emerald-600);">✅ Received Item</button>
+                <button type="button" class="btn-secondary" data-not-received="${o.id}" style="margin-top:0; padding:10px; font-size:0.8rem; color:var(--rose-600); border-color:#fecdd3;">⚠️ Not Received</button>
+              </div>
+            ` : ''}
+
+            ${o.customerReceiptStatus === 'received' || o.adminDeliveryConfirmed ? `
+              <div style="margin-top:8px; font-size:0.76rem; font-weight:700; color:var(--emerald-600);">✅ Receipt Confirmed</div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-cancel-ord]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ord = state.orders.find(x => x.id === btn.dataset.cancelOrd);
+          if (!ord || ord.status !== 'pending') return;
+          ord.status = 'cancelled';
+          ord.updatedAt = Date.now();
+          saveLocal();
+          renderOrders();
+          showToast('Order cancelled');
+          await syncCustomerAndOrders(true);
+        });
+      });
+
+      wrap.querySelectorAll('[data-confirm-received]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ord = state.orders.find(x => x.id === btn.dataset.confirmReceived);
+          if (!ord) return;
+          ord.customerReceiptStatus = 'received';
+          ord.disputed = false;
+          ord.customerClaimNotReceived = false;
+          ord.updatedAt = Date.now();
+          saveLocal();
+          renderOrders();
+          showToast('Thank you! Delivery receipt confirmed');
+          await syncCustomerAndOrders(true);
+        });
+      });
+
+      wrap.querySelectorAll('[data-not-received]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ord = state.orders.find(x => x.id === btn.dataset.notReceived);
+          if (!ord) return;
+          ord.customerReceiptStatus = 'not_received';
+          ord.customerClaimNotReceived = true;
+          ord.disputed = true;
+          ord.disputeNote = 'Customer reported item NOT received after rider marked delivered';
+          ord.updatedAt = Date.now();
+          saveLocal();
+          renderOrders();
+          showToast('Reported to Admin! Our team will verify immediately');
+          await syncCustomerAndOrders(true);
+        });
+      });
+    }
+
+    // =========================================================================
+    // SETTINGS ACTIONS
+    // =========================================================================
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsModalTitle = document.getElementById('settingsModalTitle');
+    const settingsModalBody = document.getElementById('settingsModalBody');
+    document.getElementById('closeSettingsModalBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+
+    function openOptionPicker(title, options, currentVal, onSelect) {
+      settingsModalTitle.textContent = title;
+      settingsModalBody.innerHTML = options.map(opt => `
+        <button type="button" class="option-pill-btn ${opt.value === currentVal ? 'active' : ''}" data-opt="${opt.value}">
+          <span>${opt.label}</span>
+          <span>${opt.value === currentVal ? '✓' : ''}</span>
+        </button>
+      `).join('');
+      settingsModalBody.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          onSelect(btn.dataset.opt);
+          settingsModal.classList.remove('open');
+        });
+      });
+      settingsModal.classList.add('open');
+    }
+
+    document.getElementById('languageRow').addEventListener('click', () => {
+      openOptionPicker('Select Language', [
+        { value: 'en', label: 'English' },
+        { value: 'om', label: 'Afaan Oromoo' },
+        { value: 'am', label: 'አማርኛ (Amharic)' }
+      ], state.settings.language, (val) => {
+        state.settings.language = val;
+        saveLocal();
+        applySettingsUI();
+        renderStores();
+        renderCart();
+        renderOrders();
+        syncCustomerAndOrders(true);
+        showToast('Language updated');
+      });
+    });
 
     document.getElementById('currencyRow').addEventListener('click', () => {
-      openAdminModal('Select Currency', ['ETB', 'USD', 'EUR'].map(c => `
-        <button type="button" class="option-pill-btn ${state.settings.currency === c ? 'active' : ''}" data-cur="${c}">
-          <span>${c}</span><span>${state.settings.currency === c ? '✓' : ''}</span>
-        </button>
-      `).join(''), (el) => {
-        el.querySelectorAll('[data-cur]').forEach(b => b.addEventListener('click', () => {
-          state.settings.currency = b.dataset.cur;
-          saveLocal();
-          applySettingsUI();
-          renderKpis();
-          renderAdminOrders();
-          renderCatalogAdmin();
-          closeAdminModal();
-        }));
+      openOptionPicker('Select Currency', [
+        { value: 'ETB', label: 'ETB — Ethiopian Birr' },
+        { value: 'USD', label: 'USD — US Dollar' },
+        { value: 'EUR', label: 'EUR — Euro' }
+      ], state.settings.currency, (val) => {
+        state.settings.currency = val;
+        saveLocal();
+        applySettingsUI();
+        renderStores();
+        renderCart();
+        renderOrders();
+        syncCustomerAndOrders(true);
+        showToast('Currency set to ' + val);
       });
     });
 
     document.getElementById('textSizeRow').addEventListener('click', () => {
-      openAdminModal('Select Text Size', ['Small', 'Medium', 'Large'].map(sz => `
-        <button type="button" class="option-pill-btn ${state.settings.textSize === sz ? 'active' : ''}" data-sz="${sz}">
-          <span>${sz}</span><span>${state.settings.textSize === sz ? '✓' : ''}</span>
-        </button>
-      `).join(''), (el) => {
-        el.querySelectorAll('[data-sz]').forEach(b => b.addEventListener('click', () => {
-          state.settings.textSize = b.dataset.sz;
-          saveLocal();
-          applySettingsUI();
-          closeAdminModal();
-        }));
+      openOptionPicker('Select Text Size', [
+        { value: 'Small', label: 'Small' },
+        { value: 'Medium', label: 'Medium (Default)' },
+        { value: 'Large', label: 'Large' }
+      ], state.settings.textSize, (val) => {
+        state.settings.textSize = val;
+        saveLocal();
+        applySettingsUI();
+        syncCustomerAndOrders(true);
+        showToast('Text size: ' + val);
       });
     });
 
     document.getElementById('ethCalendarToggle').addEventListener('change', (e) => {
       state.settings.ethCalendar = Boolean(e.target.checked);
       saveLocal();
-      renderAdminOrders();
+      renderOrders();
+      syncCustomerAndOrders(true);
+      showToast(state.settings.ethCalendar ? 'Ethiopian Calendar enabled' : 'Gregorian Calendar enabled');
     });
 
-    document.getElementById('exportAllCsvRow').addEventListener('click', () => {
-      const headers = ['order_id', 'date_iso', 'customer_name', 'customer_phone', 'address', 'rider_name', 'payment_method', 'total_etb', 'status', 'admin_confirmed', 'disputed', 'dispute_note'];
+    document.getElementById('pushToggle').addEventListener('change', async (e) => {
+      state.settings.pushEnabled = Boolean(e.target.checked);
+      if (state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (_) {}
+      }
+      saveLocal();
+      syncCustomerAndOrders(true);
+      showToast(state.settings.pushEnabled ? 'Notifications enabled' : 'Notifications muted');
+    });
+
+    document.getElementById('autoSmsToggle').addEventListener('change', (e) => {
+      state.settings.autoSmsCapture = Boolean(e.target.checked);
+      saveLocal();
+      syncCustomerAndOrders(true);
+      showToast(state.settings.autoSmsCapture ? 'Auto-Capture SMS enabled' : 'Auto-Capture SMS off');
+    });
+
+    document.getElementById('backupCsvRow').addEventListener('click', () => {
+      const headers = ['order_id', 'date_iso', 'city', 'address', 'items', 'payment_method', 'payment_ref', 'subtotal_etb', 'delivery_fee_etb', 'total_etb', 'status', 'provider_name', 'provider_phone'];
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const rows = [headers.join(',')];
       state.orders.forEach(o => {
+        const itemsStr = (o.items || []).map(i => `${i.qty}x ${i.name}`).join('; ');
         rows.push([
           o.id,
           new Date(o.createdAt || Date.now()).toISOString(),
-          o.customerName || '',
-          o.customerPhone || '',
-          o.address || '',
-          o.providerName || '',
-          o.paymentMethod || '',
+          o.city,
+          o.address,
+          itemsStr,
+          o.paymentMethod,
+          o.paymentRef || '',
+          o.subTotal || 0,
+          o.deliveryFee || 0,
           o.total || 0,
-          o.status || '',
-          o.adminDeliveryConfirmed ? 'yes' : 'no',
-          o.disputed ? 'yes' : 'no',
-          o.disputeNote || ''
+          o.status,
+          o.providerName || '',
+          o.providerPhone || ''
         ].map(esc).join(','));
       });
       const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ergaa-admin-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `ergaa-customer-backup-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Audit CSV downloaded');
+      showToast('CSV backup downloaded');
+    });
+
+    const csvFileInput = document.getElementById('csvFileInput');
+    document.getElementById('restoreCsvRow').addEventListener('click', () => csvFileInput.click());
+    csvFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const text = String(reader.result || '');
+          const lines = text.split(/\r?\n/).filter(l => l.trim());
+          if (lines.length < 2) throw new Error('Empty CSV');
+          const parseLine = (line) => {
+            const out = []; let cur = ''; let inQ = false;
+            for (let i = 0; i < line.length; i++) {
+              const ch = line[i];
+              if (ch === '"') {
+                if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+                else inQ = !inQ;
+              } else if (ch === ',' && !inQ) {
+                out.push(cur); cur = '';
+              } else cur += ch;
+            }
+            out.push(cur);
+            return out;
+          };
+          const existingIds = new Set(state.orders.map(o => o.id));
+          let imported = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseLine(lines[i]);
+            const id = (cols[0] || '').trim();
+            if (!id || existingIds.has(id)) continue;
+            const createdMs = Date.parse(cols[1]) || Date.now();
+            state.orders.push({
+              id,
+              customerEmail: state.user.email,
+              customerName: state.user.name,
+              customerPhone: state.user.phone,
+              city: cols[2] || state.city,
+              address: cols[3] || '',
+              items: [{ name: cols[4] || 'Restored Order', storeName: 'Ergaa Delivery', qty: 1, price: Number(cols[7]) || 0 }],
+              paymentMethod: cols[5] || 'Telebirr',
+              paymentRef: cols[6] || '',
+              subTotal: Number(cols[7]) || 0,
+              deliveryFee: Number(cols[8]) || 0,
+              total: Number(cols[9]) || 0,
+              status: cols[10] || 'delivered',
+              providerName: cols[11] || '',
+              providerPhone: cols[12] || '',
+              createdAt: createdMs,
+              updatedAt: Date.now()
+            });
+            existingIds.add(id);
+            imported++;
+          }
+          state.orders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveLocal();
+          renderOrders();
+          await syncCustomerAndOrders(true);
+          showToast(`Restored ${imported} order(s) from CSV`);
+        } catch (_) {
+          showToast('Invalid CSV backup file');
+        }
+        csvFileInput.value = '';
+      };
+      reader.readAsText(file);
     });
 
     document.getElementById('pinLockRow').addEventListener('click', () => {
-      openAdminModal(state.settings.pinCode ? 'Manage Admin PIN' : 'Set up 4-Digit PIN', `
+      settingsModalTitle.textContent = state.settings.pinCode ? 'Manage PIN Lock' : 'Set up 4-Digit PIN Lock';
+      settingsModalBody.innerHTML = `
         <div class="field">
-          <label for="newPinInput">4-Digit PIN</label>
+          <label for="newPinInput">Enter 4-Digit PIN</label>
           <input type="password" id="newPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="0000" />
         </div>
         <button type="button" class="btn-primary" id="savePinBtn">Enable PIN Lock</button>
-        ${state.settings.pinCode ? `<button type="button" class="btn-secondary" id="disablePinBtn" style="color:var(--rose-600);border-color:#fecdd3;">Turn Off PIN</button>` : ''}
-      `, (el) => {
-        el.querySelector('#savePinBtn').addEventListener('click', () => {
-          const pin = el.querySelector('#newPinInput').value.trim();
-          if (!/^\d{4}$/.test(pin)) { showToast('Enter 4 digits'); return; }
-          state.settings.pinCode = pin;
-          saveLocal();
-          applySettingsUI();
-          closeAdminModal();
-          showToast('Admin PIN enabled');
-        });
-        const dis = el.querySelector('#disablePinBtn');
-        if (dis) dis.addEventListener('click', () => {
+        ${state.settings.pinCode ? `<button type="button" class="btn-secondary" id="disablePinBtn" style="color:var(--rose-600);border-color:#fecdd3;">Turn Off PIN Lock</button>` : ''}
+      `;
+      document.getElementById('savePinBtn').addEventListener('click', () => {
+        const pin = document.getElementById('newPinInput').value.trim();
+        if (!/^\d{4}$/.test(pin)) {
+          showToast('Enter a valid 4-digit number');
+          return;
+        }
+        state.settings.pinCode = pin;
+        saveLocal();
+        applySettingsUI();
+        syncCustomerAndOrders(true);
+        settingsModal.classList.remove('open');
+        showToast('4-digit PIN lock enabled');
+      });
+      const disBtn = document.getElementById('disablePinBtn');
+      if (disBtn) {
+        disBtn.addEventListener('click', () => {
           state.settings.pinCode = '';
           saveLocal();
           applySettingsUI();
-          closeAdminModal();
-          showToast('Admin PIN disabled');
+          syncCustomerAndOrders(true);
+          settingsModal.classList.remove('open');
+          showToast('PIN lock turned off');
         });
-      });
+      }
+      settingsModal.classList.add('open');
     });
 
     document.getElementById('unlockPinBtn').addEventListener('click', () => {
-      if (document.getElementById('unlockPinInput').value.trim() === state.settings.pinCode) {
+      const entered = document.getElementById('unlockPinInput').value.trim();
+      if (entered === state.settings.pinCode) {
         document.getElementById('pinLockOverlay').classList.remove('open');
         document.getElementById('unlockPinInput').value = '';
       } else {
@@ -1671,15 +2080,22 @@
       }
     });
 
+    document.getElementById('emailSupportRow').addEventListener('click', () => {
+      const subject = encodeURIComponent(`Ergaa Delivery Support — ${state.user ? state.user.email : ''}`);
+      const body = encodeURIComponent(`Hello Ergaa Support Team,\n\nCustomer: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nCity: ${state.city}\n\nHow can we help you?\n`);
+      window.location.href = `mailto:support@ergaadelivery.com?subject=${subject}&body=${body}`;
+    });
+
     document.getElementById('signOutRow').addEventListener('click', () => {
-      state.admin = null;
+      state.user = null;
       saveLocal();
       document.getElementById('appShell').classList.remove('active');
       document.getElementById('authScreen').classList.remove('hidden');
+      showToast('Signed out');
     });
 
     // =========================================================================
-    // NAVIGATION & INIT
+    // NAVIGATION & INITIALIZATION
     // =========================================================================
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -1693,45 +2109,76 @@
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+    document.getElementById('jumpOrdersBtn').addEventListener('click', () => switchTab('orders'));
+    document.getElementById('changeCityBtn').addEventListener('click', () => switchTab('settings'));
+    document.getElementById('cloudSyncChip').addEventListener('click', () => syncCustomerAndOrders(false));
 
-    document.querySelectorAll('#orderFilterStrip .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#orderFilterStrip .chip-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.orderFilter = btn.dataset.filter;
-        renderAdminOrders();
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeCategory = chip.dataset.cat;
+        renderStores();
       });
     });
 
-    document.getElementById('cloudSyncChip').addEventListener('click', () => refreshPlatformData(false));
-    document.getElementById('refreshAllBtn').addEventListener('click', () => refreshPlatformData(false));
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderStores();
+    });
 
-    function enterAdminConsole() {
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      state.cart = [];
+      saveLocal();
+      renderStores();
+      renderCart();
+      showToast('Cart cleared');
+    });
+
+    document.getElementById('refreshOrdersBtn').addEventListener('click', () => syncCustomerAndOrders(false));
+
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+      state.city = document.getElementById('savedCitySelect').value;
+      state.address = document.getElementById('savedAddressInput').value.trim();
+      document.getElementById('activeCityLabel').textContent = state.city;
+      document.getElementById('deliveryAddressInput').value = state.address;
+      saveLocal();
+      showToast('Delivery address saved');
+      await syncCustomerAndOrders(true);
+    });
+
+    function enterApp() {
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.add('active');
-      document.getElementById('adminProfileName').textContent = state.admin.name || 'Owner';
-      document.getElementById('adminProfileEmail').textContent = state.admin.email || '';
+
+      document.getElementById('profileName').textContent = state.user.name || 'Customer';
+      document.getElementById('profileEmail').textContent = state.user.email || '';
+      document.getElementById('profilePhone').textContent = state.user.phone || '';
+      document.getElementById('activeCityLabel').textContent = state.city;
+      document.getElementById('savedCitySelect').value = state.city;
+      document.getElementById('savedAddressInput').value = state.address || '';
+      document.getElementById('deliveryAddressInput').value = state.address || '';
+      document.getElementById('deliveryPhoneInput').value = state.user.phone || '';
 
       applySettingsUI();
-      renderKpis();
-      renderAdminOrders();
-      renderCatalogAdmin();
-      renderDbRows();
+      renderStores();
+      renderCart();
+      renderOrders();
 
       if (state.settings.pinCode) {
         document.getElementById('pinLockOverlay').classList.add('open');
       }
-      refreshPlatformData(true);
+      syncCustomerAndOrders(true);
     }
 
     setInterval(() => {
-      if (state.admin && document.visibilityState === 'visible') {
-        refreshPlatformData(true);
+      if (state.user && document.visibilityState === 'visible') {
+        syncCustomerAndOrders(true);
       }
-    }, 8000);
+    }, 10000);
 
-    if (state.admin && state.admin.email) {
-      enterAdminConsole();
+    if (state.user && state.user.email) {
+      enterApp();
     }
   </script>
 </body>
