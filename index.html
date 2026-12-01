@@ -3,224 +3,591 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f2557" />
-  <title>Ergaa Delivery — Customer</title>
+  <meta name="theme-color" content="#091738" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Ergaa Delivery — Customer App</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230f2557'/%3E%3Cstop offset='1' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Cpath d='M30 74h52l10-22H42z' fill='none' stroke='%23fff' stroke-width='7' stroke-linejoin='round'/%3E%3Ccircle cx='44' cy='86' r='7' fill='%2338bdf8'/%3E%3Ccircle cx='78' cy='86' r='7' fill='%2338bdf8'/%3E%3Cpath d='M24 44h16l6 30' fill='none' stroke='%2338bdf8' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --navy-900: #091738; --navy-800: #0f2557; --blue-600: #1d4ed8;
-      --emerald-600: #059669; --emerald-50: #ecfdf5;
-      --amber-600: #d97706; --amber-50: #fffbeb;
-      --rose-600: #e11d48; --rose-50: #fff1f2;
-      --bg: #eef3fa; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+      --navy-900: #091738;
+      --navy-800: #0f2557;
+      --navy-700: #17377d;
+      --blue-600: #1d4ed8;
+      --blue-500: #2563eb;
+      --sky-400: #38bdf8;
+      --emerald-600: #059669;
+      --emerald-50: #ecfdf5;
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --rose-600: #e11d48;
+      --rose-50: #fff1f2;
+      --bg: #eef3fa;
+      --frame-bg: #dbe3f0;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --shadow: 0 6px 20px rgba(15, 37, 87, 0.06);
       --app-scale: 1;
+      --phone-max: 480px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html { font-size: calc(16px * var(--app-scale)); }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; }
-    .auth-screen { min-height: 100dvh; background: linear-gradient(160deg, var(--navy-900), var(--blue-600)); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    html { font-size: calc(16px * var(--app-scale)); background: var(--frame-bg); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      width: 100%;
+      max-width: var(--phone-max);
+      margin: 0 auto;
+      position: relative;
+      box-shadow: 0 0 40px rgba(9, 23, 56, 0.14);
+      overflow-x: hidden;
+    }
+
+    /* ---------- Auth Screen (Mobile Frame) ---------- */
+    .auth-screen {
+      min-height: 100dvh;
+      background: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-800) 52%, var(--blue-600) 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px 16px;
+    }
     .auth-screen.hidden { display: none; }
-    .auth-card { width: 100%; max-width: 420px; background: #fff; border-radius: 22px; padding: 24px 20px; box-shadow: 0 20px 44px rgba(0,0,0,0.3); }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #eff4fc; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
-    .auth-tab { border: none; background: transparent; padding: 9px; font-weight: 700; font-size: 0.85rem; color: var(--muted); border-radius: 9px; cursor: pointer; }
-    .auth-tab.active { background: #fff; color: var(--navy-800); }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--navy-800); margin-bottom: 4px; }
-    .field input, .field select { width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.92rem; background: #f8fafd; outline: none; }
-    .btn-primary { width: 100%; border: none; border-radius: 12px; padding: 12px; background: linear-gradient(135deg, var(--navy-800), var(--blue-600)); color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
-    .btn-secondary { width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px; background: #fff; color: var(--navy-800); font-weight: 700; font-size: 0.85rem; cursor: pointer; margin-top: 8px; }
-    .otp-input { letter-spacing: 8px; font-size: 1.35rem !important; font-weight: 800; text-align: center; }
+    .auth-card {
+      width: 100%; max-width: 420px; background: var(--card); border-radius: 24px;
+      padding: 24px 20px; box-shadow: 0 22px 48px rgba(5, 13, 36, 0.35);
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .brand-badge {
+      width: 48px; height: 48px; border-radius: 15px;
+      background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.15rem;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
+    }
+    .brand-title { font-size: 1.22rem; font-weight: 800; color: var(--navy-900); }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
 
-    .pin-lock { position: fixed; inset: 0; z-index: 120; background: var(--navy-900); display: none; align-items: center; justify-content: center; padding: 18px; }
-    .pin-lock.open { display: flex; }
-    .pin-box { width: 100%; max-width: 350px; background: #fff; border-radius: 20px; padding: 22px; text-align: center; }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: #eff4fc; padding: 4px; border-radius: 12px; margin-bottom: 16px;
+    }
+    .auth-tab {
+      border: none; background: transparent; padding: 9px;
+      font-weight: 700; font-size: 0.85rem; color: var(--muted); border-radius: 9px; cursor: pointer;
+    }
+    .auth-tab.active { background: #fff; color: var(--navy-800); box-shadow: 0 2px 8px rgba(15, 37, 87, 0.1); }
 
-    .app-shell { display: none; padding-bottom: 80px; }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--navy-800); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
+      border-radius: 12px; font-size: 0.92rem; color: var(--text); background: #f8fafd; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--blue-500); background: #fff; }
+
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+      border: none; background: none; color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%; border: none; border-radius: 13px; padding: 13px;
+      background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
+      color: #fff; font-weight: 700; font-size: 0.94rem; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px;
+      background: #fff; color: var(--navy-800); font-weight: 700; font-size: 0.86rem; cursor: pointer; margin-top: 8px;
+    }
+    .otp-box {
+      background: #f0f6ff; border: 1.5px dashed #93c5fd; border-radius: 14px;
+      padding: 14px; margin-bottom: 14px; text-align: center;
+    }
+    .otp-input { letter-spacing: 8px; font-size: 1.4rem !important; font-weight: 800; text-align: center; }
+
+    /* ---------- PIN Lock Overlay ---------- */
+    .pin-lock-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      max-width: var(--phone-max); margin: 0 auto;
+      background: linear-gradient(160deg, var(--navy-900), var(--navy-800));
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .pin-lock-overlay.open { display: flex; }
+    .pin-lock-card {
+      width: 100%; max-width: 360px; background: #fff; border-radius: 22px;
+      padding: 24px 20px; text-align: center; box-shadow: 0 20px 44px rgba(0,0,0,0.35);
+    }
+
+    /* ---------- App Shell (Centered Mobile Viewport) ---------- */
+    .app-shell { display: none; padding-bottom: 92px; min-height: 100dvh; }
     .app-shell.active { display: block; }
-    .topbar { position: sticky; top: 0; z-index: 30; background: linear-gradient(135deg, var(--navy-900), var(--navy-800)); color: #fff; padding: 13px 16px; }
-    .topbar-row { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .loc-pill { background: rgba(255,255,255,0.14); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .sync-chip { border: 1px solid rgba(110,231,183,0.4); background: rgba(16,185,129,0.2); color: #6ee7b7; padding: 5px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
-    .sync-chip.offline { background: rgba(244,63,94,0.22); color: #fda4af; border-color: rgba(253,164,175,0.4); }
 
-    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+      color: #fff; padding: 12px 14px;
+      box-shadow: 0 4px 18px rgba(9, 23, 56, 0.2);
+    }
+    .topbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .loc-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%;
+    }
+    .sync-chip {
+      font-size: 0.72rem; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35);
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+
+    .container { padding: 12px 14px 24px; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    .card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(15,37,87,0.05); }
-    .hero { background: linear-gradient(135deg, var(--navy-800), var(--blue-600)); color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px; }
-    .hero h2 { font-size: 1.12rem; font-weight: 800; margin-bottom: 4px; }
-    .hero p { font-size: 0.8rem; color: #dbeafe; }
-    .hero-btns { display: flex; gap: 8px; margin-top: 10px; }
-    .hero-btns button { border: none; border-radius: 10px; padding: 8px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .btn-light { background: #fff; color: var(--navy-800); }
-    .btn-ghost { background: rgba(255,255,255,0.18); color: #fff; }
 
-    .search-box { width: 100%; padding: 10px 13px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; font-size: 0.88rem; margin-bottom: 10px; outline: none; }
-    .cat-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
-    .cat-btn { flex-shrink: 0; border: 1.5px solid var(--border); background: #fff; color: var(--navy-800); padding: 7px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .cat-btn.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy-800) 0%, var(--blue-600) 100%);
+      color: #fff; border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .hero-card h2 { font-size: 1.08rem; font-weight: 800; margin-bottom: 4px; }
+    .hero-card p { font-size: 0.79rem; color: #dbeafe; line-height: 1.4; }
+    .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .hero-btn {
+      border: none; border-radius: 11px; padding: 10px 10px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .hero-btn.light { background: #fff; color: var(--navy-800); }
+    .hero-btn.ghost { background: rgba(255, 255, 255, 0.18); color: #fff; }
 
-    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #f1f5f9; }
-    .qty-btn { padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--navy-800); color: #fff; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
-    .qty-btn.sm { background: #fff; color: var(--navy-800); }
+    .search-bar {
+      display: flex; align-items: center; gap: 8px; background: #fff;
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 13px; margin-bottom: 10px;
+    }
+    .search-bar input { border: none; outline: none; width: 100%; font-size: 0.88rem; background: transparent; }
 
-    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
-    .p-pending { background: var(--amber-50); color: var(--amber-600); }
-    .p-active { background: #eff6ff; color: var(--blue-600); }
-    .p-delivered { background: var(--emerald-50); color: var(--emerald-600); }
-    .p-cancelled { background: var(--rose-50); color: var(--rose-600); }
+    .cat-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex-shrink: 0; border: 1.5px solid var(--border); background: #fff; color: var(--navy-800);
+      padding: 7px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .cat-chip.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
 
-    .tl { margin: 10px 0; padding-left: 14px; border-left: 2px solid #cbd5e1; display: grid; gap: 6px; font-size: 0.78rem; color: var(--muted); }
-    .tl div.done { color: var(--navy-900); font-weight: 700; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 10px; }
+    .sec-head h3 { font-size: 0.96rem; font-weight: 800; color: var(--navy-900); }
+    .sec-head span { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
 
-    .set-group { background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .set-title { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
-    .set-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 0.9rem; font-weight: 700; }
-    .set-row:last-child { border-bottom: none; }
-    .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+    .store-card {
+      background: var(--card); border-radius: var(--radius-lg); padding: 14px;
+      margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .store-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .store-name { font-size: 0.98rem; font-weight: 800; color: var(--navy-900); }
+    .store-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .rating-badge {
+      background: var(--emerald-50); color: var(--emerald-600);
+      font-size: 0.73rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; flex-shrink: 0;
+    }
+
+    .item-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px; border-radius: 12px; background: #f8fafd; border: 1px solid #edf2f7;
+    }
+    .item-info h4 { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .item-info p { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .item-price { font-size: 0.82rem; font-weight: 800; color: var(--navy-800); margin-top: 4px; }
+
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .qty-btn {
+      width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border);
+      background: #fff; color: var(--navy-800); font-weight: 800; font-size: 1rem; cursor: pointer;
+    }
+    .qty-btn.add {
+      background: var(--navy-800); color: #fff; border-color: var(--navy-800);
+      width: auto; padding: 0 13px; font-size: 0.78rem;
+    }
+
+    /* Order Tracking & History Cards */
+    .order-card {
+      background: #fff; border-radius: var(--radius-lg); padding: 14px;
+      margin-bottom: 12px; border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .status-pill {
+      display: inline-block; padding: 4px 9px; border-radius: 999px;
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+    }
+    .st-pending { background: var(--amber-50); color: var(--amber-600); }
+    .st-accepted, .st-picked_up, .st-on_the_way { background: #eff6ff; color: var(--blue-600); }
+    .st-delivered { background: var(--emerald-50); color: var(--emerald-600); }
+    .st-cancelled { background: var(--rose-50); color: var(--rose-600); }
+
+    .timeline {
+      margin: 12px 0; padding-left: 14px; border-left: 2px solid #cbd5e1;
+      display: grid; gap: 8px;
+    }
+    .tl-step { font-size: 0.79rem; color: var(--muted); position: relative; }
+    .tl-step.done { color: var(--navy-900); font-weight: 700; }
+    .tl-step::before {
+      content: ""; width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1;
+      position: absolute; left: -19.5px; top: 4px;
+    }
+    .tl-step.done::before { background: var(--emerald-600); }
+
+    /* Payment Selector */
+    .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .pay-option {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px;
+      background: #f8fafd; cursor: pointer; text-align: left;
+    }
+    .pay-option.active { border-color: var(--blue-600); background: #eff6ff; }
+    .pay-option strong { display: block; font-size: 0.82rem; color: var(--navy-900); }
+    .pay-option span { font-size: 0.7rem; color: var(--muted); }
+
+    /* ---------- BK-Style Settings Groups & Rows ---------- */
+    .settings-group {
+      background: #fff; border-radius: 18px; padding: 14px 16px;
+      margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid #e7edf6;
+    }
+    .settings-group-label {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 10px;
+    }
+    .settings-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 11px 0; border-bottom: 1px solid #f1f5f9;
+      cursor: pointer; user-select: none;
+    }
+    .settings-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .settings-row:first-of-type { padding-top: 2px; }
+    .settings-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .settings-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: #eef4ff; color: var(--navy-800);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .settings-icon.danger { background: #fff1f2; color: var(--rose-600); }
+    .settings-name { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .settings-name.danger { color: var(--rose-600); }
+    .settings-right {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.82rem; font-weight: 600; color: var(--muted); flex-shrink: 0;
+    }
+
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: .2s; }
-    .slider:before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #cbd5e1;
+      transition: .2s; border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+      background: #fff; transition: .2s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
     .switch input:checked + .slider { background: var(--navy-800); }
     .switch input:checked + .slider:before { transform: translateX(20px); }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; }
-    .nav-btn { border: none; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.7rem; font-weight: 700; cursor: pointer; position: relative; }
-    .nav-btn.active { color: var(--navy-800); }
-    .badge { position: absolute; top: 0; right: 22%; background: var(--rose-600); color: #fff; font-size: 0.64rem; font-weight: 800; padding: 1px 5px; border-radius: 999px; }
+    /* ---------- Mobile Bottom Navigation Bar (Pinned to Phone Width) ---------- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--phone-max);
+      z-index: 40;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 16px rgba(9, 23, 56, 0.08);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 52px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      padding: 6px 4px;
+      transition: background .15s, color .15s;
+    }
+    .nav-btn svg { width: 21px; height: 21px; stroke-width: 2.1; }
+    .nav-btn.active {
+      color: var(--navy-800);
+      background: #eef4ff;
+    }
+    .cart-badge {
+      position: absolute;
+      top: 4px;
+      right: calc(50% - 18px);
+      background: var(--rose-600);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+    }
 
-    .modal-bg { position: fixed; inset: 0; background: rgba(9,23,56,0.55); display: none; align-items: flex-end; justify-content: center; z-index: 60; padding: 12px; }
-    .modal-bg.open { display: flex; }
-    .modal-box { width: 100%; max-width: 500px; background: #fff; border-radius: 20px; padding: 18px; }
-    .toast { position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%); background: var(--navy-900); color: #fff; padding: 9px 15px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; z-index: 150; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 92vw; text-align: center; }
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      max-width: var(--phone-max); margin: 0 auto;
+      background: rgba(9, 23, 56, 0.55);
+      display: none; align-items: flex-end; justify-content: center; z-index: 60; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; background: #fff; border-radius: 22px;
+      padding: 18px; max-height: 88dvh; overflow-y: auto;
+    }
+    .option-pill-btn {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #f8fafd; color: var(--navy-900);
+      font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .option-pill-btn.active { border-color: var(--blue-600); background: #eff6ff; color: var(--blue-600); }
+
+    .toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      background: var(--navy-900); color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; z-index: 140; opacity: 0; pointer-events: none;
+      transition: opacity .2s; max-width: calc(var(--phone-max) - 32px); text-align: center;
+    }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div id="pinLock" class="pin-lock">
-    <div class="pin-box">
-      <h3 style="margin-bottom:8px;">Enter 4-Digit PIN</h3>
-      <input type="password" id="pinUnlockInput" class="field input otp-input" maxlength="4" inputmode="numeric" placeholder="••••" style="width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px;margin-bottom:10px;" />
-      <button type="button" class="btn-primary" id="pinUnlockBtn">Unlock</button>
+
+  <!-- ==================== PIN LOCK SCREEN ==================== -->
+  <div id="pinLockOverlay" class="pin-lock-overlay">
+    <div class="pin-lock-card">
+      <div class="brand-badge" style="margin:0 auto 12px;">ER</div>
+      <h3 style="font-size:1.1rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;" data-i18n="enterPinTitle">Enter App PIN</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock Ergaa Delivery</p>
+      <div class="field">
+        <input type="password" id="unlockPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+      </div>
+      <button type="button" class="btn-primary" id="unlockPinBtn" data-i18n="unlockBtn">Unlock</button>
     </div>
   </div>
 
+  <!-- ==================== AUTH SCREEN ==================== -->
   <section id="authScreen" class="auth-screen">
     <div class="auth-card">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-        <div style="width:42px;height:42px;border-radius:12px;background:var(--navy-800);color:#fff;display:grid;place-items:center;font-weight:800;">ER</div>
+      <div class="brand-row">
+        <div class="brand-badge">ER</div>
         <div>
-          <div style="font-size:1.15rem;font-weight:800;color:var(--navy-900);">Ergaa Delivery</div>
-          <div style="font-size:0.76rem;color:var(--muted);">Customer App</div>
+          <div class="brand-title">Ergaa Delivery</div>
+          <div class="brand-sub">Customer App — Food, Groceries, Pharmacy &amp; Express Parcel</div>
         </div>
       </div>
 
       <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="tabLogin">Sign In</button>
-        <button type="button" class="auth-tab" id="tabSignup">Create Account</button>
+        <button type="button" class="auth-tab active" id="tabSignIn">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUp">Create Account</button>
       </div>
 
       <form id="authForm">
-        <div class="field" id="signupNameBox" style="display:none;">
-          <label>Full Name</label>
+        <div class="field" id="nameField" style="display:none;">
+          <label for="authName">Full Name</label>
           <input type="text" id="authName" placeholder="e.g., Abebe Kebede" />
         </div>
         <div class="field">
-          <label>Email Address</label>
+          <label for="authEmail">Email Address</label>
           <input type="email" id="authEmail" required placeholder="you@example.com" />
         </div>
-        <div class="field" id="signupPhoneBox" style="display:none;">
-          <label>Phone Number</label>
+        <div class="field" id="phoneField" style="display:none;">
+          <label for="authPhone">Phone Number (Ethiopia)</label>
           <input type="tel" id="authPhone" placeholder="+251 9XX XXX XXX" />
         </div>
         <div class="field">
-          <label>Password</label>
-          <input type="password" id="authPassword" required minlength="6" placeholder="Minimum 6 characters" />
+          <label for="authPassword">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="authPassword" required minlength="6" placeholder="Minimum 6 characters" style="padding-right:54px;" />
+            <button type="button" class="pw-toggle" id="togglePwBtn">Show</button>
+          </div>
         </div>
         <button type="submit" class="btn-primary" id="authSubmitBtn">Sign In</button>
       </form>
 
-      <div id="otpBox" style="display:none;margin-top:12px;">
-        <div style="background:#f0f6ff;border:1.5px dashed #93c5fd;border-radius:12px;padding:12px;margin-bottom:10px;text-align:center;">
-          <div style="font-size:0.8rem;font-weight:700;margin-bottom:4px;">Enter 6-Digit Email Code</div>
-          <div style="font-size:0.74rem;color:var(--muted);margin-bottom:8px;" id="otpHint"></div>
-          <input type="text" id="otpInput" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" style="width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:10px;" />
+      <div id="otpSection" style="display:none; margin-top:12px;">
+        <div class="otp-box">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--navy-800); margin-bottom:6px;">
+            Enter 6-Digit Email Verification Code
+          </div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;" id="otpHintText">
+            Sent to your email inbox
+          </div>
+          <input type="text" id="otpCodeInput" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
         </div>
-        <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Continue</button>
+        <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Enter App</button>
+        <button type="button" class="btn-secondary" id="resendOtpBtn">Resend Verification Code</button>
         <button type="button" class="btn-secondary" id="cancelOtpBtn">Back</button>
       </div>
     </div>
   </section>
 
+  <!-- ==================== MAIN CUSTOMER APP ==================== -->
   <div id="appShell" class="app-shell">
     <header class="topbar">
       <div class="topbar-row">
-        <div class="loc-pill" id="cityPill">📍 <span id="cityLabel">Adama — Bole / Franco</span> ▾</div>
-        <button type="button" class="sync-chip" id="syncChip">Syncing...</button>
+        <div class="loc-pill" id="changeCityBtn">
+          <span>📍</span>
+          <span id="activeCityLabel">Adama — Bole / Franco</span>
+          <span>▾</span>
+        </div>
+        <button type="button" class="sync-chip" id="cloudSyncChip">Cloud Synced</button>
       </div>
     </header>
 
     <main class="container">
+      <!-- TAB 1: HOME / MARKETPLACE -->
       <section id="tab-home" class="tab-panel active">
-        <div class="hero">
-          <h2 id="heroTitleEl">Ergaa Fast Delivery</h2>
-          <p id="heroSubEl">Food, groceries, pharmacy &amp; express parcels across town.</p>
-          <div class="hero-btns">
-            <button type="button" class="btn-light" id="openParcelBtn">📦 Send Express Parcel (90 ETB)</button>
-            <button type="button" class="btn-ghost" id="goOrdersBtn">My Orders</button>
+        <div class="hero-card">
+          <h2 data-i18n="heroTitle">Ergaa Fast Delivery to Your Door</h2>
+          <p data-i18n="heroSub">Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.</p>
+          <div class="hero-actions">
+            <button type="button" class="hero-btn light" id="openParcelModalBtn" data-i18n="sendParcelBtn">📦 Express Parcel</button>
+            <button type="button" class="hero-btn ghost" id="jumpOrdersBtn" data-i18n="trackOrderBtn">Track Order</button>
           </div>
         </div>
-        <input type="search" id="searchInput" class="search-box" placeholder="Search stores or items..." />
-        <div class="cat-row" id="catRow">
-          <button type="button" class="cat-btn active" data-cat="All">All</button>
-          <button type="button" class="cat-btn" data-cat="Food">🍽️ Food</button>
-          <button type="button" class="cat-btn" data-cat="Groceries">🛒 Groceries</button>
-          <button type="button" class="cat-btn" data-cat="Pharmacy">💊 Pharmacy</button>
-          <button type="button" class="cat-btn" data-cat="Copy & Print">🖨️ Copy &amp; Print</button>
+
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="search" id="searchInput" placeholder="Search restaurants, groceries, medicine, items..." />
         </div>
-        <div id="storesList"></div>
+
+        <div class="cat-strip" id="categoryStrip">
+          <button type="button" class="cat-chip active" data-cat="All">All</button>
+          <button type="button" class="cat-chip" data-cat="Food">🍽️ Food</button>
+          <button type="button" class="cat-chip" data-cat="Groceries">🛒 Groceries</button>
+          <button type="button" class="cat-chip" data-cat="Pharmacy">💊 Pharmacy</button>
+          <button type="button" class="cat-chip" data-cat="Copy & Print">🖨️ Copy &amp; Print</button>
+        </div>
+
+        <div class="sec-head">
+          <h3 data-i18n="nearbyStores">Nearby Stores &amp; Providers</h3>
+          <span id="storeCountLabel">4 open now</span>
+        </div>
+
+        <div id="storesContainer"></div>
       </section>
 
+      <!-- TAB 2: CART & CHECKOUT -->
       <section id="tab-cart" class="tab-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h3 style="font-size:1rem;font-weight:800;">Cart &amp; Checkout</h3>
-          <button type="button" id="clearCartBtn" style="border:none;background:none;color:var(--rose-600);font-weight:700;cursor:pointer;">Clear</button>
+        <div class="sec-head">
+          <h3 data-i18n="yourCart">Your Ergaa Cart</h3>
+          <button type="button" id="clearCartBtn" style="border:none;background:none;color:var(--rose-600);font-weight:700;font-size:0.8rem;cursor:pointer;">Clear</button>
         </div>
-        <div id="cartList"></div>
-        <div id="checkoutBox" class="card" style="display:none;">
-          <div class="field"><label>Drop-off Address</label><input type="text" id="addrInput" placeholder="e.g., Deraretu Square" /></div>
-          <div class="field"><label>Phone Number</label><input type="tel" id="phoneInput" placeholder="+251 9XX XXX XXX" /></div>
+
+        <div id="cartItemsContainer"></div>
+
+        <div id="checkoutCard" class="store-card" style="display:none;">
           <div class="field">
-            <label>Payment Method</label>
-            <select id="paySelect">
-              <option value="Telebirr">Telebirr SuperApp</option>
-              <option value="CBE Mobile">CBE Mobile Banking</option>
-              <option value="Cash on Delivery">Cash on Delivery</option>
-            </select>
+            <label for="deliveryAddressInput">Drop-off Address &amp; Landmark</label>
+            <input type="text" id="deliveryAddressInput" placeholder="e.g., Adama, Kebele 04, near German Hotel" />
           </div>
-          <div class="field"><label>Payment Ref / FT (Optional)</label><input type="text" id="payRefInput" placeholder="FT..." /></div>
-          <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.98rem;margin:10px 0;">
-            <span>Total</span><span id="totalPayableEl">0.00 ETB</span>
+          <div class="field">
+            <label for="deliveryPhoneInput">Receiver Phone Number</label>
+            <input type="tel" id="deliveryPhoneInput" placeholder="+251 9XX XXX XXX" />
           </div>
-          <button type="button" class="btn-primary" id="placeOrderBtn">Place Order</button>
+          <div class="field">
+            <label for="deliveryNoteInput">Rider Instructions (Optional)</label>
+            <input type="text" id="deliveryNoteInput" placeholder="Call on arrival at the main gate" />
+          </div>
+
+          <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--navy-800);margin-bottom:6px;">Payment Method</label>
+          <div class="pay-grid" id="paymentMethodGrid">
+            <button type="button" class="pay-option active" data-pay="Telebirr">
+              <strong>Telebirr SuperApp</strong>
+              <span>Instant mobile transfer</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="CBE Mobile">
+              <strong>CBE Mobile Banking</strong>
+              <span>Commercial Bank transfer</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="Cash on Delivery">
+              <strong>Cash on Delivery</strong>
+              <span>Pay rider at drop-off</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="Chapa / Card">
+              <strong>Chapa / Wallet</strong>
+              <span>Online checkout</span>
+            </button>
+          </div>
+
+          <div class="field" id="txRefField">
+            <label for="paymentRefInput">Payment Reference / FT Number (Optional)</label>
+            <input type="text" id="paymentRefInput" placeholder="e.g., FT26335XXXX or Telebirr Ref" />
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:10px; display:grid; gap:6px; font-size:0.85rem;">
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--muted);">Items Subtotal</span>
+              <strong id="subTotalText">0.00 ETB</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--muted);">Delivery Fee</span>
+              <strong id="deliveryFeeText">60.00 ETB</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:1rem; color:var(--navy-900); margin-top:4px;">
+              <strong>Total Payable</strong>
+              <strong id="grandTotalText">0.00 ETB</strong>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="placeOrderBtn" style="margin-top:14px;">Place Delivery Order</button>
         </div>
       </section>
 
+      <!-- TAB 3: LIVE ORDERS & TRACKING -->
       <section id="tab-orders" class="tab-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h3 style="font-size:1rem;font-weight:800;">My Orders &amp; Live Status</h3>
-          <button type="button" id="refreshOrdersBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;cursor:pointer;">↻ Refresh</button>
+        <div class="sec-head">
+          <h3 data-i18n="myOrdersTitle">My Orders &amp; Live Status</h3>
+          <button type="button" id="refreshOrdersBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Refresh</button>
         </div>
-        <div id="ordersList"></div>
+        <div id="ordersContainer"></div>
       </section>
 
+      <!-- TAB 4: FULL SETTINGS -->
       <section id="tab-settings" class="tab-panel">
-        <div class="set-group">
-          <div class="set-title">DELIVERY ADDRESS</div>
-          <div style="font-size:0.86rem;font-weight:800;margin-bottom:8px;" id="userSummaryEl"></div>
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="deliveryAddressSec">DELIVERY PROFILE &amp; ADDRESS</div>
+          <div style="margin-bottom:10px;">
+            <div style="font-size:1rem; font-weight:800; color:var(--navy-900);" id="profileName">Customer</div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="profileEmail">user@example.com</div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="profilePhone">+251 ---</div>
+          </div>
           <div class="field">
-            <label>City / Zone</label>
-            <select id="citySelect">
+            <label for="savedCitySelect">City / Zone</label>
+            <select id="savedCitySelect">
               <option value="Adama — Bole / Franco">Adama — Bole / Franco</option>
               <option value="Adama — Posta / Stadium">Adama — Posta / Stadium</option>
               <option value="Bishoftu — Babogaya / Town">Bishoftu — Babogaya / Town</option>
@@ -228,82 +595,224 @@
               <option value="Dire Dawa — Kezira / Sabian">Dire Dawa — Kezira / Sabian</option>
             </select>
           </div>
-          <div class="field"><label>Default Drop-off</label><input type="text" id="defaultAddrInput" placeholder="Landmark / Square" /></div>
-          <button type="button" class="btn-primary" id="saveAddrBtn">Save Address</button>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="savedAddressInput">Default Landmark</label>
+            <input type="text" id="savedAddressInput" placeholder="House / Office / Shop landmark" />
+          </div>
+          <button type="button" class="btn-primary" id="saveProfileBtn" style="padding:11px;">Save Address</button>
         </div>
 
-        <div class="set-group">
-          <div class="set-title">ACCOUNT &amp; EMAIL OTP</div>
-          <div class="set-row" id="signOutRow" style="color:var(--rose-600);"><span>Sign Out / Switch User</span><span>›</span></div>
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="accountSec">ACCOUNT &amp; EMAIL OTP</div>
+          <div class="settings-row" id="signOutRow">
+            <div class="settings-left">
+              <div class="settings-icon danger">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </div>
+              <span class="settings-name danger" data-i18n="signOutSwitch">Sign Out / Switch User</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
         </div>
 
-        <div class="set-group">
-          <div class="set-title">SETTINGS</div>
-          <div class="set-row" id="langRow"><span>Language</span><span id="langVal">English ›</span></div>
-          <div class="set-row" id="curRow"><span>Currency</span><span id="curVal">ETB ›</span></div>
-          <div class="set-row" id="sizeRow"><span>Text Size</span><span id="sizeVal">Medium ›</span></div>
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="settingsSec">SETTINGS</div>
+          <div class="settings-row" id="languageRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="language">Language</span>
+            </div>
+            <span class="settings-right"><span id="languageVal">English</span> ›</span>
+          </div>
+
+          <div class="settings-row" id="currencyRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="currency">Currency</span>
+            </div>
+            <span class="settings-right"><span id="currencyVal">ETB</span> ›</span>
+          </div>
+
+          <div class="settings-row" id="textSizeRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="textSize">Text Size</span>
+            </div>
+            <span class="settings-right"><span id="textSizeVal">Medium</span> ›</span>
+          </div>
         </div>
 
-        <div class="set-group">
-          <div class="set-title">PREFERENCES</div>
-          <div class="set-row"><span>Use Ethiopian Calendar</span><label class="switch"><input type="checkbox" id="ethCalToggle"><span class="slider"></span></label></div>
-          <div class="set-row"><span>Notifications</span><label class="switch"><input type="checkbox" id="notifToggle"><span class="slider"></span></label></div>
-          <div class="set-row"><span>Auto-Capture SMS</span><label class="switch"><input type="checkbox" id="smsToggle"><span class="slider"></span></label></div>
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="preferencesSec">PREFERENCES</div>
+          <div class="settings-row">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="ethCalendar">Use Ethiopian Calendar</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ethCalendarToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="notifications">Notifications</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="pushToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="autoSmsCapture">Auto-Capture SMS</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autoSmsToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
         </div>
 
-        <div class="set-group">
-          <div class="set-title">DATA MANAGEMENT</div>
-          <div class="set-row" id="backupCsvRow"><span>Backup Data (.csv)</span><span>›</span></div>
-          <div class="set-row" id="restoreCsvRow"><span>Restore Data (.csv)</span><span>›</span></div>
-          <input type="file" id="csvInput" accept=".csv,text/csv" style="display:none;" />
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="dataMgmtSec">DATA MANAGEMENT</div>
+          <div class="settings-row" id="backupCsvRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="backupCsv">Backup Data (.csv)</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+
+          <div class="settings-row" id="restoreCsvRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="restoreCsv">Restore Data (.csv)</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
         </div>
 
-        <div class="set-group">
-          <div class="set-title">SECURITY &amp; SUPPORT</div>
-          <div class="set-row" id="pinRow"><span>Set up PIN Lock</span><span id="pinVal">Off ›</span></div>
-          <div class="set-row" id="supportRow"><span>Email Support</span><span>›</span></div>
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="securitySec">SECURITY</div>
+          <div class="settings-row" id="pinLockRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="pinLock">Set up PIN Lock</span>
+            </div>
+            <span class="settings-right"><span id="pinStatusVal">Off</span> ›</span>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="supportSec">SUPPORT TEAM</div>
+          <div class="settings-row" id="emailSupportRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="emailSupport">Email Support</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
         </div>
       </section>
     </main>
 
+    <!-- Mobile Bottom Navigation -->
     <nav class="bottom-nav">
-      <button type="button" class="nav-btn active" data-tab="home"><span>🏠</span><span>Browse</span></button>
-      <button type="button" class="nav-btn" data-tab="cart"><span>🛒</span><span>Cart</span><span class="badge" id="cartBadge" style="display:none;">0</span></button>
-      <button type="button" class="nav-btn" data-tab="orders"><span>🛵</span><span>Orders</span></button>
-      <button type="button" class="nav-btn" data-tab="settings"><span>⚙️</span><span>Settings</span></button>
+      <button type="button" class="nav-btn active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="navBrowse">Browse</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span data-i18n="navCart">Cart</span>
+        <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="orders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <span data-i18n="navOrders">Orders</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="navSettings">Settings</span>
+      </button>
     </nav>
   </div>
 
-  <div class="modal-bg" id="parcelModal">
-    <div class="modal-box">
-      <h3 style="margin-bottom:10px;">Send Express Parcel</h3>
-      <div class="field"><label>Pickup</label><input type="text" id="pPickup" placeholder="e.g., Bole / Franco" /></div>
-      <div class="field"><label>Drop-off</label><input type="text" id="pDropoff" placeholder="e.g., Deraretu Square" /></div>
-      <div class="field"><label>Item Details</label><input type="text" id="pDesc" placeholder="Documents or small package" /></div>
-      <button type="button" class="btn-primary" id="addParcelBtn">Add Parcel (90.00 ETB)</button>
-      <button type="button" class="btn-secondary" id="closeParcelBtn">Cancel</button>
+  <!-- ==================== EXPRESS PARCEL MODAL ==================== -->
+  <div class="modal-backdrop" id="parcelModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.02rem; font-weight:800;">Send Express Parcel / Document</h3>
+        <button type="button" id="closeParcelModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+      </div>
+      <div class="field">
+        <label for="parcelPickupInput">Pickup Location</label>
+        <input type="text" id="parcelPickupInput" placeholder="e.g., Franco Copy House, Adama" />
+      </div>
+      <div class="field">
+        <label for="parcelDropoffInput">Drop-off Location</label>
+        <input type="text" id="parcelDropoffInput" placeholder="e.g., ASTU Main Gate, Adama" />
+      </div>
+      <div class="field">
+        <label for="parcelDescInput">Package Description &amp; Size</label>
+        <input type="text" id="parcelDescInput" placeholder="e.g., Printed documents / Small box (1.5 kg)" />
+      </div>
+      <div class="field">
+        <label for="parcelRecipientPhone">Recipient Phone</label>
+        <input type="tel" id="parcelRecipientPhone" placeholder="+251 9XX XXX XXX" />
+      </div>
+      <button type="button" class="btn-primary" id="addParcelToCartBtn">Add Parcel Delivery (90.00 ETB)</button>
     </div>
   </div>
 
-  <div class="modal-bg" id="pickerModal">
-    <div class="modal-box">
-      <h3 id="pickerTitle" style="margin-bottom:10px;">Select</h3>
-      <div id="pickerBody"></div>
-      <button type="button" class="btn-secondary" id="closePickerBtn">Close</button>
+  <!-- ==================== SETTINGS PICKER MODAL ==================== -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.02rem; font-weight:800;" id="settingsModalTitle">Select Option</h3>
+        <button type="button" id="closeSettingsModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+      </div>
+      <div id="settingsModalBody"></div>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
-
     // =========================================================================
-    // BK LEDGER SUPABASE SERVER CONFIG (Exact galmee_user_data schema)
+    // SHARED BACKEND CONFIG (Supabase & EmailJS + Live Catalog Feed Sync)
     // =========================================================================
     const SUPABASE_URL = 'https://uyygiyblgmkmiuqszfen.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_rUhThrNnTqf5DCqrQuXh3Q_ZZPLwIVv';
     const CLOUD_TABLE = 'galmee_user_data';
-    const SHARED_ORDERS_ROW_EMAIL = 'ergaa_orders_feed';
+    const ORDERS_FEED_KEY = 'ergaa_orders_feed';
+    const CATALOG_FEED_KEY = 'ergaa_catalog_feed';
 
     const EMAILJS_CFG = {
       serviceId: 'service_44bl0ou',
@@ -312,477 +821,1200 @@
       privateKey: 'FPOwSdssLbQBvJOozl7as'
     };
 
-    function sbHeaders(isWrite = false) {
-      const h = {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json'
-      };
-      if (isWrite) h['Prefer'] = 'return=representation,resolution=merge-duplicates';
-      return h;
-    }
-
-    async function sbFetchRow(rowEmail) {
-      const norm = String(rowEmail || '').trim().toLowerCase();
-      if (!norm) return null;
-      const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 10000);
-      try {
-        const url = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(CLOUD_TABLE)}?email=eq.${encodeURIComponent(norm)}&select=*`;
-        const res = await fetch(url, { method: 'GET', headers: sbHeaders(false), signal: ctrl.signal });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const rows = await res.json();
-        return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
-      } finally {
-        clearTimeout(tm);
+    const I18N = {
+      en: {
+        label: 'English',
+        navBrowse: 'Browse', navCart: 'Cart', navOrders: 'Orders', navSettings: 'Settings',
+        heroTitle: 'Ergaa Fast Delivery to Your Door',
+        heroSub: 'Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.',
+        sendParcelBtn: '📦 Express Parcel', trackOrderBtn: 'Track Order',
+        nearbyStores: 'Nearby Stores & Providers', yourCart: 'Your Ergaa Cart', myOrdersTitle: 'My Orders & Live Status',
+        deliveryAddressSec: 'DELIVERY PROFILE & ADDRESS', accountSec: 'ACCOUNT & EMAIL OTP',
+        signOutSwitch: 'Sign Out / Switch User', settingsSec: 'SETTINGS',
+        language: 'Language', currency: 'Currency', textSize: 'Text Size',
+        preferencesSec: 'PREFERENCES', ethCalendar: 'Use Ethiopian Calendar',
+        notifications: 'Notifications', autoSmsCapture: 'Auto-Capture SMS',
+        dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
+        securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
+        supportSec: 'SUPPORT TEAM', emailSupport: 'Email Support',
+        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock Ergaa Delivery', unlockBtn: 'Unlock'
+      },
+      om: {
+        label: 'Afaan Oromoo',
+        navBrowse: 'Sakatta\'i', navCart: 'Kaartii', navOrders: 'Ajaja', navSettings: 'Qindaa\'ina',
+        heroTitle: 'Ergaa Saffisaa Balbala Keessanitti',
+        heroSub: 'Nyaata, mi\'a manaa, qoricha ykn ergaa ariifachiisaa Telebirr, CBE ykn Maallaqaan ajajadhaa.',
+        sendParcelBtn: '📦 Ergaa Ergi', trackOrderBtn: 'Ajaja Hordofi',
+        nearbyStores: 'Suuqiiwwan Dhihoo Jiran', yourCart: 'Kaartii Ergaa Keessan', myOrdersTitle: 'Ajajawwan Koo',
+        deliveryAddressSec: 'TEESSOO GEESSAA', accountSec: 'HERREGA & EMAIL OTP',
+        signOutSwitch: 'Ba\'i / Fayyadamaa Jijjiiri', settingsSec: 'QINDAA\'INA',
+        language: 'Afaan', currency: 'Maallaqa', textSize: 'Guddina Barreeffamaa',
+        preferencesSec: 'FILANNOOWWAN', ethCalendar: 'Kalaandarii Itoophiyaa Fayyadami',
+        notifications: 'Beeksisa', autoSmsCapture: 'SMS Ofumaan Galchi',
+        dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
+        securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
+        supportSec: 'GARGAARSA', emailSupport: 'Deeggarsa Imeelii',
+        enterPinTitle: 'PIN Galchi', enterPinSub: 'Ergaa Delivery banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
+      },
+      am: {
+        label: 'አማርኛ',
+        navBrowse: 'ፈልግ', navCart: 'ጋሪ', navOrders: 'ትዕዛዞች', navSettings: 'ቅንብሮች',
+        heroTitle: 'ፈጣን የኤርጋ ዴሊቨሪ እስከ በርዎ',
+        heroSub: 'ምግብ፣ ግሮሰሪ፣ መድኃኒት ወይም ፈጣን እሽግ በቴሌብር፣ ሲቢኢ ወይም በጥሬ ገንዘብ ይዘዙ።',
+        sendParcelBtn: '📦 ፈጣን እሽግ', trackOrderBtn: 'ትዕዛዝ ተከታተል',
+        nearbyStores: 'በአቅራቢያ ያሉ መደብሮች', yourCart: 'የእርስዎ ጋሪ', myOrdersTitle: 'የእኔ ትዕዛዞች',
+        deliveryAddressSec: 'የመድረሻ አድራሻ', accountSec: 'መለያ እና ኢሜይል OTP',
+        signOutSwitch: 'ውጣ / ተጠቃሚ ቀይር', settingsSec: 'ቅንብሮች',
+        language: 'ቋንቋ', currency: 'ምንዛሬ', textSize: 'የጽሑፍ መጠን',
+        preferencesSec: 'ምርጫዎች', ethCalendar: 'የኢትዮጵያ የቀን መቁጠሪያ ተጠቀም',
+        notifications: 'ማሳወቂያዎች', autoSmsCapture: 'SMS በራስ-ሰር መዝግብ',
+        dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
+        securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
+        supportSec: 'የድጋፍ ቡድን', emailSupport: 'የኢሜይል ድጋፍ',
+        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'Ergaa Delivery ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
       }
-    }
-
-    async function sbUpsertRow(rowEmail, profileObj, recordsArr, eventsArr, settingsObj) {
-      const norm = String(rowEmail || '').trim().toLowerCase();
-      if (!norm) return false;
-      const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 10000);
-      try {
-        const url = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(CLOUD_TABLE)}?on_conflict=email`;
-        const body = [{
-          email: norm,
-          user_profile: profileObj || {},
-          records: Array.isArray(recordsArr) ? recordsArr : [],
-          events: Array.isArray(eventsArr) ? eventsArr : [],
-          settings: settingsObj || {},
-          updated_at: new Date().toISOString()
-        }];
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: sbHeaders(true),
-          body: JSON.stringify(body),
-          signal: ctrl.signal
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return true;
-      } finally {
-        clearTimeout(tm);
-      }
-    }
-
-
-    const STORES = [
-      { id: 's1', name: 'Rift Valley Kitchen & Grill', cat: 'Food', eta: '25–35 min', fee: 60, items: [
-        { id: 'i1', name: 'Special Beef Tibs + Injera', desc: 'Sizzling beef with awaze & injera', price: 420 },
-        { id: 'i2', name: 'Fasting Beyaynetu', desc: 'Lentils, shiro, gomen & injera', price: 240 }
-      ]},
-      { id: 's2', name: 'Adama Fresh Mart', cat: 'Groceries', eta: '20–30 min', fee: 50, items: [
-        { id: 'i3', name: 'Sunflower Oil (3L)', desc: 'Household cooking oil', price: 690 },
-        { id: 'i4', name: 'Mineral Water (6 × 1L)', desc: 'Sealed pack', price: 180 }
-      ]},
-      { id: 's3', name: 'Bole Pharmacy', cat: 'Pharmacy', eta: '15–25 min', fee: 55, items: [
-        { id: 'i5', name: 'Paracetamol 500mg (10s)', desc: 'Pain & fever tablets', price: 65 },
-        { id: 'i6', name: 'Vitamin C + Zinc', desc: 'Immune support tube', price: 340 }
-      ]},
-      { id: 's4', name: 'Copy & Print Hub', cat: 'Copy & Print', eta: '20–30 min', fee: 50, items: [
-        { id: 'i7', name: 'Fayda CR80 PVC Print', desc: 'Laminated wallet card', price: 120 },
-        { id: 'i8', name: 'Document Print & Bind', desc: 'A4 print + binding', price: 260 }
-      ]}
-    ];
-
-    const RATES = { ETB: 1, USD: 1/130, EUR: 1/140 };
-    const LANGS = {
-      en: { label: 'English', title: 'Ergaa Fast Delivery', sub: 'Food, groceries, pharmacy & express parcels across town.' },
-      om: { label: 'Afaan Oromoo', title: 'Ergaa Saffisaa', sub: 'Nyaata, mi\'a manaa, qoricha fi ergaa ariifachiisaa.' },
-      am: { label: 'አማርኛ', title: 'ፈጣን የኤርጋ ዴሊቨሪ', sub: 'ምግብ፣ ግሮሰሪ፣ መድኃኒት እና ፈጣን እሽግ።' }
     };
 
-    const STORE_KEY = 'ergaa_cust_v4';
+    const CURRENCY_RATES = {
+      ETB: { symbol: 'ETB', rate: 1 },
+      USD: { symbol: 'USD', rate: 1 / 130 },
+      EUR: { symbol: 'EUR', rate: 1 / 140 }
+    };
+
+    const DEFAULT_STORE_CATALOG = [
+      {
+        id: 'st_rift_grill',
+        name: 'Rift Valley Kitchen & Grill',
+        category: 'Food',
+        eta: '25–35 min',
+        rating: '4.9',
+        fee: 60,
+        items: [
+          { id: 'itm_tibs', name: 'Special Beef Tibs + Injera', desc: 'Sizzling pan-fried beef with awaze & salad', price: 420 },
+          { id: 'itm_beyaynet', name: 'Fasting Beyaynetu Platter', desc: 'Lentils, shiro, gomen, beetroot & injera', price: 240 },
+          { id: 'itm_burger', name: 'Double Cheese Burger & Fries', desc: 'Grilled patty, cheddar, crispy fries', price: 360 }
+        ]
+      },
+      {
+        id: 'st_adama_mart',
+        name: 'Adama Fresh Supermarket',
+        category: 'Groceries',
+        eta: '20–30 min',
+        rating: '4.8',
+        fee: 50,
+        items: [
+          { id: 'itm_oil', name: 'Sunflower Cooking Oil (3L)', desc: 'Pure fortified cooking oil bottle', price: 690 },
+          { id: 'itm_sugar', name: 'White Sugar (2 kg Pack)', desc: 'Fine granulated household sugar', price: 230 },
+          { id: 'itm_water', name: 'Bottled Mineral Water (6 × 1L)', desc: 'Sealed pack of 6 bottles', price: 180 }
+        ]
+      },
+      {
+        id: 'st_care_pharm',
+        name: 'Bole Community Pharmacy',
+        category: 'Pharmacy',
+        eta: '15–25 min',
+        rating: '4.9',
+        fee: 55,
+        items: [
+          { id: 'itm_para', name: 'Paracetamol 500mg (Strip of 10)', desc: 'Pain & fever relief tablets', price: 65 },
+          { id: 'itm_vitc', name: 'Vitamin C + Zinc Effervescent', desc: '20 tablets immune support tube', price: 340 },
+          { id: 'itm_firstaid', name: 'First Aid Bandage & Antiseptic Kit', desc: 'Sterile gauze, tape & povidone', price: 290 }
+        ]
+      },
+      {
+        id: 'st_copy_hub',
+        name: 'Digital Copy & Print Express',
+        category: 'Copy & Print',
+        eta: '20–30 min',
+        rating: '5.0',
+        fee: 50,
+        items: [
+          { id: 'itm_fayda_card', name: 'Fayda ID CR80 PVC Card Print', desc: 'Wallet-size laminated double-sided print', price: 120 },
+          { id: 'itm_doc_bind', name: 'Spiral Document Print & Binding (50p)', desc: 'A4 crisp laser print + clear cover', price: 260 },
+          { id: 'itm_usb_c', name: 'Fast Type-C Braided Cable (1.5m)', desc: 'High-speed charging & data cable', price: 320 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE, SETTINGS & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'ergaa_delivery_customer_v4';
+    const ACCOUNTS_KEY = 'ergaa_customer_accounts_v1';
+
     let state = {
       user: null,
       city: 'Adama — Bole / Franco',
       address: '',
       cart: [],
       orders: [],
-      settings: { language: 'en', currency: 'ETB', textSize: 'Medium', ethCalendar: true, pushEnabled: true, autoSmsCapture: true, pinCode: '' }
+      catalog: JSON.parse(JSON.stringify(DEFAULT_STORE_CATALOG)),
+      paymentMethod: 'Telebirr',
+      settings: {
+        language: 'en',
+        currency: 'ETB',
+        textSize: 'Medium',
+        ethCalendar: true,
+        pushEnabled: true,
+        autoSmsCapture: true,
+        pinCode: ''
+      }
     };
 
     try {
-      const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-      if (s) { state = Object.assign(state, s); state.settings = Object.assign(state.settings, s.settings || {}); }
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        state = Object.assign(state, saved);
+        if (!Array.isArray(state.catalog) || !state.catalog.length) {
+          state.catalog = JSON.parse(JSON.stringify(DEFAULT_STORE_CATALOG));
+        }
+        state.settings = Object.assign({
+          language: 'en',
+          currency: 'ETB',
+          textSize: 'Medium',
+          ethCalendar: true,
+          pushEnabled: true,
+          autoSmsCapture: true,
+          pinCode: ''
+        }, saved.settings || {});
+      }
     } catch (_) {}
 
-    function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {} }
-    function toast(m) {
-      const t = document.getElementById('toast');
-      t.textContent = m; t.classList.add('show');
-      clearTimeout(t._id); t._id = setTimeout(() => t.classList.remove('show'), 3000);
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
-    function fmtMoney(etb) {
-      const c = state.settings.currency || 'ETB';
-      return (Number(etb || 0) * (RATES[c] || 1)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + c;
+
+    function getLocalAccounts() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}') || {}; } catch (_) { return {}; }
     }
-    function fmtDate(ts) {
+
+    function saveLocalAccount(email, record) {
+      try {
+        const db = getLocalAccounts();
+        db[email] = record;
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function money(etbAmount) {
+      const cur = CURRENCY_RATES[state.settings.currency] || CURRENCY_RATES.ETB;
+      const converted = Number(etbAmount || 0) * cur.rate;
+      return converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur.symbol;
+    }
+
+    function toEthiopianDateTime(ts) {
       const d = new Date(ts || Date.now());
       if (!state.settings.ethCalendar) return d.toLocaleString();
-      const months = ['Meskerem','Tikimt','Hidar','Tahsas','Tir','Yekatit','Megabit','Miazia','Ginbot','Sene','Hamle','Nehase','Pagume'];
-      const y = d.getFullYear();
-      const leap = (yr) => (yr % 4 === 0 && yr % 100 !== 0) || (yr % 400 === 0);
-      const s0 = new Date(y, 8, leap(y + 1) ? 12 : 11);
-      let ey, diff;
-      if (d >= s0) { ey = y - 7; diff = Math.floor((new Date(y, d.getMonth(), d.getDate()) - s0) / 86400000); }
-      else { const sp = new Date(y - 1, 8, leap(y) ? 12 : 11); ey = y - 8; diff = Math.floor((new Date(y, d.getMonth(), d.getDate()) - sp) / 86400000); }
-      return `${months[Math.min(12, Math.floor(diff/30))]} ${(diff%30)+1}, ${ey} E.C. • ${d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+      const ethMonths = ['Meskerem', 'Tikimt', 'Hidar', 'Tahsas', 'Tir', 'Yekatit', 'Megabit', 'Miazia', 'Ginbot', 'Sene', 'Hamle', 'Nehase', 'Pagume'];
+      const gYear = d.getFullYear();
+      const gMonth = d.getMonth() + 1;
+      const gDay = d.getDate();
+      const isGregLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      const newYearDay = isGregLeap(gYear + 1) ? 12 : 11;
+      const startOfYear = new Date(gYear, 8, newYearDay);
+      let ethYear, diffDays;
+      if (d >= startOfYear) {
+        ethYear = gYear - 7;
+        diffDays = Math.floor((new Date(gYear, gMonth - 1, gDay) - startOfYear) / 86400000);
+      } else {
+        const prevStart = new Date(gYear - 1, 8, isGregLeap(gYear) ? 12 : 11);
+        ethYear = gYear - 8;
+        diffDays = Math.floor((new Date(gYear, gMonth - 1, gDay) - prevStart) / 86400000);
+      }
+      const mIdx = Math.min(12, Math.floor(diffDays / 30));
+      const ethDay = (diffDays % 30) + 1;
+      const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return `${ethMonths[mIdx]} ${ethDay}, ${ethYear} E.C. • ${timeStr}`;
     }
 
-    function applySettings() {
-      const L = LANGS[state.settings.language] || LANGS.en;
-      document.getElementById('heroTitleEl').textContent = L.title;
-      document.getElementById('heroSubEl').textContent = L.sub;
-      document.getElementById('langVal').textContent = L.label + ' ›';
-      document.getElementById('curVal').textContent = state.settings.currency + ' ›';
-      document.getElementById('sizeVal').textContent = state.settings.textSize + ' ›';
-      document.getElementById('pinVal').textContent = (state.settings.pinCode ? 'On' : 'Off') + ' ›';
-      document.getElementById('ethCalToggle').checked = Boolean(state.settings.ethCalendar);
-      document.getElementById('notifToggle').checked = Boolean(state.settings.pushEnabled);
-      document.getElementById('smsToggle').checked = Boolean(state.settings.autoSmsCapture);
-      const scale = { Small: '0.92', Medium: '1', Large: '1.1' };
-      document.documentElement.style.setProperty('--app-scale', scale[state.settings.textSize] || '1');
+    function applySettingsUI() {
+      const lang = I18N[state.settings.language] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (lang[key]) el.textContent = lang[key];
+      });
+
+      const scaleMap = { Small: '0.92', Medium: '1', Large: '1.1' };
+      document.documentElement.style.setProperty('--app-scale', scaleMap[state.settings.textSize] || '1');
+
+      document.getElementById('languageVal').textContent = lang.label;
+      document.getElementById('currencyVal').textContent = state.settings.currency;
+      document.getElementById('textSizeVal').textContent = state.settings.textSize;
+      document.getElementById('ethCalendarToggle').checked = Boolean(state.settings.ethCalendar);
+      document.getElementById('pushToggle').checked = Boolean(state.settings.pushEnabled);
+      document.getElementById('autoSmsToggle').checked = Boolean(state.settings.autoSmsCapture);
+      document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? 'On' : 'Off';
     }
 
-    // Sync orders with BK Ledger's galmee_user_data table (row email = "ergaa_orders_feed")
-    async function syncOrders(showMsg = false) {
+    // =========================================================================
+    // AUTOMATIC SMS PAYMENT CAPTURE (Telebirr / CBE Reference)
+    // =========================================================================
+    window.onNativeSmsReceived = function(sender, body) {
+      if (!state.settings.autoSmsCapture) return { status: 'disabled' };
+      const txt = String(body || '');
+      const refMatch = txt.match(/\b(FT[A-Z0-9]{6,}|[A-Z0-9]{10,14})\b/i);
+      if (refMatch) {
+        const refInput = document.getElementById('paymentRefInput');
+        if (refInput && !refInput.value) {
+          refInput.value = refMatch[1].toUpperCase();
+        }
+        if (/telebirr/i.test(txt)) state.paymentMethod = 'Telebirr';
+        else if (/cbe|commercial bank/i.test(txt)) state.paymentMethod = 'CBE Mobile';
+        document.querySelectorAll('.pay-option').forEach(b => {
+          b.classList.toggle('active', b.dataset.pay === state.paymentMethod);
+        });
+        showToast(`Captured SMS payment ref: ${refMatch[1].toUpperCase()}`);
+        return { status: 'captured', ref: refMatch[1] };
+      }
+      return { status: 'ignored' };
+    };
+
+    // =========================================================================
+    // SUPABASE REST SYNC (Orders Feed + Admin Published Store Catalog)
+    // =========================================================================
+    function sbHeaders() {
+      return {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=representation'
+      };
+    }
+
+    async function cloudGetRow(rowKey) {
+      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}&select=payload,updated_at`;
+      const res = await fetch(url, { headers: sbHeaders() });
+      if (!res.ok) throw new Error('Cloud fetch failed');
+      const rows = await res.json();
+      return Array.isArray(rows) && rows[0] ? rows[0].payload : null;
+    }
+
+    async function cloudUpsertRow(rowKey, payloadObj) {
+      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?on_conflict=user_email`;
+      const body = [{
+        user_email: rowKey,
+        payload: payloadObj,
+        updated_at: new Date().toISOString()
+      }];
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: sbHeaders(),
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('Cloud save failed');
+    }
+
+    async function syncCustomerAndOrders(silent = true) {
       if (!state.user) return;
-      const chip = document.getElementById('syncChip');
+      const chip = document.getElementById('cloudSyncChip');
       try {
-        const feedRow = await sbFetchRow(SHARED_ORDERS_ROW_EMAIL);
-        let feedOrders = (feedRow && Array.isArray(feedRow.records)) ? feedRow.records : [];
-
-        // Merge my orders into shared feed
-        const feedMap = new Map();
-        feedOrders.forEach(o => { if (o && o.id) feedMap.set(o.id, o); });
-
-        let changedToFeed = false;
-        state.orders.forEach(lo => {
-          const ex = feedMap.get(lo.id);
-          if (!ex || (lo.updatedAt || 0) > (ex.updatedAt || 0)) {
-            feedMap.set(lo.id, lo);
-            changedToFeed = true;
-          }
-        });
-
-        // Pull provider updates back into my local orders
-        const myMap = new Map();
-        state.orders.forEach(o => myMap.set(o.id, o));
-        feedMap.forEach(fo => {
-          if (fo && fo.customerEmail === state.user.email) {
-            const loc = myMap.get(fo.id);
-            if (!loc || (fo.updatedAt || 0) >= (loc.updatedAt || 0)) {
-              myMap.set(fo.id, fo);
-            }
-          }
-        });
-        state.orders = Array.from(myMap.values()).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        if (changedToFeed || !feedRow) {
-          await sbUpsertRow(
-            SHARED_ORDERS_ROW_EMAIL,
-            { app: 'ergaa_feed' },
-            Array.from(feedMap.values()).slice(0, 200),
-            [],
-            { updatedAt: Date.now() }
-          );
+        // 1. Pull Admin-published Store Catalog if available
+        const remoteCatalog = await cloudGetRow(CATALOG_FEED_KEY).catch(() => null);
+        if (remoteCatalog && Array.isArray(remoteCatalog.stores) && remoteCatalog.stores.length) {
+          state.catalog = remoteCatalog.stores;
+          renderStores();
         }
 
-        await sbUpsertRow(
-          state.user.email,
-          state.user,
-          state.orders,
-          [],
-          Object.assign({}, state.settings, { city: state.city, address: state.address })
-        );
+        // 2. Pull shared live order feed so rider status updates appear immediately
+        const sharedFeed = await cloudGetRow(ORDERS_FEED_KEY);
+        const remoteOrders = Array.isArray(sharedFeed && sharedFeed.orders) ? sharedFeed.orders : [];
+        const myRemoteOrders = remoteOrders.filter(o => o && o.customerEmail === state.user.email);
+
+        const byId = new Map();
+        state.orders.forEach(o => byId.set(o.id, o));
+        myRemoteOrders.forEach(ro => {
+          const local = byId.get(ro.id);
+          if (!local || (ro.updatedAt || 0) >= (local.updatedAt || 0)) {
+            if (local && local.status !== ro.status && state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'granted') {
+              try { new Notification('Ergaa Delivery Update', { body: `Order ${ro.id} is now ${ro.status.replace('_', ' ')}` }); } catch (_) {}
+            }
+            byId.set(ro.id, ro);
+          }
+        });
+        state.orders = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        const feedMap = new Map();
+        remoteOrders.forEach(o => { if (o && o.id) feedMap.set(o.id, o); });
+        let feedDirty = false;
+        state.orders.forEach(lo => {
+          const existing = feedMap.get(lo.id);
+          if (!existing || (lo.updatedAt || 0) > (existing.updatedAt || 0)) {
+            feedMap.set(lo.id, lo);
+            feedDirty = true;
+          }
+        });
+        if (feedDirty) {
+          await cloudUpsertRow(ORDERS_FEED_KEY, { orders: Array.from(feedMap.values()).slice(0, 200) });
+        }
+
+        await cloudUpsertRow('ergaa_customer:' + state.user.email, {
+          user: state.user,
+          passwordHash: state.user.passwordHash || '',
+          city: state.city,
+          address: state.address,
+          settings: state.settings,
+          orders: state.orders
+        });
 
         saveLocal();
         renderOrders();
-        chip.textContent = 'Live Synced';
-        chip.classList.remove('offline');
-        if (showMsg) toast('Synced with Supabase server');
-      } catch (err) {
-        chip.textContent = 'Offline Mode';
-        chip.classList.add('offline');
-        if (showMsg) toast('Sync failed: ' + err.message);
+        if (chip) chip.textContent = 'Live Synced';
+        if (!silent) showToast('Synced with cloud & Ergaa riders');
+      } catch (_) {
+        if (chip) chip.textContent = 'Offline Mode';
       }
     }
 
-    // Auth with EmailJS OTP
-    let isSignup = false, pendingUser = null, otpCode = '';
-    document.getElementById('tabLogin').onclick = () => {
-      isSignup = false;
-      document.getElementById('tabLogin').classList.add('active');
-      document.getElementById('tabSignup').classList.remove('active');
-      document.getElementById('signupNameBox').style.display = 'none';
-      document.getElementById('signupPhoneBox').style.display = 'none';
-      document.getElementById('authSubmitBtn').textContent = 'Sign In';
-    };
-    document.getElementById('tabSignup').onclick = () => {
-      isSignup = true;
-      document.getElementById('tabSignup').classList.add('active');
-      document.getElementById('tabLogin').classList.remove('active');
-      document.getElementById('signupNameBox').style.display = 'block';
-      document.getElementById('signupPhoneBox').style.display = 'block';
-      document.getElementById('authSubmitBtn').textContent = 'Send Verification Code';
-    };
+    // =========================================================================
+    // EMAIL OTP AUTHENTICATION (EmailJS)
+    // =========================================================================
+    let isSignUp = false;
+    let pendingAuth = null;
+    let generatedOtp = '';
+    let otpExpiresAt = 0;
 
-    document.getElementById('authForm').onsubmit = async (e) => {
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const nameField = document.getElementById('nameField');
+    const phoneField = document.getElementById('phoneField');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+
+    document.getElementById('togglePwBtn').addEventListener('click', () => {
+      const pw = document.getElementById('authPassword');
+      const btn = document.getElementById('togglePwBtn');
+      const isHidden = pw.type === 'password';
+      pw.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    function setAuthMode(signup) {
+      isSignUp = signup;
+      tabSignIn.classList.toggle('active', !signup);
+      tabSignUp.classList.toggle('active', signup);
+      nameField.style.display = signup ? 'block' : 'none';
+      phoneField.style.display = signup ? 'block' : 'none';
+      authSubmitBtn.textContent = signup ? 'Send Email Verification Code' : 'Sign In';
+    }
+    tabSignIn.addEventListener('click', () => setAuthMode(false));
+    tabSignUp.addEventListener('click', () => setAuthMode(true));
+
+    async function dispatchOtpEmail(toEmail, toName, otpCode) {
+      const payload = {
+        service_id: EMAILJS_CFG.serviceId,
+        template_id: EMAILJS_CFG.templateId,
+        user_id: EMAILJS_CFG.publicKey,
+        template_params: {
+          to_email: toEmail,
+          email: toEmail,
+          to_name: toName || toEmail.split('@')[0],
+          otp_code: otpCode,
+          code: otpCode,
+          from_name: 'Ergaa Delivery',
+          app_name: 'Ergaa Delivery'
+        }
+      };
+      if (EMAILJS_CFG.privateKey) payload.accessToken = EMAILJS_CFG.privateKey;
+
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
+    }
+
+    async function startSignupOtpFlow() {
+      if (!pendingAuth) return;
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpExpiresAt = Date.now() + 10 * 60 * 1000;
+
+      document.getElementById('authForm').style.display = 'none';
+      document.getElementById('otpSection').style.display = 'block';
+      document.getElementById('otpCodeInput').value = '';
+
+      try {
+        await dispatchOtpEmail(pendingAuth.email, pendingAuth.name, generatedOtp);
+        document.getElementById('otpHintText').textContent = `6-digit verification code sent to ${pendingAuth.email}`;
+        showToast('6-digit verification code sent to your email');
+      } catch (err) {
+        document.getElementById('otpHintText').innerHTML =
+          `Email service notice (${err.message || 'offline'}). Use instant verification code: <strong style="color:var(--navy-900);font-size:0.95rem;">${generatedOtp}</strong>`;
+        showToast('Email notice — instant code displayed on screen');
+      }
+    }
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('authEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('authPassword').value;
+      const password = document.getElementById('authPassword').value;
       const name = document.getElementById('authName').value.trim() || email.split('@')[0];
       const phone = document.getElementById('authPhone').value.trim() || '+251 900 000 000';
 
-      if (!isSignup) {
-        const remote = await sbFetchRow(email).catch(() => null);
-        if (remote && remote.user_profile && remote.user_profile.passHash && remote.user_profile.passHash !== btoa(pass)) {
-          toast('Incorrect password'); return;
-        }
-        state.user = (remote && remote.user_profile && remote.user_profile.email) ? remote.user_profile : { email, name, phone, passHash: btoa(pass) };
-        if (remote && Array.isArray(remote.records) && remote.records.length) state.orders = remote.records;
-        if (remote && remote.settings) {
-          if (remote.settings.city) state.city = remote.settings.city;
-          if (remote.settings.address) state.address = remote.settings.address;
-          state.settings = Object.assign(state.settings, remote.settings);
-        }
-        saveLocal(); enterApp(); return;
+      if (!email || password.length < 6) {
+        showToast('Enter a valid email and 6+ character password');
+        return;
       }
 
-      otpCode = String(Math.floor(100000 + Math.random() * 900000));
-      pendingUser = { email, name, phone, passHash: btoa(pass) };
-      document.getElementById('authForm').style.display = 'none';
-      document.getElementById('otpBox').style.display = 'block';
-      try {
-        const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            service_id: EMAILJS_CFG.serviceId,
-            template_id: EMAILJS_CFG.templateId,
-            user_id: EMAILJS_CFG.publicKey,
-            accessToken: EMAILJS_CFG.privateKey,
-            template_params: { to_email: email, email, to_name: name, otp_code: otpCode, code: otpCode, from_name: 'Ergaa Delivery' }
-          })
-        });
-        if (!res.ok) throw new Error('EmailJS status ' + res.status);
-        document.getElementById('otpHint').textContent = `Code sent to ${email}`;
-      } catch (_) {
-        document.getElementById('otpHint').innerHTML = `Instant code: <strong>${otpCode}</strong>`;
-      }
-    };
+      if (!isSignUp) {
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = 'Signing in...';
+        try {
+          const localAcct = getLocalAccounts()[email];
+          const remoteProfile = await cloudGetRow('ergaa_customer:' + email).catch(() => null);
+          const storedHash = (remoteProfile && remoteProfile.passwordHash) || (localAcct && localAcct.passwordHash) || '';
 
-    document.getElementById('verifyOtpBtn').onclick = () => {
-      if (document.getElementById('otpInput').value.trim() !== otpCode) { toast('Invalid code'); return; }
-      state.user = pendingUser; pendingUser = null; otpCode = '';
+          if (storedHash && storedHash !== btoa(password)) {
+            showToast('Incorrect password for this account');
+            return;
+          }
+
+          state.user = (remoteProfile && remoteProfile.user) ||
+            (localAcct && localAcct.user) ||
+            { email, name, phone, passwordHash: btoa(password) };
+          if (!state.user.passwordHash) state.user.passwordHash = btoa(password);
+
+          if (remoteProfile && remoteProfile.city) state.city = remoteProfile.city;
+          if (remoteProfile && remoteProfile.address) state.address = remoteProfile.address;
+          if (remoteProfile && remoteProfile.settings) state.settings = Object.assign(state.settings, remoteProfile.settings);
+          if (remoteProfile && Array.isArray(remoteProfile.orders)) state.orders = remoteProfile.orders;
+
+          saveLocalAccount(email, { user: state.user, passwordHash: state.user.passwordHash });
+          saveLocal();
+          enterApp();
+        } finally {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = 'Sign In';
+        }
+        return;
+      }
+
+      pendingAuth = { email, name, phone, passwordHash: btoa(password) };
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = 'Sending code...';
+      try { await startSignupOtpFlow(); } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = 'Send Email Verification Code';
+      }
+    });
+
+    document.getElementById('resendOtpBtn').addEventListener('click', async () => {
+      if (!pendingAuth) return;
+      const btn = document.getElementById('resendOtpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Resending...';
+      try { await startSignupOtpFlow(); } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend Verification Code';
+      }
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      const code = document.getElementById('otpCodeInput').value.trim();
+      if (!pendingAuth || code !== generatedOtp) {
+        showToast('Incorrect 6-digit verification code');
+        return;
+      }
+      if (Date.now() > otpExpiresAt) {
+        showToast('Code expired — tap Resend Verification Code');
+        return;
+      }
+      state.user = pendingAuth;
+      saveLocalAccount(pendingAuth.email, { user: pendingAuth, passwordHash: pendingAuth.passwordHash });
+      pendingAuth = null;
+      generatedOtp = '';
       saveLocal();
-      document.getElementById('otpBox').style.display = 'none';
+      document.getElementById('otpSection').style.display = 'none';
       document.getElementById('authForm').style.display = 'block';
       enterApp();
-    };
-    document.getElementById('cancelOtpBtn').onclick = () => {
-      document.getElementById('otpBox').style.display = 'none';
-      document.getElementById('authForm').style.display = 'block';
-    };
+      showToast('Account verified & signed in');
+    });
 
-    // Browse & Cart
-    let activeCat = 'All', qText = '';
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => {
+      document.getElementById('otpSection').style.display = 'none';
+      document.getElementById('authForm').style.display = 'block';
+    });
+
+    // =========================================================================
+    // STORE BROWSING, CART & CHECKOUT
+    // =========================================================================
+    let activeCategory = 'All';
+    let searchQuery = '';
+
+    function getItemQty(itemId) {
+      const found = state.cart.find(c => c.id === itemId);
+      return found ? found.qty : 0;
+    }
+
+    function updateCartQty(store, item, delta) {
+      const idx = state.cart.findIndex(c => c.id === item.id);
+      if (idx === -1 && delta > 0) {
+        state.cart.push({
+          id: item.id,
+          storeId: store.id,
+          storeName: store.name,
+          name: item.name,
+          price: item.price,
+          fee: store.fee || 60,
+          qty: 1
+        });
+      } else if (idx !== -1) {
+        state.cart[idx].qty += delta;
+        if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      }
+      saveLocal();
+      renderStores();
+      renderCart();
+    }
+
     function renderStores() {
-      const list = document.getElementById('storesList');
-      const rows = STORES.filter(s => (activeCat === 'All' || s.cat === activeCat) &&
-        (!qText || s.name.toLowerCase().includes(qText) || s.items.some(i => i.name.toLowerCase().includes(qText))));
-      list.innerHTML = rows.map(s => `
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <div><strong>${s.name}</strong><div style="font-size:0.75rem;color:var(--muted);">${s.cat} • ${s.eta} • Fee ${fmtMoney(s.fee)}</div></div>
+      const wrap = document.getElementById('storesContainer');
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = state.catalog.filter(st => {
+        if (st.active === false) return false;
+        const catOk = activeCategory === 'All' || st.category === activeCategory;
+        if (!catOk) return false;
+        if (!q) return true;
+        return st.name.toLowerCase().includes(q) ||
+          st.category.toLowerCase().includes(q) ||
+          (st.items || []).some(i => i.name.toLowerCase().includes(q) || (i.desc || '').toLowerCase().includes(q));
+      });
+
+      document.getElementById('storeCountLabel').textContent = `${filtered.length} open now`;
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);">No matching stores or items found.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = filtered.map(st => `
+        <div class="store-card">
+          <div class="store-top">
+            <div>
+              <div class="store-name">${st.name}</div>
+              <div class="store-meta">${st.category} • ⏱ ${st.eta || '25 min'} • Delivery ${money(st.fee)}</div>
+            </div>
+            <div class="rating-badge">★ ${st.rating || '4.9'}</div>
           </div>
-          ${s.items.map(it => {
-            const inCart = state.cart.find(c => c.id === it.id);
-            return `<div class="item-row">
-              <div><div style="font-weight:700;font-size:0.86rem;">${it.name}</div><div style="font-size:0.74rem;color:var(--muted);">${it.desc}</div><div style="font-weight:800;font-size:0.82rem;margin-top:2px;">${fmtMoney(it.price)}</div></div>
-              <div>${inCart ? `<button class="qty-btn sm" onclick="chgQty('${it.id}',-1)">−</button> <strong style="margin:0 5px;">${inCart.qty}</strong> <button class="qty-btn sm" onclick="chgQty('${it.id}',1)">+</button>` : `<button class="qty-btn" onclick="addCart('${s.id}','${it.id}')">+ Add</button>`}</div>
-            </div>`;
-          }).join('')}
+          <div class="item-grid">
+            ${(st.items || []).map(it => {
+              const qty = getItemQty(it.id);
+              return `
+                <div class="item-row">
+                  <div class="item-info">
+                    <h4>${it.name}</h4>
+                    <p>${it.desc || ''}</p>
+                    <div class="item-price">${money(it.price)}</div>
+                  </div>
+                  <div class="qty-ctrl">
+                    ${qty > 0 ? `
+                      <button type="button" class="qty-btn" data-act="dec" data-store="${st.id}" data-item="${it.id}">−</button>
+                      <strong style="min-width:18px;text-align:center;font-size:0.86rem;">${qty}</strong>
+                      <button type="button" class="qty-btn" data-act="inc" data-store="${st.id}" data-item="${it.id}">+</button>
+                    ` : `
+                      <button type="button" class="qty-btn add" data-act="inc" data-store="${st.id}" data-item="${it.id}">+ Add</button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
         </div>
       `).join('');
-    }
 
-    window.addCart = (sid, iid) => {
-      const s = STORES.find(x => x.id === sid);
-      const it = s && s.items.find(x => x.id === iid);
-      if (!s || !it) return;
-      state.cart.push({ id: it.id, storeName: s.name, name: it.name, price: it.price, fee: s.fee, qty: 1 });
-      saveLocal(); renderStores(); renderCart();
-    };
-    window.chgQty = (iid, d) => {
-      const idx = state.cart.findIndex(x => x.id === iid);
-      if (idx === -1) return;
-      state.cart[idx].qty += d;
-      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-      saveLocal(); renderStores(); renderCart();
-    };
+      wrap.querySelectorAll('.qty-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = state.catalog.find(s => s.id === btn.dataset.store);
+          const it = st && (st.items || []).find(i => i.id === btn.dataset.item);
+          if (!st || !it) return;
+          updateCartQty(st, it, btn.dataset.act === 'inc' ? 1 : -1);
+        });
+      });
+    }
 
     function renderCart() {
-      const list = document.getElementById('cartList');
-      const box = document.getElementById('checkoutBox');
+      const container = document.getElementById('cartItemsContainer');
+      const checkoutCard = document.getElementById('checkoutCard');
       const badge = document.getElementById('cartBadge');
-      const cnt = state.cart.reduce((a,b) => a + b.qty, 0);
-      badge.style.display = cnt ? 'block' : 'none'; badge.textContent = cnt;
-      if (!cnt) { list.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">Cart is empty</div>'; box.style.display = 'none'; return; }
-      box.style.display = 'block';
-      list.innerHTML = state.cart.map(c => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><div><strong>${c.name}</strong><div style="font-size:0.78rem;color:var(--muted);">${c.qty} × ${fmtMoney(c.price)}</div></div><div><button class="qty-btn sm" onclick="chgQty('${c.id}',-1)">−</button> <button class="qty-btn sm" onclick="chgQty('${c.id}',1)">+</button></div></div>`).join('');
-      const sub = state.cart.reduce((a,b) => a + b.price*b.qty, 0);
-      const fee = Math.max(...state.cart.map(c => c.fee || 60));
-      document.getElementById('totalPayableEl').textContent = fmtMoney(sub + fee);
+      const totalCount = state.cart.reduce((s, c) => s + c.qty, 0);
+
+      badge.style.display = totalCount > 0 ? 'grid' : 'none';
+      badge.textContent = totalCount;
+
+      if (!state.cart.length) {
+        container.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">Your cart is empty. Browse food, groceries, or send an express parcel.</div>`;
+        checkoutCard.style.display = 'none';
+        return;
+      }
+
+      checkoutCard.style.display = 'block';
+      container.innerHTML = state.cart.map(c => `
+        <div class="store-card" style="padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-size:0.72rem; color:var(--blue-600); font-weight:700;">${c.storeName}</div>
+            <div style="font-size:0.88rem; font-weight:800;">${c.name}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">${money(c.price)} × ${c.qty}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" data-cart-dec="${c.id}">−</button>
+            <strong style="min-width:18px;text-align:center;font-size:0.86rem;">${c.qty}</strong>
+            <button type="button" class="qty-btn" data-cart-inc="${c.id}">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-cart-dec]').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = state.cart.find(x => x.id === b.dataset.cartDec);
+          if (item) updateCartQty({ id: item.storeId, name: item.storeName, fee: item.fee }, item, -1);
+        });
+      });
+      container.querySelectorAll('[data-cart-inc]').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = state.cart.find(x => x.id === b.dataset.cartInc);
+          if (item) updateCartQty({ id: item.storeId, name: item.storeName, fee: item.fee }, item, 1);
+        });
+      });
+
+      const subTotal = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const deliveryFee = Math.max(...state.cart.map(c => c.fee || 60));
+      const grandTotal = subTotal + deliveryFee;
+
+      document.getElementById('subTotalText').textContent = money(subTotal);
+      document.getElementById('deliveryFeeText').textContent = money(deliveryFee);
+      document.getElementById('grandTotalText').textContent = money(grandTotal);
     }
 
-    document.getElementById('openParcelBtn').onclick = () => document.getElementById('parcelModal').classList.add('open');
-    document.getElementById('closeParcelBtn').onclick = () => document.getElementById('parcelModal').classList.remove('open');
-    document.getElementById('addParcelBtn').onclick = () => {
-      const p = document.getElementById('pPickup').value.trim(), d = document.getElementById('pDropoff').value.trim(), desc = document.getElementById('pDesc').value.trim() || 'Express Parcel';
-      if (!p || !d) { toast('Enter pickup and drop-off'); return; }
-      state.cart.push({ id: 'p_'+Date.now(), storeName: 'Ergaa Courier', name: `Parcel: ${desc} (${p} → ${d})`, price: 90, fee: 0, qty: 1 });
-      if (!document.getElementById('addrInput').value) document.getElementById('addrInput').value = d;
-      saveLocal(); renderCart(); document.getElementById('parcelModal').classList.remove('open'); openTab('cart');
-    };
+    // Express Parcel Modal
+    const parcelModal = document.getElementById('parcelModal');
+    document.getElementById('openParcelModalBtn').addEventListener('click', () => parcelModal.classList.add('open'));
+    document.getElementById('closeParcelModalBtn').addEventListener('click', () => parcelModal.classList.remove('open'));
+    document.getElementById('addParcelToCartBtn').addEventListener('click', () => {
+      const pickup = document.getElementById('parcelPickupInput').value.trim();
+      const dropoff = document.getElementById('parcelDropoffInput').value.trim();
+      const desc = document.getElementById('parcelDescInput').value.trim();
+      const rPhone = document.getElementById('parcelRecipientPhone').value.trim();
+      if (!pickup || !dropoff || !desc) {
+        showToast('Enter pickup, drop-off, and package details');
+        return;
+      }
+      state.cart.push({
+        id: 'parcel_' + Date.now(),
+        storeId: 'express_parcel',
+        storeName: 'Ergaa Express Courier',
+        name: `Parcel: ${desc} (${pickup} → ${dropoff})`,
+        price: 90,
+        fee: 0,
+        qty: 1,
+        recipientPhone: rPhone
+      });
+      if (dropoff && !document.getElementById('deliveryAddressInput').value) {
+        document.getElementById('deliveryAddressInput').value = dropoff;
+      }
+      if (rPhone && !document.getElementById('deliveryPhoneInput').value) {
+        document.getElementById('deliveryPhoneInput').value = rPhone;
+      }
+      saveLocal();
+      renderCart();
+      parcelModal.classList.remove('open');
+      switchTab('cart');
+      showToast('Express parcel added to cart');
+    });
 
-    document.getElementById('placeOrderBtn').onclick = async () => {
-      const addr = document.getElementById('addrInput').value.trim() || state.address;
-      const phone = document.getElementById('phoneInput').value.trim() || state.user.phone;
-      if (!addr) { toast('Enter drop-off address'); return; }
-      const sub = state.cart.reduce((a,b) => a + b.price*b.qty, 0);
-      const fee = Math.max(...state.cart.map(c => c.fee || 60));
-      const ord = {
+    // Payment method selection
+    document.querySelectorAll('.pay-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pay-option').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.paymentMethod = btn.dataset.pay;
+        document.getElementById('txRefField').style.display = state.paymentMethod === 'Cash on Delivery' ? 'none' : 'block';
+      });
+    });
+
+    // Place Order -> Syncs straight to Ergaa Service Provider App via Supabase
+    document.getElementById('placeOrderBtn').addEventListener('click', async () => {
+      if (!state.cart.length) return;
+      const address = document.getElementById('deliveryAddressInput').value.trim() || state.address;
+      const phone = document.getElementById('deliveryPhoneInput').value.trim() || (state.user && state.user.phone) || '';
+      const note = document.getElementById('deliveryNoteInput').value.trim();
+      const paymentRef = document.getElementById('paymentRefInput').value.trim();
+
+      if (!address || !phone) {
+        showToast('Please enter drop-off address and phone number');
+        return;
+      }
+
+      const subTotal = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const deliveryFee = Math.max(...state.cart.map(c => c.fee || 60));
+      const grandTotal = subTotal + deliveryFee;
+
+      const order = {
         id: 'ERG-' + Date.now().toString().slice(-6),
-        customerEmail: state.user.email, customerName: state.user.name, customerPhone: phone,
-        city: state.city, address: addr,
-        paymentMethod: document.getElementById('paySelect').value,
-        paymentRef: document.getElementById('payRefInput').value.trim(),
-        items: state.cart.map(c => ({ name: c.name, qty: c.qty, price: c.price })),
-        total: sub + fee, status: 'pending', providerName: '', providerPhone: '',
-        createdAt: Date.now(), updatedAt: Date.now()
+        customerEmail: state.user.email,
+        customerName: state.user.name,
+        customerPhone: phone,
+        city: state.city,
+        address,
+        note,
+        paymentMethod: state.paymentMethod,
+        paymentRef,
+        items: state.cart.map(c => ({ name: c.name, storeName: c.storeName, qty: c.qty, price: c.price })),
+        subTotal,
+        deliveryFee,
+        total: grandTotal,
+        status: 'pending',
+        providerName: '',
+        providerPhone: '',
+        createdAt: Date.now(),
+        updatedAt: Date.now()
       };
-      state.orders.unshift(ord); state.cart = []; state.address = addr;
-      saveLocal(); renderStores(); renderCart(); renderOrders(); openTab('orders');
-      toast('Order placed! Syncing to Supabase...');
-      await syncOrders(false);
-    };
+
+      state.orders.unshift(order);
+      state.cart = [];
+      state.address = address;
+      saveLocal();
+      renderStores();
+      renderCart();
+      renderOrders();
+      switchTab('orders');
+      showToast('Order placed! Broadcasting to nearby Ergaa riders...');
+      await syncCustomerAndOrders(true);
+    });
+
+    // =========================================================================
+    // LIVE ORDERS & TRACKING RENDERER
+    // =========================================================================
+    function statusBadgeInfo(st) {
+      const map = {
+        pending: ['st-pending', 'Waiting for Rider'],
+        accepted: ['st-accepted', 'Rider Assigned'],
+        picked_up: ['st-picked_up', 'Picked Up'],
+        on_the_way: ['st-on_the_way', 'On The Way'],
+        delivered: ['st-delivered', 'Delivered'],
+        cancelled: ['st-cancelled', 'Cancelled']
+      };
+      return map[st] || ['st-pending', st || 'Pending'];
+    }
 
     function renderOrders() {
-      const list = document.getElementById('ordersList');
-      if (!state.orders.length) { list.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">No orders yet</div>'; return; }
-      const steps = ['pending','accepted','picked_up','on_the_way','delivered'];
-      const labels = { pending:'Waiting for Rider', accepted:'Rider Assigned', picked_up:'Picked Up', on_the_way:'On The Way', delivered:'Delivered', cancelled:'Cancelled' };
-      list.innerHTML = state.orders.map(o => {
-        const idx = steps.indexOf(o.status);
-        const cls = o.status === 'delivered' ? 'p-delivered' : o.status === 'cancelled' ? 'p-cancelled' : o.status === 'pending' ? 'p-pending' : 'p-active';
-        return `<div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${o.id}</strong><span class="pill ${cls}">${labels[o.status] || o.status}</span></div>
-          <div style="font-size:0.74rem;color:var(--muted);margin-bottom:6px;">${fmtDate(o.createdAt)}</div>
-          <div style="font-size:0.84rem;font-weight:700;">${(o.items||[]).map(i=>i.qty+'× '+i.name).join(', ')}</div>
-          <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">📍 ${o.address} • 💳 ${o.paymentMethod} • <strong>${fmtMoney(o.total)}</strong></div>
-          ${o.providerName ? `<div style="margin-top:8px;padding:8px;border-radius:10px;background:#eff6ff;font-size:0.8rem;">🛵 Rider: <strong>${o.providerName}</strong> ${o.providerPhone || ''}</div>` : ''}
-          ${o.status !== 'cancelled' ? `<div class="tl">
-            <div class="${idx>=0?'done':''}">Order Placed &amp; Broadcasted</div>
-            <div class="${idx>=1?'done':''}">Accepted by Delivery Provider</div>
-            <div class="${idx>=2?'done':''}">Package / Meal Picked Up</div>
-            <div class="${idx>=3?'done':''}">Rider On The Way</div>
-            <div class="${idx>=4?'done':''}">Delivered at Drop-off</div>
-          </div>` : ''}
-          ${o.status === 'pending' ? `<button class="btn-secondary" style="color:var(--rose-600);" onclick="cancelOrd('${o.id}')">Cancel Order</button>` : ''}
-        </div>`;
+      const wrap = document.getElementById('ordersContainer');
+      if (!state.orders.length) {
+        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No orders yet. Place your first Ergaa delivery from Browse.</div>`;
+        return;
+      }
+
+      const stepOrder = ['pending', 'accepted', 'picked_up', 'on_the_way', 'delivered'];
+
+      wrap.innerHTML = state.orders.map(o => {
+        const [cls, label] = statusBadgeInfo(o.status);
+        const curIdx = stepOrder.indexOf(o.status);
+        const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+        return `
+          <div class="order-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <div>
+                <strong style="font-size:0.95rem; color:var(--navy-900);">${o.id}</strong>
+                <div style="font-size:0.74rem; color:var(--muted);">${toEthiopianDateTime(o.createdAt)}</div>
+              </div>
+              <span class="status-pill ${cls}">${label}</span>
+            </div>
+
+            <div style="font-size:0.83rem; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
+            <div style="font-size:0.77rem; color:var(--muted);">📍 ${o.address}</div>
+            <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">💳 ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
+
+            ${o.providerName ? `
+              <div style="margin-top:10px; padding:9px 11px; border-radius:11px; background:#eff6ff; font-size:0.8rem; color:var(--navy-900);">
+                🛵 <strong>Rider:</strong> ${o.providerName} ${o.providerPhone ? '• ' + o.providerPhone : ''}
+              </div>
+            ` : ''}
+
+            ${o.status !== 'cancelled' ? `
+              <div class="timeline">
+                <div class="tl-step ${curIdx >= 0 ? 'done' : ''}">Order Placed &amp; Broadcasted</div>
+                <div class="tl-step ${curIdx >= 1 ? 'done' : ''}">Accepted by Delivery Provider</div>
+                <div class="tl-step ${curIdx >= 2 ? 'done' : ''}">Package / Meal Picked Up</div>
+                <div class="tl-step ${curIdx >= 3 ? 'done' : ''}">Rider On The Way</div>
+                <div class="tl-step ${curIdx >= 4 ? 'done' : ''}">Delivered at Drop-off</div>
+              </div>
+            ` : ''}
+
+            ${o.status === 'pending' ? `
+              <button type="button" class="btn-secondary" data-cancel-ord="${o.id}" style="color:var(--rose-600); border-color:#fecdd3; margin-top:6px;">Cancel Order</button>
+            ` : ''}
+          </div>
+        `;
       }).join('');
+
+      wrap.querySelectorAll('[data-cancel-ord]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ord = state.orders.find(x => x.id === btn.dataset.cancelOrd);
+          if (!ord || ord.status !== 'pending') return;
+          ord.status = 'cancelled';
+          ord.updatedAt = Date.now();
+          saveLocal();
+          renderOrders();
+          showToast('Order cancelled');
+          await syncCustomerAndOrders(true);
+        });
+      });
     }
 
-    window.cancelOrd = async (id) => {
-      const o = state.orders.find(x => x.id === id);
-      if (!o || o.status !== 'pending') return;
-      o.status = 'cancelled'; o.updatedAt = Date.now();
-      saveLocal(); renderOrders(); await syncOrders(false);
-    };
+    // =========================================================================
+    // SETTINGS ACTIONS
+    // =========================================================================
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsModalTitle = document.getElementById('settingsModalTitle');
+    const settingsModalBody = document.getElementById('settingsModalBody');
+    document.getElementById('closeSettingsModalBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
 
-    // Settings & Pickers
-    const picker = document.getElementById('pickerModal');
-    document.getElementById('closePickerBtn').onclick = () => picker.classList.remove('open');
-    function showPicker(title, items, cb) {
-      document.getElementById('pickerTitle').textContent = title;
-      document.getElementById('pickerBody').innerHTML = items.map(it => `<button class="btn-secondary" style="margin-top:0;margin-bottom:8px;text-align:left;" data-v="${it.v}">${it.l}</button>`).join('');
-      document.getElementById('pickerBody').querySelectorAll('button').forEach(b => b.onclick = () => { cb(b.dataset.v); picker.classList.remove('open'); });
-      picker.classList.add('open');
+    function openOptionPicker(title, options, currentVal, onSelect) {
+      settingsModalTitle.textContent = title;
+      settingsModalBody.innerHTML = options.map(opt => `
+        <button type="button" class="option-pill-btn ${opt.value === currentVal ? 'active' : ''}" data-opt="${opt.value}">
+          <span>${opt.label}</span>
+          <span>${opt.value === currentVal ? '✓' : ''}</span>
+        </button>
+      `).join('');
+      settingsModalBody.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          onSelect(btn.dataset.opt);
+          settingsModal.classList.remove('open');
+        });
+      });
+      settingsModal.classList.add('open');
     }
-    document.getElementById('langRow').onclick = () => showPicker('Language', [{v:'en',l:'English'},{v:'om',l:'Afaan Oromoo'},{v:'am',l:'አማርኛ'}], v => { state.settings.language = v; saveLocal(); applySettings(); });
-    document.getElementById('curRow').onclick = () => showPicker('Currency', [{v:'ETB',l:'ETB'},{v:'USD',l:'USD'},{v:'EUR',l:'EUR'}], v => { state.settings.currency = v; saveLocal(); applySettings(); renderStores(); renderCart(); renderOrders(); });
-    document.getElementById('sizeRow').onclick = () => showPicker('Text Size', [{v:'Small',l:'Small'},{v:'Medium',l:'Medium'},{v:'Large',l:'Large'}], v => { state.settings.textSize = v; saveLocal(); applySettings(); });
-    document.getElementById('ethCalToggle').onchange = e => { state.settings.ethCalendar = e.target.checked; saveLocal(); renderOrders(); };
-    document.getElementById('notifToggle').onchange = async e => { state.settings.pushEnabled = e.target.checked; if (e.target.checked && 'Notification' in window && Notification.permission === 'default') try { await Notification.requestPermission(); } catch(_){} saveLocal(); };
-    document.getElementById('smsToggle').onchange = e => { state.settings.autoSmsCapture = e.target.checked; saveLocal(); };
-    document.getElementById('backupCsvRow').onclick = () => {
-      const csv = ['order_id,address,payment,total_etb,status', ...state.orders.map(o => `"${o.id}","${o.address}","${o.paymentMethod}",${o.total},"${o.status}"`)].join('\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'ergaa-customer.csv'; a.click();
-    };
-    document.getElementById('restoreCsvRow').onclick = () => document.getElementById('csvInput').click();
-    document.getElementById('csvInput').onchange = e => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { toast('CSV checked'); e.target.value = ''; }; r.readAsText(f);
-    };
-    document.getElementById('pinRow').onclick = () => {
-      const p = prompt('Enter 4-digit PIN (or leave blank to turn off):', state.settings.pinCode || '');
-      if (p === null) return;
-      if (p === '') { state.settings.pinCode = ''; saveLocal(); applySettings(); toast('PIN off'); return; }
-      if (!/^\d{4}$/.test(p)) { toast('Must be 4 digits'); return; }
-      state.settings.pinCode = p; saveLocal(); applySettings(); toast('PIN enabled');
-    };
-    document.getElementById('pinUnlockBtn').onclick = () => {
-      if (document.getElementById('pinUnlockInput').value === state.settings.pinCode) { document.getElementById('pinLock').classList.remove('open'); document.getElementById('pinUnlockInput').value = ''; }
-      else toast('Wrong PIN');
-    };
-    document.getElementById('supportRow').onclick = () => { location.href = 'mailto:support@ergaadelivery.com?subject=Ergaa%20Customer%20Support'; };
-    document.getElementById('signOutRow').onclick = () => { state.user = null; saveLocal(); document.getElementById('appShell').classList.remove('active'); document.getElementById('authScreen').classList.remove('hidden'); };
 
-    // Navigation & Init
-    function openTab(name) {
+    document.getElementById('languageRow').addEventListener('click', () => {
+      openOptionPicker('Select Language', [
+        { value: 'en', label: 'English' },
+        { value: 'om', label: 'Afaan Oromoo' },
+        { value: 'am', label: 'አማርኛ (Amharic)' }
+      ], state.settings.language, (val) => {
+        state.settings.language = val;
+        saveLocal();
+        applySettingsUI();
+        renderStores();
+        renderCart();
+        renderOrders();
+        syncCustomerAndOrders(true);
+        showToast('Language updated');
+      });
+    });
+
+    document.getElementById('currencyRow').addEventListener('click', () => {
+      openOptionPicker('Select Currency', [
+        { value: 'ETB', label: 'ETB — Ethiopian Birr' },
+        { value: 'USD', label: 'USD — US Dollar' },
+        { value: 'EUR', label: 'EUR — Euro' }
+      ], state.settings.currency, (val) => {
+        state.settings.currency = val;
+        saveLocal();
+        applySettingsUI();
+        renderStores();
+        renderCart();
+        renderOrders();
+        syncCustomerAndOrders(true);
+        showToast('Currency set to ' + val);
+      });
+    });
+
+    document.getElementById('textSizeRow').addEventListener('click', () => {
+      openOptionPicker('Select Text Size', [
+        { value: 'Small', label: 'Small' },
+        { value: 'Medium', label: 'Medium (Default)' },
+        { value: 'Large', label: 'Large' }
+      ], state.settings.textSize, (val) => {
+        state.settings.textSize = val;
+        saveLocal();
+        applySettingsUI();
+        syncCustomerAndOrders(true);
+        showToast('Text size: ' + val);
+      });
+    });
+
+    document.getElementById('ethCalendarToggle').addEventListener('change', (e) => {
+      state.settings.ethCalendar = Boolean(e.target.checked);
+      saveLocal();
+      renderOrders();
+      syncCustomerAndOrders(true);
+      showToast(state.settings.ethCalendar ? 'Ethiopian Calendar enabled' : 'Gregorian Calendar enabled');
+    });
+
+    document.getElementById('pushToggle').addEventListener('change', async (e) => {
+      state.settings.pushEnabled = Boolean(e.target.checked);
+      if (state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (_) {}
+      }
+      saveLocal();
+      syncCustomerAndOrders(true);
+      showToast(state.settings.pushEnabled ? 'Notifications enabled' : 'Notifications muted');
+    });
+
+    document.getElementById('autoSmsToggle').addEventListener('change', (e) => {
+      state.settings.autoSmsCapture = Boolean(e.target.checked);
+      saveLocal();
+      syncCustomerAndOrders(true);
+      showToast(state.settings.autoSmsCapture ? 'Auto-Capture SMS enabled' : 'Auto-Capture SMS off');
+    });
+
+    document.getElementById('backupCsvRow').addEventListener('click', () => {
+      const headers = ['order_id', 'date_iso', 'city', 'address', 'items', 'payment_method', 'payment_ref', 'subtotal_etb', 'delivery_fee_etb', 'total_etb', 'status', 'provider_name', 'provider_phone'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [headers.join(',')];
+      state.orders.forEach(o => {
+        const itemsStr = (o.items || []).map(i => `${i.qty}x ${i.name}`).join('; ');
+        rows.push([
+          o.id,
+          new Date(o.createdAt || Date.now()).toISOString(),
+          o.city,
+          o.address,
+          itemsStr,
+          o.paymentMethod,
+          o.paymentRef || '',
+          o.subTotal || 0,
+          o.deliveryFee || 0,
+          o.total || 0,
+          o.status,
+          o.providerName || '',
+          o.providerPhone || ''
+        ].map(esc).join(','));
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ergaa-customer-backup-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV backup downloaded');
+    });
+
+    const csvFileInput = document.getElementById('csvFileInput');
+    document.getElementById('restoreCsvRow').addEventListener('click', () => csvFileInput.click());
+    csvFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const text = String(reader.result || '');
+          const lines = text.split(/\r?\n/).filter(l => l.trim());
+          if (lines.length < 2) throw new Error('Empty CSV');
+          const parseLine = (line) => {
+            const out = []; let cur = ''; let inQ = false;
+            for (let i = 0; i < line.length; i++) {
+              const ch = line[i];
+              if (ch === '"') {
+                if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+                else inQ = !inQ;
+              } else if (ch === ',' && !inQ) {
+                out.push(cur); cur = '';
+              } else cur += ch;
+            }
+            out.push(cur);
+            return out;
+          };
+          const existingIds = new Set(state.orders.map(o => o.id));
+          let imported = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseLine(lines[i]);
+            const id = (cols[0] || '').trim();
+            if (!id || existingIds.has(id)) continue;
+            const createdMs = Date.parse(cols[1]) || Date.now();
+            state.orders.push({
+              id,
+              customerEmail: state.user.email,
+              customerName: state.user.name,
+              customerPhone: state.user.phone,
+              city: cols[2] || state.city,
+              address: cols[3] || '',
+              items: [{ name: cols[4] || 'Restored Order', storeName: 'Ergaa Delivery', qty: 1, price: Number(cols[7]) || 0 }],
+              paymentMethod: cols[5] || 'Telebirr',
+              paymentRef: cols[6] || '',
+              subTotal: Number(cols[7]) || 0,
+              deliveryFee: Number(cols[8]) || 0,
+              total: Number(cols[9]) || 0,
+              status: cols[10] || 'delivered',
+              providerName: cols[11] || '',
+              providerPhone: cols[12] || '',
+              createdAt: createdMs,
+              updatedAt: Date.now()
+            });
+            existingIds.add(id);
+            imported++;
+          }
+          state.orders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveLocal();
+          renderOrders();
+          await syncCustomerAndOrders(true);
+          showToast(`Restored ${imported} order(s) from CSV`);
+        } catch (_) {
+          showToast('Invalid CSV backup file');
+        }
+        csvFileInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('pinLockRow').addEventListener('click', () => {
+      settingsModalTitle.textContent = state.settings.pinCode ? 'Manage PIN Lock' : 'Set up 4-Digit PIN Lock';
+      settingsModalBody.innerHTML = `
+        <div class="field">
+          <label for="newPinInput">Enter 4-Digit PIN</label>
+          <input type="password" id="newPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="0000" />
+        </div>
+        <button type="button" class="btn-primary" id="savePinBtn">Enable PIN Lock</button>
+        ${state.settings.pinCode ? `<button type="button" class="btn-secondary" id="disablePinBtn" style="color:var(--rose-600);border-color:#fecdd3;">Turn Off PIN Lock</button>` : ''}
+      `;
+      document.getElementById('savePinBtn').addEventListener('click', () => {
+        const pin = document.getElementById('newPinInput').value.trim();
+        if (!/^\d{4}$/.test(pin)) {
+          showToast('Enter a valid 4-digit number');
+          return;
+        }
+        state.settings.pinCode = pin;
+        saveLocal();
+        applySettingsUI();
+        syncCustomerAndOrders(true);
+        settingsModal.classList.remove('open');
+        showToast('4-digit PIN lock enabled');
+      });
+      const disBtn = document.getElementById('disablePinBtn');
+      if (disBtn) {
+        disBtn.addEventListener('click', () => {
+          state.settings.pinCode = '';
+          saveLocal();
+          applySettingsUI();
+          syncCustomerAndOrders(true);
+          settingsModal.classList.remove('open');
+          showToast('PIN lock turned off');
+        });
+      }
+      settingsModal.classList.add('open');
+    });
+
+    document.getElementById('unlockPinBtn').addEventListener('click', () => {
+      const entered = document.getElementById('unlockPinInput').value.trim();
+      if (entered === state.settings.pinCode) {
+        document.getElementById('pinLockOverlay').classList.remove('open');
+        document.getElementById('unlockPinInput').value = '';
+      } else {
+        showToast('Incorrect PIN');
+      }
+    });
+
+    document.getElementById('emailSupportRow').addEventListener('click', () => {
+      const subject = encodeURIComponent(`Ergaa Delivery Support — ${state.user ? state.user.email : ''}`);
+      const body = encodeURIComponent(`Hello Ergaa Support Team,\n\nCustomer: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nCity: ${state.city}\n\nHow can we help you?\n`);
+      window.location.href = `mailto:support@ergaadelivery.com?subject=${subject}&body=${body}`;
+    });
+
+    document.getElementById('signOutRow').addEventListener('click', () => {
+      state.user = null;
+      saveLocal();
+      document.getElementById('appShell').classList.remove('active');
+      document.getElementById('authScreen').classList.remove('hidden');
+      showToast('Signed out');
+    });
+
+    // =========================================================================
+    // NAVIGATION & INITIALIZATION
+    // =========================================================================
+    function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + name).classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
+      const panel = document.getElementById('tab-' + tabName);
+      const nav = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+      if (panel) panel.classList.add('active');
+      if (nav) nav.classList.add('active');
     }
-    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => openTab(b.dataset.tab));
-    document.getElementById('goOrdersBtn').onclick = () => openTab('orders');
-    document.getElementById('cityPill').onclick = () => openTab('settings');
-    document.getElementById('syncChip').onclick = () => syncOrders(true);
-    document.getElementById('refreshOrdersBtn').onclick = () => syncOrders(true);
-    document.getElementById('clearCartBtn').onclick = () => { state.cart = []; saveLocal(); renderStores(); renderCart(); };
-    document.getElementById('searchInput').oninput = e => { qText = e.target.value.toLowerCase(); renderStores(); };
-    document.querySelectorAll('.cat-btn').forEach(b => b.onclick = () => {
-      document.querySelectorAll('.cat-btn').forEach(x => x.classList.remove('active'));
-      b.classList.add('active'); activeCat = b.dataset.cat; renderStores();
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
-    document.getElementById('saveAddrBtn').onclick = async () => {
-      state.city = document.getElementById('citySelect').value;
-      state.address = document.getElementById('defaultAddrInput').value.trim();
-      document.getElementById('cityLabel').textContent = state.city;
-      document.getElementById('addrInput').value = state.address;
-      saveLocal(); await syncOrders(true);
-    };
+    document.getElementById('jumpOrdersBtn').addEventListener('click', () => switchTab('orders'));
+    document.getElementById('changeCityBtn').addEventListener('click', () => switchTab('settings'));
+    document.getElementById('cloudSyncChip').addEventListener('click', () => syncCustomerAndOrders(false));
+
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeCategory = chip.dataset.cat;
+        renderStores();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderStores();
+    });
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      state.cart = [];
+      saveLocal();
+      renderStores();
+      renderCart();
+      showToast('Cart cleared');
+    });
+
+    document.getElementById('refreshOrdersBtn').addEventListener('click', () => syncCustomerAndOrders(false));
+
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+      state.city = document.getElementById('savedCitySelect').value;
+      state.address = document.getElementById('savedAddressInput').value.trim();
+      document.getElementById('activeCityLabel').textContent = state.city;
+      document.getElementById('deliveryAddressInput').value = state.address;
+      saveLocal();
+      showToast('Delivery address saved');
+      await syncCustomerAndOrders(true);
+    });
 
     function enterApp() {
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.add('active');
-      document.getElementById('userSummaryEl').textContent = `${state.user.name} (${state.user.email})`;
-      document.getElementById('cityLabel').textContent = state.city;
-      document.getElementById('citySelect').value = state.city;
-      document.getElementById('defaultAddrInput').value = state.address || '';
-      document.getElementById('addrInput').value = state.address || '';
-      document.getElementById('phoneInput').value = state.user.phone || '';
-      applySettings(); renderStores(); renderCart(); renderOrders();
-      if (state.settings.pinCode) document.getElementById('pinLock').classList.add('open');
-      syncOrders(false);
+
+      document.getElementById('profileName').textContent = state.user.name || 'Customer';
+      document.getElementById('profileEmail').textContent = state.user.email || '';
+      document.getElementById('profilePhone').textContent = state.user.phone || '';
+      document.getElementById('activeCityLabel').textContent = state.city;
+      document.getElementById('savedCitySelect').value = state.city;
+      document.getElementById('savedAddressInput').value = state.address || '';
+      document.getElementById('deliveryAddressInput').value = state.address || '';
+      document.getElementById('deliveryPhoneInput').value = state.user.phone || '';
+
+      applySettingsUI();
+      renderStores();
+      renderCart();
+      renderOrders();
+
+      if (state.settings.pinCode) {
+        document.getElementById('pinLockOverlay').classList.add('open');
+      }
+      syncCustomerAndOrders(true);
     }
 
-    setInterval(() => { if (state.user && document.visibilityState === 'visible') syncOrders(false); }, 6000);
-    if (state.user && state.user.email) enterApp();
+    setInterval(() => {
+      if (state.user && document.visibilityState === 'visible') {
+        syncCustomerAndOrders(true);
+      }
+    }, 10000);
+
+    if (state.user && state.user.email) {
+      enterApp();
+    }
   </script>
 </body>
 </html>
