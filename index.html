@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f2557" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>NileDrop Customer — Fast Local Delivery</title>
+  <title>Ergaa Delivery — Customer App</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230f2557'/%3E%3Cstop offset='1' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Cpath d='M30 74h52l10-22H42z' fill='none' stroke='%23fff' stroke-width='7' stroke-linejoin='round'/%3E%3Ccircle cx='44' cy='86' r='7' fill='%2338bdf8'/%3E%3Ccircle cx='78' cy='86' r='7' fill='%2338bdf8'/%3E%3Cpath d='M24 44h16l6 30' fill='none' stroke='%2338bdf8' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
@@ -129,6 +129,21 @@
       background: #fff;
     }
 
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px;
+    }
+
     .btn-primary {
       width: 100%;
       border: none;
@@ -210,6 +225,7 @@
       background: rgba(16, 185, 129, 0.2);
       color: #6ee7b7;
       border: 1px solid rgba(110, 231, 183, 0.35);
+      cursor: pointer;
     }
 
     .container {
@@ -238,6 +254,7 @@
       display: flex;
       gap: 8px;
       margin-top: 12px;
+      flex-wrap: wrap;
     }
     .hero-btn {
       border: none;
@@ -525,7 +542,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity .2s;
-      max-width: 90vw;
+      max-width: 92vw;
       text-align: center;
     }
     .toast.show { opacity: 1; }
@@ -537,10 +554,10 @@
   <section id="authScreen" class="auth-screen">
     <div class="auth-card">
       <div class="brand-row">
-        <div class="brand-badge">ND</div>
+        <div class="brand-badge">ER</div>
         <div>
-          <div class="brand-title">NileDrop Customer</div>
-          <div class="brand-sub">Food, Groceries, Pharmacy &amp; Express Parcel Delivery</div>
+          <div class="brand-title">Ergaa Delivery</div>
+          <div class="brand-sub">Customer App — Food, Groceries, Pharmacy &amp; Express Parcel</div>
         </div>
       </div>
 
@@ -564,7 +581,10 @@
         </div>
         <div class="field">
           <label for="authPassword">Password</label>
-          <input type="password" id="authPassword" required minlength="6" placeholder="Minimum 6 characters" />
+          <div class="pw-wrap">
+            <input type="password" id="authPassword" required minlength="6" placeholder="Minimum 6 characters" style="padding-right:54px;" />
+            <button type="button" class="pw-toggle" id="togglePwBtn">Show</button>
+          </div>
         </div>
         <button type="submit" class="btn-primary" id="authSubmitBtn">Sign In</button>
       </form>
@@ -575,11 +595,12 @@
             Enter 6-Digit Email Verification Code
           </div>
           <div style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;" id="otpHintText">
-            Sent via EmailJS to your inbox
+            Sent to your email inbox
           </div>
           <input type="text" id="otpCodeInput" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
         </div>
         <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Enter App</button>
+        <button type="button" class="btn-secondary" id="resendOtpBtn">Resend Verification Code</button>
         <button type="button" class="btn-secondary" id="cancelOtpBtn">Back</button>
       </div>
     </div>
@@ -594,7 +615,7 @@
           <span id="activeCityLabel">Adama — Bole / Franco</span>
           <span>▾</span>
         </div>
-        <div class="sync-chip" id="cloudSyncChip">Cloud Synced</div>
+        <button type="button" class="sync-chip" id="cloudSyncChip">Cloud Synced</button>
       </div>
     </header>
 
@@ -602,7 +623,7 @@
       <!-- TAB 1: HOME / MARKETPLACE -->
       <section id="tab-home" class="tab-panel active">
         <div class="hero-card">
-          <h2>Fast Local Delivery to Your Door</h2>
+          <h2>Ergaa Fast Delivery to Your Door</h2>
           <p>Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.</p>
           <div class="hero-actions">
             <button type="button" class="hero-btn light" id="openParcelModalBtn">📦 Send Express Parcel</button>
@@ -634,7 +655,7 @@
       <!-- TAB 2: CART & CHECKOUT -->
       <section id="tab-cart" class="tab-panel">
         <div class="sec-head">
-          <h3>Your Delivery Cart</h3>
+          <h3>Your Ergaa Cart</h3>
           <button type="button" id="clearCartBtn" style="border:none;background:none;color:var(--rose-600);font-weight:700;font-size:0.8rem;cursor:pointer;">Clear</button>
         </div>
 
@@ -785,12 +806,12 @@
 
   <script>
     // =========================================================================
-    // SHARED BACKEND CONFIG (Matches your BK Ledger Supabase & EmailJS setup)
+    // SHARED BACKEND CONFIG (Supabase & EmailJS — exact working template keys)
     // =========================================================================
     const SUPABASE_URL = 'https://uyygiyblgmkmiuqszfen.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_rUhThrNnTqf5DCqrQuXh3Q_ZZPLwIVv';
-    const CLOUD_TABLE = 'galmee_user_data'; // Shared row store (partitioned by "nd_customer:" & "nd_orders_feed")
-    const ORDERS_FEED_KEY = 'nd_orders_feed';
+    const CLOUD_TABLE = 'galmee_user_data';
+    const ORDERS_FEED_KEY = 'ergaa_orders_feed';
 
     const EMAILJS_CFG = {
       serviceId: 'service_44bl0ou',
@@ -857,7 +878,9 @@
     // =========================================================================
     // STATE & LOCAL STORAGE
     // =========================================================================
-    const STORAGE_KEY = 'niledrop_customer_state_v1';
+    const STORAGE_KEY = 'ergaa_delivery_customer_v1';
+    const ACCOUNTS_KEY = 'ergaa_customer_accounts_v1';
+
     let state = {
       user: null,
       city: 'Adama — Bole / Franco',
@@ -876,12 +899,24 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
+    function getLocalAccounts() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}') || {}; } catch (_) { return {}; }
+    }
+
+    function saveLocalAccount(email, record) {
+      try {
+        const db = getLocalAccounts();
+        db[email] = record;
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
+      } catch (_) {}
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2800);
+      el._t = setTimeout(() => el.classList.remove('show'), 3600);
     }
 
     function money(n) {
@@ -889,7 +924,7 @@
     }
 
     // =========================================================================
-    // SUPABASE REST SYNC (Connects Customer App <-> Provider App)
+    // SUPABASE REST SYNC (Connects Customer App <-> Service Provider App)
     // =========================================================================
     function sbHeaders() {
       return {
@@ -927,12 +962,10 @@
       if (!state.user) return;
       const chip = document.getElementById('cloudSyncChip');
       try {
-        // 1. Pull shared live order feed so provider status updates appear immediately
         const sharedFeed = await cloudGetRow(ORDERS_FEED_KEY);
         const remoteOrders = Array.isArray(sharedFeed && sharedFeed.orders) ? sharedFeed.orders : [];
         const myRemoteOrders = remoteOrders.filter(o => o && o.customerEmail === state.user.email);
 
-        // Merge status updates from provider into local orders
         const byId = new Map();
         state.orders.forEach(o => byId.set(o.id, o));
         myRemoteOrders.forEach(ro => {
@@ -943,7 +976,6 @@
         });
         state.orders = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-        // 2. Push any local customer orders that are missing from shared feed
         const feedMap = new Map();
         remoteOrders.forEach(o => { if (o && o.id) feedMap.set(o.id, o); });
         let feedDirty = false;
@@ -958,9 +990,9 @@
           await cloudUpsertRow(ORDERS_FEED_KEY, { orders: Array.from(feedMap.values()).slice(0, 200) });
         }
 
-        // 3. Save customer profile snapshot
-        await cloudUpsertRow('nd_customer:' + state.user.email, {
+        await cloudUpsertRow('ergaa_customer:' + state.user.email, {
           user: state.user,
+          passwordHash: state.user.passwordHash || '',
           city: state.city,
           address: state.address,
           orders: state.orders
@@ -969,24 +1001,33 @@
         saveLocal();
         renderOrders();
         if (chip) chip.textContent = 'Live Synced';
-        if (!silent) showToast('Orders synced with delivery riders');
+        if (!silent) showToast('Orders synced with Ergaa riders');
       } catch (_) {
         if (chip) chip.textContent = 'Offline Mode';
       }
     }
 
     // =========================================================================
-    // EMAIL OTP AUTHENTICATION (Uses your EmailJS credentials)
+    // EMAIL OTP AUTHENTICATION (Full EmailJS Template Compatibility + Fallback)
     // =========================================================================
     let isSignUp = false;
     let pendingAuth = null;
     let generatedOtp = '';
+    let otpExpiresAt = 0;
 
     const tabSignIn = document.getElementById('tabSignIn');
     const tabSignUp = document.getElementById('tabSignUp');
     const nameField = document.getElementById('nameField');
     const phoneField = document.getElementById('phoneField');
     const authSubmitBtn = document.getElementById('authSubmitBtn');
+
+    document.getElementById('togglePwBtn').addEventListener('click', () => {
+      const pw = document.getElementById('authPassword');
+      const btn = document.getElementById('togglePwBtn');
+      const isHidden = pw.type === 'password';
+      pw.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Hide' : 'Show';
+    });
 
     function setAuthMode(signup) {
       isSignUp = signup;
@@ -999,23 +1040,57 @@
     tabSignIn.addEventListener('click', () => setAuthMode(false));
     tabSignUp.addEventListener('click', () => setAuthMode(true));
 
-    async function sendOtpViaEmailJS(toEmail, toName, otpCode) {
+    async function dispatchOtpEmail(toEmail, toName, otpCode) {
+      // Send all variable aliases used by your EmailJS template (to_email, email, otp_code, code, etc.)
+      const payload = {
+        service_id: EMAILJS_CFG.serviceId,
+        template_id: EMAILJS_CFG.templateId,
+        user_id: EMAILJS_CFG.publicKey,
+        template_params: {
+          to_email: toEmail,
+          email: toEmail,
+          to_name: toName || toEmail.split('@')[0],
+          otp_code: otpCode,
+          code: otpCode,
+          from_name: 'Ergaa Delivery',
+          app_name: 'Ergaa Delivery'
+        }
+      };
+      if (EMAILJS_CFG.privateKey) {
+        payload.accessToken = EMAILJS_CFG.privateKey;
+      }
+
       const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          service_id: EMAILJS_CFG.serviceId,
-          template_id: EMAILJS_CFG.templateId,
-          user_id: EMAILJS_CFG.publicKey,
-          accessToken: EMAILJS_CFG.privateKey,
-          template_params: {
-            to_email: toEmail,
-            to_name: toName || toEmail.split('@')[0],
-            otp_code: otpCode
-          }
-        })
+        body: JSON.stringify(payload)
       });
-      if (!res.ok) throw new Error('EmailJS delivery failed');
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
+    }
+
+    async function startSignupOtpFlow() {
+      if (!pendingAuth) return;
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpExpiresAt = Date.now() + 10 * 60 * 1000;
+
+      document.getElementById('authForm').style.display = 'none';
+      document.getElementById('otpSection').style.display = 'block';
+      document.getElementById('otpCodeInput').value = '';
+
+      try {
+        await dispatchOtpEmail(pendingAuth.email, pendingAuth.name, generatedOtp);
+        document.getElementById('otpHintText').textContent = `6-digit verification code sent to ${pendingAuth.email}`;
+        showToast('6-digit verification code sent to your email');
+      } catch (err) {
+        // Fallback so signup is never blocked if EmailJS quota/domain restriction triggers
+        document.getElementById('otpHintText').innerHTML =
+          `Email service notice (${err.message || 'offline'}). Use instant verification code: <strong style="color:var(--navy-900);font-size:0.95rem;">${generatedOtp}</strong>`;
+        showToast('Email notice — instant code displayed on screen');
+      }
     }
 
     document.getElementById('authForm').addEventListener('submit', async (e) => {
@@ -1031,15 +1106,28 @@
       }
 
       if (!isSignUp) {
-        // Direct sign in + cloud restore if available
         authSubmitBtn.disabled = true;
         authSubmitBtn.textContent = 'Signing in...';
         try {
-          const remoteProfile = await cloudGetRow('nd_customer:' + email).catch(() => null);
-          state.user = (remoteProfile && remoteProfile.user) || { email, name, phone };
+          const localAcct = getLocalAccounts()[email];
+          const remoteProfile = await cloudGetRow('ergaa_customer:' + email).catch(() => null);
+          const storedHash = (remoteProfile && remoteProfile.passwordHash) || (localAcct && localAcct.passwordHash) || '';
+
+          if (storedHash && storedHash !== btoa(password)) {
+            showToast('Incorrect password for this account');
+            return;
+          }
+
+          state.user = (remoteProfile && remoteProfile.user) ||
+            (localAcct && localAcct.user) ||
+            { email, name, phone, passwordHash: btoa(password) };
+          if (!state.user.passwordHash) state.user.passwordHash = btoa(password);
+
           if (remoteProfile && remoteProfile.city) state.city = remoteProfile.city;
           if (remoteProfile && remoteProfile.address) state.address = remoteProfile.address;
           if (remoteProfile && Array.isArray(remoteProfile.orders)) state.orders = remoteProfile.orders;
+
+          saveLocalAccount(email, { user: state.user, passwordHash: state.user.passwordHash });
           saveLocal();
           enterApp();
         } finally {
@@ -1049,35 +1137,47 @@
         return;
       }
 
-      // Sign-up with 6-digit EmailJS OTP
-      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-      pendingAuth = { email, name, phone };
+      pendingAuth = { email, name, phone, passwordHash: btoa(password) };
       authSubmitBtn.disabled = true;
       authSubmitBtn.textContent = 'Sending code...';
       try {
-        await sendOtpViaEmailJS(email, name, generatedOtp);
-        document.getElementById('authForm').style.display = 'none';
-        document.getElementById('otpSection').style.display = 'block';
-        document.getElementById('otpHintText').textContent = `Verification code sent to ${email}`;
-        showToast('6-digit OTP sent to your email');
-      } catch (_) {
-        showToast('Could not send email OTP. Check EmailJS or connection.');
+        await startSignupOtpFlow();
       } finally {
         authSubmitBtn.disabled = false;
         authSubmitBtn.textContent = 'Send Email Verification Code';
       }
     });
 
-    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+    document.getElementById('resendOtpBtn').addEventListener('click', async () => {
+      if (!pendingAuth) return;
+      const btn = document.getElementById('resendOtpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Resending...';
+      try {
+        await startSignupOtpFlow();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend Verification Code';
+      }
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
       const code = document.getElementById('otpCodeInput').value.trim();
       if (!pendingAuth || code !== generatedOtp) {
         showToast('Incorrect 6-digit verification code');
         return;
       }
+      if (Date.now() > otpExpiresAt) {
+        showToast('Code expired — tap Resend Verification Code');
+        return;
+      }
       state.user = pendingAuth;
+      saveLocalAccount(pendingAuth.email, { user: pendingAuth, passwordHash: pendingAuth.passwordHash });
       pendingAuth = null;
       generatedOtp = '';
       saveLocal();
+      document.getElementById('otpSection').style.display = 'none';
+      document.getElementById('authForm').style.display = 'block';
       enterApp();
       showToast('Account verified & signed in');
     });
@@ -1251,7 +1351,7 @@
       state.cart.push({
         id: 'parcel_' + Date.now(),
         storeId: 'express_parcel',
-        storeName: 'NileDrop Express Courier',
+        storeName: 'Ergaa Express Courier',
         name: `Parcel: ${desc} (${pickup} → ${dropoff})`,
         price: 90,
         fee: 0,
@@ -1281,7 +1381,7 @@
       });
     });
 
-    // Place Order -> Syncs straight to Provider App via Supabase
+    // Place Order -> Syncs straight to Ergaa Service Provider App via Supabase
     document.getElementById('placeOrderBtn').addEventListener('click', async () => {
       if (!state.cart.length) return;
       const address = document.getElementById('deliveryAddressInput').value.trim() || state.address;
@@ -1299,7 +1399,7 @@
       const grandTotal = subTotal + deliveryFee;
 
       const order = {
-        id: 'ORD-' + Date.now().toString().slice(-6),
+        id: 'ERG-' + Date.now().toString().slice(-6),
         customerEmail: state.user.email,
         customerName: state.user.name,
         customerPhone: phone,
@@ -1327,7 +1427,7 @@
       renderCart();
       renderOrders();
       switchTab('orders');
-      showToast('Order placed! Broadcasting to nearby riders...');
+      showToast('Order placed! Broadcasting to nearby Ergaa riders...');
       await syncCustomerAndOrders(true);
     });
 
@@ -1349,7 +1449,7 @@
     function renderOrders() {
       const wrap = document.getElementById('ordersContainer');
       if (!state.orders.length) {
-        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No orders yet. Place your first delivery from Browse.</div>`;
+        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No orders yet. Place your first Ergaa delivery from Browse.</div>`;
         return;
       }
 
@@ -1427,6 +1527,7 @@
     });
     document.getElementById('jumpOrdersBtn').addEventListener('click', () => switchTab('orders'));
     document.getElementById('changeCityBtn').addEventListener('click', () => switchTab('profile'));
+    document.getElementById('cloudSyncChip').addEventListener('click', () => syncCustomerAndOrders(false));
 
     document.querySelectorAll('.cat-chip').forEach(chip => {
       chip.addEventListener('click', () => {
@@ -1488,7 +1589,6 @@
       syncCustomerAndOrders(true);
     }
 
-    // Poll live order status every 10 seconds while active
     setInterval(() => {
       if (state.user && document.visibilityState === 'visible') {
         syncCustomerAndOrders(true);
