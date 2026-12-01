@@ -23,17 +23,19 @@
       --amber-50: #fffbeb;
       --rose-600: #e11d48;
       --rose-50: #fff1f2;
-      --bg: #f1f5fb;
+      --bg: #eef3fa;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --radius-lg: 18px;
       --radius-md: 13px;
-      --shadow: 0 8px 24px rgba(15, 37, 87, 0.08);
+      --shadow: 0 6px 20px rgba(15, 37, 87, 0.06);
+      --app-scale: 1;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { font-size: calc(16px * var(--app-scale)); }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
@@ -60,128 +62,67 @@
       padding: 26px 22px;
       box-shadow: 0 22px 48px rgba(5, 13, 36, 0.35);
     }
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
     .brand-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
+      width: 48px; height: 48px; border-radius: 15px;
       background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 1.15rem;
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.15rem;
       box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
     }
     .brand-title { font-size: 1.25rem; font-weight: 800; color: var(--navy-900); }
     .brand-sub { font-size: 0.78rem; color: var(--muted); }
 
     .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #eff4fc;
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 16px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: #eff4fc; padding: 4px; border-radius: 12px; margin-bottom: 16px;
     }
     .auth-tab {
-      border: none;
-      background: transparent;
-      padding: 9px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--muted);
-      border-radius: 9px;
-      cursor: pointer;
+      border: none; background: transparent; padding: 9px;
+      font-weight: 700; font-size: 0.85rem; color: var(--muted); border-radius: 9px; cursor: pointer;
     }
-    .auth-tab.active {
-      background: #fff;
-      color: var(--navy-800);
-      box-shadow: 0 2px 8px rgba(15, 37, 87, 0.1);
-    }
+    .auth-tab.active { background: #fff; color: var(--navy-800); box-shadow: 0 2px 8px rgba(15, 37, 87, 0.1); }
 
     .field { margin-bottom: 13px; }
-    .field label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--navy-800);
-      margin-bottom: 5px;
-    }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--navy-800); margin-bottom: 5px; }
     .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.92rem;
-      color: var(--text);
-      background: #f8fafd;
-      outline: none;
-      transition: border-color .15s, background .15s;
+      width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
+      border-radius: 12px; font-size: 0.92rem; color: var(--text); background: #f8fafd; outline: none;
     }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      border-color: var(--blue-500);
-      background: #fff;
-    }
+    .field input:focus, .field select:focus { border-color: var(--blue-500); background: #fff; }
 
     .pw-wrap { position: relative; }
     .pw-toggle {
-      position: absolute;
-      right: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: none;
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px;
+      position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+      border: none; background: none; color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
 
     .btn-primary {
-      width: 100%;
-      border: none;
-      border-radius: 13px;
-      padding: 13px;
+      width: 100%; border: none; border-radius: 13px; padding: 13px;
       background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.94rem;
-      cursor: pointer;
+      color: #fff; font-weight: 700; font-size: 0.94rem; cursor: pointer;
       box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-secondary {
-      width: 100%;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
-      background: #fff;
-      color: var(--navy-800);
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
-      margin-top: 8px;
+      width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px;
+      background: #fff; color: var(--navy-800); font-weight: 700; font-size: 0.86rem; cursor: pointer; margin-top: 8px;
     }
     .otp-box {
-      background: #f0f6ff;
-      border: 1.5px dashed #93c5fd;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      text-align: center;
+      background: #f0f6ff; border: 1.5px dashed #93c5fd; border-radius: 14px;
+      padding: 14px; margin-bottom: 14px; text-align: center;
     }
-    .otp-input {
-      letter-spacing: 8px;
-      font-size: 1.4rem !important;
-      font-weight: 800;
-      text-align: center;
+    .otp-input { letter-spacing: 8px; font-size: 1.4rem !important; font-weight: 800; text-align: center; }
+
+    /* ---------- PIN Lock Overlay ---------- */
+    .pin-lock-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      background: linear-gradient(160deg, var(--navy-900), var(--navy-800));
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .pin-lock-overlay.open { display: flex; }
+    .pin-lock-card {
+      width: 100%; max-width: 360px; background: #fff; border-radius: 22px;
+      padding: 24px 20px; text-align: center; box-shadow: 0 20px 44px rgba(0,0,0,0.35);
     }
 
     /* ---------- App Shell ---------- */
@@ -189,229 +130,99 @@
     .app-shell.active { display: block; }
 
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      position: sticky; top: 0; z-index: 30;
       background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
-      color: #fff;
-      padding: 14px 16px 16px;
+      color: #fff; padding: 14px 16px;
       box-shadow: 0 4px 18px rgba(9, 23, 56, 0.2);
     }
     .topbar-row {
-      max-width: 680px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      max-width: 680px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .loc-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
     }
     .sync-chip {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-      border: 1px solid rgba(110, 231, 183, 0.35);
+      font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35);
       cursor: pointer;
     }
 
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 14px 14px 20px;
-    }
-
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 14px 24px; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
     /* Hero Banner */
     .hero-card {
       background: linear-gradient(135deg, var(--navy-800) 0%, var(--blue-600) 100%);
-      color: #fff;
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      margin-bottom: 14px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: var(--shadow);
+      color: #fff; border-radius: var(--radius-lg); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow);
     }
     .hero-card h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 4px; }
     .hero-card p { font-size: 0.82rem; color: #dbeafe; line-height: 1.4; }
-    .hero-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-    .hero-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .hero-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .hero-btn { border: none; border-radius: 10px; padding: 9px 13px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .hero-btn.light { background: #fff; color: var(--navy-800); }
     .hero-btn.ghost { background: rgba(255, 255, 255, 0.16); color: #fff; }
 
-    /* Search & Category Chips */
     .search-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 13px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 10px rgba(15, 37, 87, 0.04);
+      display: flex; align-items: center; gap: 8px; background: #fff;
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 13px; margin-bottom: 12px;
     }
-    .search-bar input {
-      border: none;
-      outline: none;
-      width: 100%;
-      font-size: 0.9rem;
-      background: transparent;
-    }
+    .search-bar input { border: none; outline: none; width: 100%; font-size: 0.9rem; background: transparent; }
 
-    .cat-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
+    .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
     .cat-strip::-webkit-scrollbar { display: none; }
     .cat-chip {
-      flex-shrink: 0;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--navy-800);
-      padding: 8px 13px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
+      flex-shrink: 0; border: 1.5px solid var(--border); background: #fff; color: var(--navy-800);
+      padding: 8px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
-    .cat-chip.active {
-      background: var(--navy-800);
-      color: #fff;
-      border-color: var(--navy-800);
-    }
+    .cat-chip.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
 
-    /* Section Title */
-    .sec-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 12px 0 10px;
-    }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 10px; }
     .sec-head h3 { font-size: 0.98rem; font-weight: 800; color: var(--navy-900); }
     .sec-head span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 
-    /* Store & Product Cards */
     .store-card {
-      background: var(--card);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
+      background: var(--card); border-radius: var(--radius-lg); padding: 14px;
+      margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border);
     }
-    .store-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    .store-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
     .store-name { font-size: 1rem; font-weight: 800; color: var(--navy-900); }
     .store-meta { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
     .rating-badge {
-      background: var(--emerald-50);
-      color: var(--emerald-600);
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 8px;
-      flex-shrink: 0;
+      background: var(--emerald-50); color: var(--emerald-600);
+      font-size: 0.75rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; flex-shrink: 0;
     }
 
-    .item-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
+    .item-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
     .item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 12px;
-      background: #f8fafd;
-      border: 1px solid #edf2f7;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px; border-radius: 12px; background: #f8fafd; border: 1px solid #edf2f7;
     }
     .item-info h4 { font-size: 0.88rem; font-weight: 700; color: var(--text); }
     .item-info p { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
     .item-price { font-size: 0.84rem; font-weight: 800; color: var(--navy-800); margin-top: 4px; }
 
-    .qty-ctrl {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .qty-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--navy-800);
-      font-weight: 800;
-      font-size: 1rem;
-      cursor: pointer;
+      width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+      background: #fff; color: var(--navy-800); font-weight: 800; font-size: 1rem; cursor: pointer;
     }
     .qty-btn.add {
-      background: var(--navy-800);
-      color: #fff;
-      border-color: var(--navy-800);
-      width: auto;
-      padding: 0 12px;
-      font-size: 0.78rem;
+      background: var(--navy-800); color: #fff; border-color: var(--navy-800);
+      width: auto; padding: 0 12px; font-size: 0.78rem;
     }
 
     /* Order Tracking & History Cards */
     .order-card {
-      background: #fff;
-      border-radius: var(--radius-lg);
-      padding: 15px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
+      background: #fff; border-radius: var(--radius-lg); padding: 15px;
+      margin-bottom: 12px; border: 1px solid var(--border); box-shadow: var(--shadow);
     }
     .status-pill {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 800;
-      text-transform: uppercase;
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 800; text-transform: uppercase;
     }
     .st-pending { background: var(--amber-50); color: var(--amber-600); }
     .st-accepted, .st-picked_up, .st-on_the_way { background: #eff6ff; color: var(--blue-600); }
@@ -419,138 +230,133 @@
     .st-cancelled { background: var(--rose-50); color: var(--rose-600); }
 
     .timeline {
-      margin: 12px 0;
-      padding-left: 14px;
-      border-left: 2px solid #cbd5e1;
-      display: grid;
-      gap: 8px;
+      margin: 12px 0; padding-left: 14px; border-left: 2px solid #cbd5e1;
+      display: grid; gap: 8px;
     }
     .tl-step { font-size: 0.8rem; color: var(--muted); position: relative; }
     .tl-step.done { color: var(--navy-900); font-weight: 700; }
     .tl-step::before {
-      content: "";
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #cbd5e1;
-      position: absolute;
-      left: -19.5px;
-      top: 4px;
+      content: ""; width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1;
+      position: absolute; left: -19.5px; top: 4px;
     }
     .tl-step.done::before { background: var(--emerald-600); }
 
     /* Payment Selector */
-    .pay-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .pay-option {
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      background: #f8fafd;
-      cursor: pointer;
-      text-align: left;
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px;
+      background: #f8fafd; cursor: pointer; text-align: left;
     }
-    .pay-option.active {
-      border-color: var(--blue-600);
-      background: #eff6ff;
-    }
+    .pay-option.active { border-color: var(--blue-600); background: #eff6ff; }
     .pay-option strong { display: block; font-size: 0.84rem; color: var(--navy-900); }
     .pay-option span { font-size: 0.72rem; color: var(--muted); }
 
+    /* ---------- BK-Style Settings Groups & Rows ---------- */
+    .settings-group {
+      background: #fff; border-radius: 18px; padding: 14px 16px;
+      margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid #e7edf6;
+    }
+    .settings-group-label {
+      font-size: 0.74rem; font-weight: 800; letter-spacing: 0.04em;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 10px;
+    }
+    .settings-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 11px 0; border-bottom: 1px solid #f1f5f9;
+      cursor: pointer; user-select: none;
+    }
+    .settings-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .settings-row:first-of-type { padding-top: 2px; }
+    .settings-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .settings-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: #eef4ff; color: var(--navy-800);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .settings-icon.danger { background: #fff1f2; color: var(--rose-600); }
+    .settings-name { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+    .settings-name.danger { color: var(--rose-600); }
+    .settings-right {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.84rem; font-weight: 600; color: var(--muted); flex-shrink: 0;
+    }
+
+    /* Switch Toggle */
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #cbd5e1;
+      transition: .2s; border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+      background: #fff; transition: .2s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: var(--navy-800); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
     /* Bottom Navigation */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 40;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
     .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      position: relative;
-      padding: 4px 0;
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer; position: relative; padding: 4px 0;
     }
     .nav-btn.active { color: var(--navy-800); }
     .cart-badge {
-      position: absolute;
-      top: 0;
-      right: 22%;
-      background: var(--rose-600);
-      color: #fff;
-      font-size: 0.65rem;
-      font-weight: 800;
-      min-width: 17px;
-      height: 17px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
-      padding: 0 4px;
+      position: absolute; top: 0; right: 22%;
+      background: var(--rose-600); color: #fff; font-size: 0.65rem; font-weight: 800;
+      min-width: 17px; height: 17px; border-radius: 999px; display: grid; place-items: center; padding: 0 4px;
     }
 
-    /* Modal */
+    /* Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 23, 56, 0.55);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 60;
-      padding: 12px;
+      position: fixed; inset: 0; background: rgba(9, 23, 56, 0.55);
+      display: none; align-items: flex-end; justify-content: center; z-index: 60; padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
-      width: 100%;
-      max-width: 520px;
-      background: #fff;
-      border-radius: 22px;
-      padding: 18px;
-      max-height: 88dvh;
-      overflow-y: auto;
+      width: 100%; max-width: 520px; background: #fff; border-radius: 22px;
+      padding: 18px; max-height: 88dvh; overflow-y: auto;
     }
+    .option-pill-btn {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #f8fafd; color: var(--navy-900);
+      font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .option-pill-btn.active { border-color: var(--blue-600); background: #eff6ff; color: var(--blue-600); }
 
     .toast {
-      position: fixed;
-      bottom: 78px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--navy-900);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      z-index: 80;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .2s;
-      max-width: 92vw;
-      text-align: center;
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: var(--navy-900); color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700; z-index: 140; opacity: 0; pointer-events: none;
+      transition: opacity .2s; max-width: 92vw; text-align: center;
     }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
-  <!-- ==================== AUTH SCREEN (Email OTP + Password) ==================== -->
+  <!-- ==================== PIN LOCK SCREEN ==================== -->
+  <div id="pinLockOverlay" class="pin-lock-overlay">
+    <div class="pin-lock-card">
+      <div class="brand-badge" style="margin:0 auto 12px;">ER</div>
+      <h3 style="font-size:1.1rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;" data-i18n="enterPinTitle">Enter App PIN</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock Ergaa Delivery</p>
+      <div class="field">
+        <input type="password" id="unlockPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+      </div>
+      <button type="button" class="btn-primary" id="unlockPinBtn" data-i18n="unlockBtn">Unlock</button>
+    </div>
+  </div>
+
+  <!-- ==================== AUTH SCREEN ==================== -->
   <section id="authScreen" class="auth-screen">
     <div class="auth-card">
       <div class="brand-row">
@@ -623,11 +429,11 @@
       <!-- TAB 1: HOME / MARKETPLACE -->
       <section id="tab-home" class="tab-panel active">
         <div class="hero-card">
-          <h2>Ergaa Fast Delivery to Your Door</h2>
-          <p>Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.</p>
+          <h2 data-i18n="heroTitle">Ergaa Fast Delivery to Your Door</h2>
+          <p data-i18n="heroSub">Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.</p>
           <div class="hero-actions">
-            <button type="button" class="hero-btn light" id="openParcelModalBtn">📦 Send Express Parcel</button>
-            <button type="button" class="hero-btn ghost" id="jumpOrdersBtn">Track Active Order</button>
+            <button type="button" class="hero-btn light" id="openParcelModalBtn" data-i18n="sendParcelBtn">📦 Send Express Parcel</button>
+            <button type="button" class="hero-btn ghost" id="jumpOrdersBtn" data-i18n="trackOrderBtn">Track Active Order</button>
           </div>
         </div>
 
@@ -645,7 +451,7 @@
         </div>
 
         <div class="sec-head">
-          <h3>Nearby Stores &amp; Providers</h3>
+          <h3 data-i18n="nearbyStores">Nearby Stores &amp; Providers</h3>
           <span id="storeCountLabel">4 open now</span>
         </div>
 
@@ -655,7 +461,7 @@
       <!-- TAB 2: CART & CHECKOUT -->
       <section id="tab-cart" class="tab-panel">
         <div class="sec-head">
-          <h3>Your Ergaa Cart</h3>
+          <h3 data-i18n="yourCart">Your Ergaa Cart</h3>
           <button type="button" id="clearCartBtn" style="border:none;background:none;color:var(--rose-600);font-weight:700;font-size:0.8rem;cursor:pointer;">Clear</button>
         </div>
 
@@ -722,22 +528,22 @@
       <!-- TAB 3: LIVE ORDERS & TRACKING -->
       <section id="tab-orders" class="tab-panel">
         <div class="sec-head">
-          <h3>My Orders &amp; Live Status</h3>
+          <h3 data-i18n="myOrdersTitle">My Orders &amp; Live Status</h3>
           <button type="button" id="refreshOrdersBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Refresh</button>
         </div>
         <div id="ordersContainer"></div>
       </section>
 
-      <!-- TAB 4: PROFILE & SETTINGS -->
-      <section id="tab-profile" class="tab-panel">
-        <div class="store-card">
-          <h3 style="font-size:1.05rem; margin-bottom:4px;" id="profileName">Customer</h3>
-          <p style="font-size:0.82rem; color:var(--muted);" id="profileEmail">user@example.com</p>
-          <p style="font-size:0.82rem; color:var(--muted); margin-top:2px;" id="profilePhone">+251 ---</p>
-        </div>
-
-        <div class="store-card">
-          <h4 style="font-size:0.9rem; margin-bottom:10px;">Saved Delivery Address</h4>
+      <!-- TAB 4: FULL SETTINGS (Matches BK Ledger Settings Layout & Features) -->
+      <section id="tab-settings" class="tab-panel">
+        <!-- Customer Profile & Delivery Zone Summary -->
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="deliveryAddressSec">DELIVERY PROFILE &amp; ADDRESS</div>
+          <div style="margin-bottom:10px;">
+            <div style="font-size:1rem; font-weight:800; color:var(--navy-900);" id="profileName">Customer</div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="profileEmail">user@example.com</div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="profilePhone">+251 ---</div>
+          </div>
           <div class="field">
             <label for="savedCitySelect">City / Zone</label>
             <select id="savedCitySelect">
@@ -748,29 +554,172 @@
               <option value="Dire Dawa — Kezira / Sabian">Dire Dawa — Kezira / Sabian</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field" style="margin-bottom:10px;">
             <label for="savedAddressInput">Default Landmark</label>
             <input type="text" id="savedAddressInput" placeholder="House / Office / Shop landmark" />
           </div>
-          <button type="button" class="btn-primary" id="saveProfileBtn">Save Preferences</button>
-          <button type="button" class="btn-secondary" id="signOutBtn" style="color:var(--rose-600); border-color:#fecdd3;">Sign Out</button>
+          <button type="button" class="btn-primary" id="saveProfileBtn" style="padding:11px;">Save Address</button>
+        </div>
+
+        <!-- 1. ACCOUNT & EMAIL OTP -->
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="accountSec">ACCOUNT &amp; EMAIL OTP</div>
+          <div class="settings-row" id="signOutRow">
+            <div class="settings-left">
+              <div class="settings-icon danger">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </div>
+              <span class="settings-name danger" data-i18n="signOutSwitch">Sign Out / Switch User</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+        </div>
+
+        <!-- 2. SETTINGS (Language, Currency, Text Size) -->
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="settingsSec">SETTINGS</div>
+          <div class="settings-row" id="languageRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="language">Language</span>
+            </div>
+            <span class="settings-right"><span id="languageVal">English</span> ›</span>
+          </div>
+
+          <div class="settings-row" id="currencyRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="currency">Currency</span>
+            </div>
+            <span class="settings-right"><span id="currencyVal">ETB</span> ›</span>
+          </div>
+
+          <div class="settings-row" id="textSizeRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="textSize">Text Size</span>
+            </div>
+            <span class="settings-right"><span id="textSizeVal">Medium</span> ›</span>
+          </div>
+        </div>
+
+        <!-- 3. PREFERENCES (Ethiopian Calendar, Notifications, Auto-Capture SMS) -->
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="preferencesSec">PREFERENCES</div>
+          <div class="settings-row">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="ethCalendar">Use Ethiopian Calendar</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ethCalendarToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="notifications">Notifications</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="pushToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="autoSmsCapture">Auto-Capture SMS</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autoSmsToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. DATA MANAGEMENT (Backup Data .csv, Restore Data .csv) -->
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="dataMgmtSec">DATA MANAGEMENT</div>
+          <div class="settings-row" id="backupCsvRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="backupCsv">Backup Data (.csv)</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+
+          <div class="settings-row" id="restoreCsvRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="restoreCsv">Restore Data (.csv)</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
+        </div>
+
+        <!-- 5. SECURITY (Set up PIN Lock) -->
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="securitySec">SECURITY</div>
+          <div class="settings-row" id="pinLockRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="pinLock">Set up PIN Lock</span>
+            </div>
+            <span class="settings-right"><span id="pinStatusVal">Off</span> ›</span>
+          </div>
+        </div>
+
+        <!-- 6. SUPPORT TEAM (Email Support) -->
+        <div class="settings-group">
+          <div class="settings-group-label" data-i18n="supportSec">SUPPORT TEAM</div>
+          <div class="settings-row" id="emailSupportRow">
+            <div class="settings-left">
+              <div class="settings-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <span class="settings-name" data-i18n="emailSupport">Email Support</span>
+            </div>
+            <span class="settings-right">›</span>
+          </div>
         </div>
       </section>
     </main>
 
     <nav class="bottom-nav">
       <button type="button" class="nav-btn active" data-tab="home">
-        <span>🏠</span><span>Browse</span>
+        <span>🏠</span><span data-i18n="navBrowse">Browse</span>
       </button>
       <button type="button" class="nav-btn" data-tab="cart">
-        <span>🛒</span><span>Cart</span>
+        <span>🛒</span><span data-i18n="navCart">Cart</span>
         <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
       </button>
       <button type="button" class="nav-btn" data-tab="orders">
-        <span>🛵</span><span>Orders</span>
+        <span>🛵</span><span data-i18n="navOrders">Orders</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="profile">
-        <span>👤</span><span>Account</span>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <span>⚙️</span><span data-i18n="navSettings">Settings</span>
       </button>
     </nav>
   </div>
@@ -802,6 +751,17 @@
     </div>
   </div>
 
+  <!-- ==================== SETTINGS PICKER MODAL ==================== -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.02rem; font-weight:800;" id="settingsModalTitle">Select Option</h3>
+        <button type="button" id="closeSettingsModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+      </div>
+      <div id="settingsModalBody"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -818,6 +778,66 @@
       templateId: 'template_okbudhx',
       publicKey: 'N6MGaCfwC5sZuPc7x',
       privateKey: 'FPOwSdssLbQBvJOozl7as'
+    };
+
+    const I18N = {
+      en: {
+        label: 'English',
+        navBrowse: 'Browse', navCart: 'Cart', navOrders: 'Orders', navSettings: 'Settings',
+        heroTitle: 'Ergaa Fast Delivery to Your Door',
+        heroSub: 'Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.',
+        sendParcelBtn: '📦 Send Express Parcel', trackOrderBtn: 'Track Active Order',
+        nearbyStores: 'Nearby Stores & Providers', yourCart: 'Your Ergaa Cart', myOrdersTitle: 'My Orders & Live Status',
+        deliveryAddressSec: 'DELIVERY PROFILE & ADDRESS', accountSec: 'ACCOUNT & EMAIL OTP',
+        signOutSwitch: 'Sign Out / Switch User', settingsSec: 'SETTINGS',
+        language: 'Language', currency: 'Currency', textSize: 'Text Size',
+        preferencesSec: 'PREFERENCES', ethCalendar: 'Use Ethiopian Calendar',
+        notifications: 'Notifications', autoSmsCapture: 'Auto-Capture SMS',
+        dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
+        securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
+        supportSec: 'SUPPORT TEAM', emailSupport: 'Email Support',
+        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock Ergaa Delivery', unlockBtn: 'Unlock'
+      },
+      om: {
+        label: 'Afaan Oromoo',
+        navBrowse: 'Sakatta\'i', navCart: 'Kaartii', navOrders: 'Ajaja', navSettings: 'Qindaa\'ina',
+        heroTitle: 'Ergaa Saffisaa Balbala Keessanitti',
+        heroSub: 'Nyaata, mi\'a manaa, qoricha ykn ergaa ariifachiisaa Telebirr, CBE ykn Maallaqaan ajajadhaa.',
+        sendParcelBtn: '📦 Ergaa Ariifachiisaa Ergi', trackOrderBtn: 'Ajaja Hordofi',
+        nearbyStores: 'Suuqiiwwan Dhihoo Jiran', yourCart: 'Kaartii Ergaa Keessan', myOrdersTitle: 'Ajajawwan Koo',
+        deliveryAddressSec: 'TEESSOO GEESSAA', accountSec: 'HERREGA & EMAIL OTP',
+        signOutSwitch: 'Ba\'i / Fayyadamaa Jijjiiri', settingsSec: 'QINDAA\'INA',
+        language: 'Afaan', currency: 'Maallaqa', textSize: 'Guddina Barreeffamaa',
+        preferencesSec: 'FILANNOOWWAN', ethCalendar: 'Kalaandarii Itoophiyaa Fayyadami',
+        notifications: 'Beeksisa', autoSmsCapture: 'SMS Ofumaan Galchi',
+        dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
+        securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
+        supportSec: 'GARGAARSA', emailSupport: 'Deeggarsa Imeelii',
+        enterPinTitle: 'PIN Galchi', enterPinSub: 'Ergaa Delivery banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
+      },
+      am: {
+        label: 'አማርኛ',
+        navBrowse: 'ፈልግ', navCart: 'ጋሪ', navOrders: 'ትዕዛዞች', navSettings: 'ቅንብሮች',
+        heroTitle: 'ፈጣን የኤርጋ ዴሊቨሪ እስከ በርዎ',
+        heroSub: 'ምግብ፣ ግሮሰሪ፣ መድኃኒት ወይም ፈጣን እሽግ በቴሌብር፣ ሲቢኢ ወይም በጥሬ ገንዘብ ይዘዙ።',
+        sendParcelBtn: '📦 ፈጣን እሽግ ላክ', trackOrderBtn: 'ትዕዛዝ ተከታተል',
+        nearbyStores: 'በአቅራቢያ ያሉ መደብሮች', yourCart: 'የእርስዎ ጋሪ', myOrdersTitle: 'የእኔ ትዕዛዞች',
+        deliveryAddressSec: 'የመድረሻ አድራሻ', accountSec: 'መለያ እና ኢሜይል OTP',
+        signOutSwitch: 'ውጣ / ተጠቃሚ ቀይር', settingsSec: 'ቅንብሮች',
+        language: 'ቋንቋ', currency: 'ምንዛሬ', textSize: 'የጽሑፍ መጠን',
+        preferencesSec: 'ምርጫዎች', ethCalendar: 'የኢትዮጵያ የቀን መቁጠሪያ ተጠቀም',
+        notifications: 'ማሳወቂያዎች', autoSmsCapture: 'SMS በራስ-ሰር መዝግብ',
+        dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
+        securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
+        supportSec: 'የድጋፍ ቡድን', emailSupport: 'የኢሜይል ድጋፍ',
+        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'Ergaa Delivery ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
+      }
+    };
+
+    const CURRENCY_RATES = {
+      ETB: { symbol: 'ETB', rate: 1 },
+      USD: { symbol: 'USD', rate: 1 / 130 },
+      EUR: { symbol: 'EUR', rate: 1 / 140 }
     };
 
     const STORE_CATALOG = [
@@ -876,9 +896,9 @@
     ];
 
     // =========================================================================
-    // STATE & LOCAL STORAGE
+    // STATE, SETTINGS & LOCAL STORAGE
     // =========================================================================
-    const STORAGE_KEY = 'ergaa_delivery_customer_v1';
+    const STORAGE_KEY = 'ergaa_delivery_customer_v3';
     const ACCOUNTS_KEY = 'ergaa_customer_accounts_v1';
 
     let state = {
@@ -887,12 +907,32 @@
       address: '',
       cart: [],
       orders: [],
-      paymentMethod: 'Telebirr'
+      paymentMethod: 'Telebirr',
+      settings: {
+        language: 'en',
+        currency: 'ETB',
+        textSize: 'Medium',
+        ethCalendar: true,
+        pushEnabled: true,
+        autoSmsCapture: true,
+        pinCode: ''
+      }
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && typeof saved === 'object') state = Object.assign(state, saved);
+      if (saved && typeof saved === 'object') {
+        state = Object.assign(state, saved);
+        state.settings = Object.assign({
+          language: 'en',
+          currency: 'ETB',
+          textSize: 'Medium',
+          ethCalendar: true,
+          pushEnabled: true,
+          autoSmsCapture: true,
+          pinCode: ''
+        }, saved.settings || {});
+      }
     } catch (_) {}
 
     function saveLocal() {
@@ -916,12 +956,83 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 3600);
+      el._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    function money(n) {
-      return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ETB';
+    function money(etbAmount) {
+      const cur = CURRENCY_RATES[state.settings.currency] || CURRENCY_RATES.ETB;
+      const converted = Number(etbAmount || 0) * cur.rate;
+      return converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur.symbol;
     }
+
+    // Ethiopian Calendar Formatter
+    function toEthiopianDateTime(ts) {
+      const d = new Date(ts || Date.now());
+      if (!state.settings.ethCalendar) return d.toLocaleString();
+      const ethMonths = ['Meskerem', 'Tikimt', 'Hidar', 'Tahsas', 'Tir', 'Yekatit', 'Megabit', 'Miazia', 'Ginbot', 'Sene', 'Hamle', 'Nehase', 'Pagume'];
+      const gYear = d.getFullYear();
+      const gMonth = d.getMonth() + 1;
+      const gDay = d.getDate();
+      const isGregLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      const newYearDay = isGregLeap(gYear + 1) ? 12 : 11;
+      const startOfYear = new Date(gYear, 8, newYearDay);
+      let ethYear, diffDays;
+      if (d >= startOfYear) {
+        ethYear = gYear - 7;
+        diffDays = Math.floor((new Date(gYear, gMonth - 1, gDay) - startOfYear) / 86400000);
+      } else {
+        const prevStart = new Date(gYear - 1, 8, isGregLeap(gYear) ? 12 : 11);
+        ethYear = gYear - 8;
+        diffDays = Math.floor((new Date(gYear, gMonth - 1, gDay) - prevStart) / 86400000);
+      }
+      const mIdx = Math.min(12, Math.floor(diffDays / 30));
+      const ethDay = (diffDays % 30) + 1;
+      const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return `${ethMonths[mIdx]} ${ethDay}, ${ethYear} E.C. • ${timeStr}`;
+    }
+
+    // Apply Language, Text Size, and Toggle UI
+    function applySettingsUI() {
+      const lang = I18N[state.settings.language] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (lang[key]) el.textContent = lang[key];
+      });
+
+      const scaleMap = { Small: '0.92', Medium: '1', Large: '1.1' };
+      document.documentElement.style.setProperty('--app-scale', scaleMap[state.settings.textSize] || '1');
+
+      document.getElementById('languageVal').textContent = lang.label;
+      document.getElementById('currencyVal').textContent = state.settings.currency;
+      document.getElementById('textSizeVal').textContent = state.settings.textSize;
+      document.getElementById('ethCalendarToggle').checked = Boolean(state.settings.ethCalendar);
+      document.getElementById('pushToggle').checked = Boolean(state.settings.pushEnabled);
+      document.getElementById('autoSmsToggle').checked = Boolean(state.settings.autoSmsCapture);
+      document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? 'On' : 'Off';
+    }
+
+    // =========================================================================
+    // AUTOMATIC SMS PAYMENT CAPTURE (Matches Telebirr / CBE Payment Ref)
+    // =========================================================================
+    window.onNativeSmsReceived = function(sender, body) {
+      if (!state.settings.autoSmsCapture) return { status: 'disabled' };
+      const txt = String(body || '');
+      const refMatch = txt.match(/\b(FT[A-Z0-9]{6,}|[A-Z0-9]{10,14})\b/i);
+      if (refMatch) {
+        const refInput = document.getElementById('paymentRefInput');
+        if (refInput && !refInput.value) {
+          refInput.value = refMatch[1].toUpperCase();
+        }
+        if (/telebirr/i.test(txt)) state.paymentMethod = 'Telebirr';
+        else if (/cbe|commercial bank/i.test(txt)) state.paymentMethod = 'CBE Mobile';
+        document.querySelectorAll('.pay-option').forEach(b => {
+          b.classList.toggle('active', b.dataset.pay === state.paymentMethod);
+        });
+        showToast(`Captured SMS payment ref: ${refMatch[1].toUpperCase()}`);
+        return { status: 'captured', ref: refMatch[1] };
+      }
+      return { status: 'ignored' };
+    };
 
     // =========================================================================
     // SUPABASE REST SYNC (Connects Customer App <-> Service Provider App)
@@ -971,6 +1082,9 @@
         myRemoteOrders.forEach(ro => {
           const local = byId.get(ro.id);
           if (!local || (ro.updatedAt || 0) >= (local.updatedAt || 0)) {
+            if (local && local.status !== ro.status && state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'granted') {
+              try { new Notification('Ergaa Delivery Update', { body: `Order ${ro.id} is now ${ro.status.replace('_', ' ')}` }); } catch (_) {}
+            }
             byId.set(ro.id, ro);
           }
         });
@@ -995,20 +1109,21 @@
           passwordHash: state.user.passwordHash || '',
           city: state.city,
           address: state.address,
+          settings: state.settings,
           orders: state.orders
         });
 
         saveLocal();
         renderOrders();
         if (chip) chip.textContent = 'Live Synced';
-        if (!silent) showToast('Orders synced with Ergaa riders');
+        if (!silent) showToast('Synced with cloud & Ergaa riders');
       } catch (_) {
         if (chip) chip.textContent = 'Offline Mode';
       }
     }
 
     // =========================================================================
-    // EMAIL OTP AUTHENTICATION (Full EmailJS Template Compatibility + Fallback)
+    // EMAIL OTP AUTHENTICATION (EmailJS)
     // =========================================================================
     let isSignUp = false;
     let pendingAuth = null;
@@ -1041,7 +1156,6 @@
     tabSignUp.addEventListener('click', () => setAuthMode(true));
 
     async function dispatchOtpEmail(toEmail, toName, otpCode) {
-      // Send all variable aliases used by your EmailJS template (to_email, email, otp_code, code, etc.)
       const payload = {
         service_id: EMAILJS_CFG.serviceId,
         template_id: EMAILJS_CFG.templateId,
@@ -1056,16 +1170,13 @@
           app_name: 'Ergaa Delivery'
         }
       };
-      if (EMAILJS_CFG.privateKey) {
-        payload.accessToken = EMAILJS_CFG.privateKey;
-      }
+      if (EMAILJS_CFG.privateKey) payload.accessToken = EMAILJS_CFG.privateKey;
 
       const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-
       if (!res.ok) {
         const errText = await res.text().catch(() => '');
         throw new Error(errText || `HTTP ${res.status}`);
@@ -1086,7 +1197,6 @@
         document.getElementById('otpHintText').textContent = `6-digit verification code sent to ${pendingAuth.email}`;
         showToast('6-digit verification code sent to your email');
       } catch (err) {
-        // Fallback so signup is never blocked if EmailJS quota/domain restriction triggers
         document.getElementById('otpHintText').innerHTML =
           `Email service notice (${err.message || 'offline'}). Use instant verification code: <strong style="color:var(--navy-900);font-size:0.95rem;">${generatedOtp}</strong>`;
         showToast('Email notice — instant code displayed on screen');
@@ -1125,6 +1235,7 @@
 
           if (remoteProfile && remoteProfile.city) state.city = remoteProfile.city;
           if (remoteProfile && remoteProfile.address) state.address = remoteProfile.address;
+          if (remoteProfile && remoteProfile.settings) state.settings = Object.assign(state.settings, remoteProfile.settings);
           if (remoteProfile && Array.isArray(remoteProfile.orders)) state.orders = remoteProfile.orders;
 
           saveLocalAccount(email, { user: state.user, passwordHash: state.user.passwordHash });
@@ -1153,15 +1264,13 @@
       const btn = document.getElementById('resendOtpBtn');
       btn.disabled = true;
       btn.textContent = 'Resending...';
-      try {
-        await startSignupOtpFlow();
-      } finally {
+      try { await startSignupOtpFlow(); } finally {
         btn.disabled = false;
         btn.textContent = 'Resend Verification Code';
       }
     });
 
-    document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
       const code = document.getElementById('otpCodeInput').value.trim();
       if (!pendingAuth || code !== generatedOtp) {
         showToast('Incorrect 6-digit verification code');
@@ -1464,7 +1573,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
               <div>
                 <strong style="font-size:0.95rem; color:var(--navy-900);">${o.id}</strong>
-                <div style="font-size:0.74rem; color:var(--muted);">${new Date(o.createdAt).toLocaleString()}</div>
+                <div style="font-size:0.74rem; color:var(--muted);">${toEthiopianDateTime(o.createdAt)}</div>
               </div>
               <span class="status-pill ${cls}">${label}</span>
             </div>
@@ -1511,6 +1620,275 @@
     }
 
     // =========================================================================
+    // SETTINGS ACTIONS (Language, Currency, Text Size, CSV Backup/Restore, PIN, Support)
+    // =========================================================================
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsModalTitle = document.getElementById('settingsModalTitle');
+    const settingsModalBody = document.getElementById('settingsModalBody');
+    document.getElementById('closeSettingsModalBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+
+    function openOptionPicker(title, options, currentVal, onSelect) {
+      settingsModalTitle.textContent = title;
+      settingsModalBody.innerHTML = options.map(opt => `
+        <button type="button" class="option-pill-btn ${opt.value === currentVal ? 'active' : ''}" data-opt="${opt.value}">
+          <span>${opt.label}</span>
+          <span>${opt.value === currentVal ? '✓' : ''}</span>
+        </button>
+      `).join('');
+      settingsModalBody.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          onSelect(btn.dataset.opt);
+          settingsModal.classList.remove('open');
+        });
+      });
+      settingsModal.classList.add('open');
+    }
+
+    // Language picker
+    document.getElementById('languageRow').addEventListener('click', () => {
+      openOptionPicker('Select Language', [
+        { value: 'en', label: 'English' },
+        { value: 'om', label: 'Afaan Oromoo' },
+        { value: 'am', label: 'አማርኛ (Amharic)' }
+      ], state.settings.language, (val) => {
+        state.settings.language = val;
+        saveLocal();
+        applySettingsUI();
+        renderStores();
+        renderCart();
+        renderOrders();
+        syncCustomerAndOrders(true);
+        showToast('Language updated');
+      });
+    });
+
+    // Currency picker
+    document.getElementById('currencyRow').addEventListener('click', () => {
+      openOptionPicker('Select Currency', [
+        { value: 'ETB', label: 'ETB — Ethiopian Birr' },
+        { value: 'USD', label: 'USD — US Dollar' },
+        { value: 'EUR', label: 'EUR — Euro' }
+      ], state.settings.currency, (val) => {
+        state.settings.currency = val;
+        saveLocal();
+        applySettingsUI();
+        renderStores();
+        renderCart();
+        renderOrders();
+        syncCustomerAndOrders(true);
+        showToast('Currency set to ' + val);
+      });
+    });
+
+    // Text Size picker
+    document.getElementById('textSizeRow').addEventListener('click', () => {
+      openOptionPicker('Select Text Size', [
+        { value: 'Small', label: 'Small' },
+        { value: 'Medium', label: 'Medium (Default)' },
+        { value: 'Large', label: 'Large' }
+      ], state.settings.textSize, (val) => {
+        state.settings.textSize = val;
+        saveLocal();
+        applySettingsUI();
+        syncCustomerAndOrders(true);
+        showToast('Text size: ' + val);
+      });
+    });
+
+    // Preferences Toggles
+    document.getElementById('ethCalendarToggle').addEventListener('change', (e) => {
+      state.settings.ethCalendar = Boolean(e.target.checked);
+      saveLocal();
+      renderOrders();
+      syncCustomerAndOrders(true);
+      showToast(state.settings.ethCalendar ? 'Ethiopian Calendar enabled' : 'Gregorian Calendar enabled');
+    });
+
+    document.getElementById('pushToggle').addEventListener('change', async (e) => {
+      state.settings.pushEnabled = Boolean(e.target.checked);
+      if (state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (_) {}
+      }
+      saveLocal();
+      syncCustomerAndOrders(true);
+      showToast(state.settings.pushEnabled ? 'Notifications enabled' : 'Notifications muted');
+    });
+
+    document.getElementById('autoSmsToggle').addEventListener('change', (e) => {
+      state.settings.autoSmsCapture = Boolean(e.target.checked);
+      saveLocal();
+      syncCustomerAndOrders(true);
+      showToast(state.settings.autoSmsCapture ? 'Auto-Capture SMS enabled' : 'Auto-Capture SMS off');
+    });
+
+    // Backup Data (.csv)
+    document.getElementById('backupCsvRow').addEventListener('click', () => {
+      const headers = ['order_id', 'date_iso', 'city', 'address', 'items', 'payment_method', 'payment_ref', 'subtotal_etb', 'delivery_fee_etb', 'total_etb', 'status', 'provider_name', 'provider_phone'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [headers.join(',')];
+      state.orders.forEach(o => {
+        const itemsStr = (o.items || []).map(i => `${i.qty}x ${i.name}`).join('; ');
+        rows.push([
+          o.id,
+          new Date(o.createdAt || Date.now()).toISOString(),
+          o.city,
+          o.address,
+          itemsStr,
+          o.paymentMethod,
+          o.paymentRef || '',
+          o.subTotal || 0,
+          o.deliveryFee || 0,
+          o.total || 0,
+          o.status,
+          o.providerName || '',
+          o.providerPhone || ''
+        ].map(esc).join(','));
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ergaa-customer-backup-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV backup downloaded');
+    });
+
+    // Restore Data (.csv)
+    const csvFileInput = document.getElementById('csvFileInput');
+    document.getElementById('restoreCsvRow').addEventListener('click', () => csvFileInput.click());
+    csvFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const text = String(reader.result || '');
+          const lines = text.split(/\r?\n/).filter(l => l.trim());
+          if (lines.length < 2) throw new Error('Empty CSV');
+          const parseLine = (line) => {
+            const out = []; let cur = ''; let inQ = false;
+            for (let i = 0; i < line.length; i++) {
+              const ch = line[i];
+              if (ch === '"') {
+                if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+                else inQ = !inQ;
+              } else if (ch === ',' && !inQ) {
+                out.push(cur); cur = '';
+              } else cur += ch;
+            }
+            out.push(cur);
+            return out;
+          };
+          const existingIds = new Set(state.orders.map(o => o.id));
+          let imported = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseLine(lines[i]);
+            const id = (cols[0] || '').trim();
+            if (!id || existingIds.has(id)) continue;
+            const createdMs = Date.parse(cols[1]) || Date.now();
+            state.orders.push({
+              id,
+              customerEmail: state.user.email,
+              customerName: state.user.name,
+              customerPhone: state.user.phone,
+              city: cols[2] || state.city,
+              address: cols[3] || '',
+              items: [{ name: cols[4] || 'Restored Order', storeName: 'Ergaa Delivery', qty: 1, price: Number(cols[7]) || 0 }],
+              paymentMethod: cols[5] || 'Telebirr',
+              paymentRef: cols[6] || '',
+              subTotal: Number(cols[7]) || 0,
+              deliveryFee: Number(cols[8]) || 0,
+              total: Number(cols[9]) || 0,
+              status: cols[10] || 'delivered',
+              providerName: cols[11] || '',
+              providerPhone: cols[12] || '',
+              createdAt: createdMs,
+              updatedAt: Date.now()
+            });
+            existingIds.add(id);
+            imported++;
+          }
+          state.orders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveLocal();
+          renderOrders();
+          await syncCustomerAndOrders(true);
+          showToast(`Restored ${imported} order(s) from CSV`);
+        } catch (_) {
+          showToast('Invalid CSV backup file');
+        }
+        csvFileInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // PIN Lock Setup / Disable
+    document.getElementById('pinLockRow').addEventListener('click', () => {
+      settingsModalTitle.textContent = state.settings.pinCode ? 'Manage PIN Lock' : 'Set up 4-Digit PIN Lock';
+      settingsModalBody.innerHTML = `
+        <div class="field">
+          <label for="newPinInput">Enter 4-Digit PIN</label>
+          <input type="password" id="newPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="0000" />
+        </div>
+        <button type="button" class="btn-primary" id="savePinBtn">Enable PIN Lock</button>
+        ${state.settings.pinCode ? `<button type="button" class="btn-secondary" id="disablePinBtn" style="color:var(--rose-600);border-color:#fecdd3;">Turn Off PIN Lock</button>` : ''}
+      `;
+      document.getElementById('savePinBtn').addEventListener('click', () => {
+        const pin = document.getElementById('newPinInput').value.trim();
+        if (!/^\d{4}$/.test(pin)) {
+          showToast('Enter a valid 4-digit number');
+          return;
+        }
+        state.settings.pinCode = pin;
+        saveLocal();
+        applySettingsUI();
+        syncCustomerAndOrders(true);
+        settingsModal.classList.remove('open');
+        showToast('4-digit PIN lock enabled');
+      });
+      const disBtn = document.getElementById('disablePinBtn');
+      if (disBtn) {
+        disBtn.addEventListener('click', () => {
+          state.settings.pinCode = '';
+          saveLocal();
+          applySettingsUI();
+          syncCustomerAndOrders(true);
+          settingsModal.classList.remove('open');
+          showToast('PIN lock turned off');
+        });
+      }
+      settingsModal.classList.add('open');
+    });
+
+    document.getElementById('unlockPinBtn').addEventListener('click', () => {
+      const entered = document.getElementById('unlockPinInput').value.trim();
+      if (entered === state.settings.pinCode) {
+        document.getElementById('pinLockOverlay').classList.remove('open');
+        document.getElementById('unlockPinInput').value = '';
+      } else {
+        showToast('Incorrect PIN');
+      }
+    });
+
+    // Email Support
+    document.getElementById('emailSupportRow').addEventListener('click', () => {
+      const subject = encodeURIComponent(`Ergaa Delivery Support — ${state.user ? state.user.email : ''}`);
+      const body = encodeURIComponent(`Hello Ergaa Support Team,\n\nCustomer: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nCity: ${state.city}\n\nHow can we help you?\n`);
+      window.location.href = `mailto:support@ergaadelivery.com?subject=${subject}&body=${body}`;
+    });
+
+    // Sign Out / Switch User
+    document.getElementById('signOutRow').addEventListener('click', () => {
+      state.user = null;
+      saveLocal();
+      document.getElementById('appShell').classList.remove('active');
+      document.getElementById('authScreen').classList.remove('hidden');
+      showToast('Signed out');
+    });
+
+    // =========================================================================
     // NAVIGATION & INITIALIZATION
     // =========================================================================
     function switchTab(tabName) {
@@ -1526,7 +1904,7 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
     document.getElementById('jumpOrdersBtn').addEventListener('click', () => switchTab('orders'));
-    document.getElementById('changeCityBtn').addEventListener('click', () => switchTab('profile'));
+    document.getElementById('changeCityBtn').addEventListener('click', () => switchTab('settings'));
     document.getElementById('cloudSyncChip').addEventListener('click', () => syncCustomerAndOrders(false));
 
     document.querySelectorAll('.cat-chip').forEach(chip => {
@@ -1559,15 +1937,8 @@
       document.getElementById('activeCityLabel').textContent = state.city;
       document.getElementById('deliveryAddressInput').value = state.address;
       saveLocal();
-      showToast('Preferences saved');
+      showToast('Delivery address saved');
       await syncCustomerAndOrders(true);
-    });
-
-    document.getElementById('signOutBtn').addEventListener('click', () => {
-      state.user = null;
-      saveLocal();
-      document.getElementById('appShell').classList.remove('active');
-      document.getElementById('authScreen').classList.remove('hidden');
     });
 
     function enterApp() {
@@ -1583,9 +1954,14 @@
       document.getElementById('deliveryAddressInput').value = state.address || '';
       document.getElementById('deliveryPhoneInput').value = state.user.phone || '';
 
+      applySettingsUI();
       renderStores();
       renderCart();
       renderOrders();
+
+      if (state.settings.pinCode) {
+        document.getElementById('pinLockOverlay').classList.add('open');
+      }
       syncCustomerAndOrders(true);
     }
 
