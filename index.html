@@ -784,6 +784,10 @@
         <input type="text" id="parcelDescInput" placeholder="e.g., Printed documents / Small box (1.5 kg)" />
       </div>
       <div class="field">
+        <label for="parcelPhotoInput">Upload Parcel Picture (Optional)</label>
+        <input type="file" id="parcelPhotoInput" accept="image/*" />
+      </div>
+      <div class="field">
         <label for="parcelRecipientPhone">Recipient Phone</label>
         <input type="tel" id="parcelRecipientPhone" placeholder="+251 9XX XXX XXX" />
       </div>
@@ -1473,6 +1477,43 @@
     let activeCategory = 'All';
     let searchQuery = '';
 
+
+    function compressImageFileToDataUrl(file, maxDim = 320, quality = 0.76) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('Please select a valid image file'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image format'));
+          img.onload = () => {
+            let w = img.width || 320;
+            let h = img.height || 320;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            let dataUrl = '';
+            try { dataUrl = canvas.toDataURL('image/webp', quality); } catch (_) {}
+            if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+              dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function getItemQty(itemId) {
       const found = state.cart.find(c => c.id === itemId);
       return found ? found.qty : 0;
@@ -1487,6 +1528,7 @@
           storeName: store.name,
           name: item.name,
           price: item.price,
+          image: item.image || '',
           fee: store.fee || 60,
           qty: 1
         });
@@ -1521,9 +1563,12 @@
       wrap.innerHTML = filtered.map(st => `
         <div class="store-card">
           <div class="store-top">
-            <div>
-              <div class="store-name">${st.name}</div>
-              <div class="store-meta">${st.category} • ⏱ ${st.eta || '25 min'} • Delivery ${money(st.fee)}</div>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              ${st.image ? `<img src="${st.image}" alt="${st.name}" style="width:48px;height:48px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />` : ''}
+              <div style="min-width:0;">
+                <div class="store-name">${st.name}</div>
+                <div class="store-meta">${st.category} • ⏱ ${st.eta || '25 min'} • Delivery ${money(st.fee)}</div>
+              </div>
             </div>
             <div class="rating-badge">★ ${st.rating || '4.9'}</div>
           </div>
@@ -1532,10 +1577,13 @@
               const qty = getItemQty(it.id);
               return `
                 <div class="item-row">
-                  <div class="item-info">
-                    <h4>${it.name}</h4>
-                    <p>${it.desc || ''}</p>
-                    <div class="item-price">${money(it.price)}</div>
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                    ${it.image ? `<img src="${it.image}" alt="${it.name}" style="width:58px;height:58px;border-radius:11px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />` : ''}
+                    <div class="item-info" style="min-width:0;">
+                      <h4>${it.name}</h4>
+                      <p>${it.desc || ''}</p>
+                      <div class="item-price">${money(it.price)}</div>
+                    </div>
                   </div>
                   <div class="qty-ctrl">
                     ${qty > 0 ? `
@@ -1581,10 +1629,13 @@
       checkoutCard.style.display = 'block';
       container.innerHTML = state.cart.map(c => `
         <div class="store-card" style="padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <div style="font-size:0.72rem; color:var(--blue-600); font-weight:700;">${c.storeName}</div>
-            <div style="font-size:0.88rem; font-weight:800;">${c.name}</div>
-            <div style="font-size:0.78rem; color:var(--muted);">${money(c.price)} × ${c.qty}</div>
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${c.image ? `<img src="${c.image}" alt="${c.name}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />` : ''}
+            <div style="min-width:0;">
+              <div style="font-size:0.72rem; color:var(--blue-600); font-weight:700;">${c.storeName}</div>
+              <div style="font-size:0.88rem; font-weight:800;">${c.name}</div>
+              <div style="font-size:0.78rem; color:var(--muted);">${money(c.price)} × ${c.qty}</div>
+            </div>
           </div>
           <div class="qty-ctrl">
             <button type="button" class="qty-btn" data-cart-dec="${c.id}">−</button>
@@ -1620,14 +1671,19 @@
     const parcelModal = document.getElementById('parcelModal');
     document.getElementById('openParcelModalBtn').addEventListener('click', () => parcelModal.classList.add('open'));
     document.getElementById('closeParcelModalBtn').addEventListener('click', () => parcelModal.classList.remove('open'));
-    document.getElementById('addParcelToCartBtn').addEventListener('click', () => {
+    document.getElementById('addParcelToCartBtn').addEventListener('click', async () => {
       const pickup = document.getElementById('parcelPickupInput').value.trim();
       const dropoff = document.getElementById('parcelDropoffInput').value.trim();
       const desc = document.getElementById('parcelDescInput').value.trim();
       const rPhone = document.getElementById('parcelRecipientPhone').value.trim();
+      const photoFile = document.getElementById('parcelPhotoInput').files && document.getElementById('parcelPhotoInput').files[0];
       if (!pickup || !dropoff || !desc) {
         showToast('Enter pickup, drop-off, and package details');
         return;
+      }
+      let parcelImg = '';
+      if (photoFile) {
+        try { parcelImg = await compressImageFileToDataUrl(photoFile, 320, 0.76); } catch (_) {}
       }
       state.cart.push({
         id: 'parcel_' + Date.now(),
@@ -1635,6 +1691,7 @@
         storeName: 'Ergaa Express Courier',
         name: `Parcel: ${desc} (${pickup} → ${dropoff})`,
         price: 90,
+        image: parcelImg,
         fee: 0,
         qty: 1,
         recipientPhone: rPhone
@@ -1691,7 +1748,7 @@
         note,
         paymentMethod: state.paymentMethod,
         paymentRef,
-        items: state.cart.map(c => ({ name: c.name, storeName: c.storeName, qty: c.qty, price: c.price })),
+        items: state.cart.map(c => ({ name: c.name, storeName: c.storeName, qty: c.qty, price: c.price, image: c.image || '' })),
         subTotal,
         deliveryFee,
         total: grandTotal,
@@ -1755,6 +1812,7 @@
               <span class="status-pill ${cls}">${label}</span>
             </div>
 
+            <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
             <div style="font-size:0.84rem; font-weight:600; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
             <div style="font-size:0.77rem; color:var(--muted);">📍 ${o.address}</div>
             <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">💳 ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
@@ -2215,7 +2273,7 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v10')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v11')) {
             reg.update().catch(() => {});
           }
         });
