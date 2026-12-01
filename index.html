@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2557" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>NileDrop Customer — Fast Local Delivery</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230f2557'/%3E%3Cstop offset='1' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Cpath d='M30 74h52l10-22H42z' fill='none' stroke='%23fff' stroke-width='7' stroke-linejoin='round'/%3E%3Ccircle cx='44' cy='86' r='7' fill='%2338bdf8'/%3E%3Ccircle cx='78' cy='86' r='7' fill='%2338bdf8'/%3E%3Cpath d='M24 44h16l6 30' fill='none' stroke='%2338bdf8' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --navy-900: #091738;
+      --navy-800: #0f2557;
+      --navy-700: #17377d;
+      --blue-600: #1d4ed8;
+      --blue-500: #2563eb;
+      --sky-400: #38bdf8;
+      --emerald-600: #059669;
+      --emerald-50: #ecfdf5;
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --rose-600: #e11d48;
+      --rose-50: #fff1f2;
+      --bg: #f1f5fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --shadow: 0 8px 24px rgba(15, 37, 87, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ---------- Auth Screen ---------- */
+    .auth-screen {
+      min-height: 100dvh;
+      background: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-800) 52%, var(--blue-600) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .auth-screen.hidden { display: none; }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 22px 48px rgba(5, 13, 36, 0.35);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
+    }
+    .brand-title { font-size: 1.25rem; font-weight: 800; color: var(--navy-900); }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #eff4fc;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: #fff;
+      color: var(--navy-800);
+      box-shadow: 0 2px 8px rgba(15, 37, 87, 0.1);
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy-800);
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #f8fafd;
+      outline: none;
+      transition: border-color .15s, background .15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--blue-500);
+      background: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--navy-800), var(--blue-600));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      background: #fff;
+      color: var(--navy-800);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .otp-box {
+      background: #f0f6ff;
+      border: 1.5px dashed #93c5fd;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .otp-input {
+      letter-spacing: 8px;
+      font-size: 1.4rem !important;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* ---------- App Shell ---------- */
+    .app-shell { display: none; padding-bottom: 84px; }
+    .app-shell.active { display: block; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+      color: #fff;
+      padding: 14px 16px 16px;
+      box-shadow: 0 4px 18px rgba(9, 23, 56, 0.2);
+    }
+    .topbar-row {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .loc-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sync-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy-800) 0%, var(--blue-600) 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .hero-card h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 4px; }
+    .hero-card p { font-size: 0.82rem; color: #dbeafe; line-height: 1.4; }
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .hero-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hero-btn.light { background: #fff; color: var(--navy-800); }
+    .hero-btn.ghost { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+    /* Search & Category Chips */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(15, 37, 87, 0.04);
+    }
+    .search-bar input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 0.9rem;
+      background: transparent;
+    }
+
+    .cat-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--navy-800);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-chip.active {
+      background: var(--navy-800);
+      color: #fff;
+      border-color: var(--navy-800);
+    }
+
+    /* Section Title */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 10px;
+    }
+    .sec-head h3 { font-size: 0.98rem; font-weight: 800; color: var(--navy-900); }
+    .sec-head span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    /* Store & Product Cards */
+    .store-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .store-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .store-name { font-size: 1rem; font-weight: 800; color: var(--navy-900); }
+    .store-meta { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+    .rating-badge {
+      background: var(--emerald-50);
+      color: var(--emerald-600);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f8fafd;
+      border: 1px solid #edf2f7;
+    }
+    .item-info h4 { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .item-info p { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .item-price { font-size: 0.84rem; font-weight: 800; color: var(--navy-800); margin-top: 4px; }
+
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy-800);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .qty-btn.add {
+      background: var(--navy-800);
+      color: #fff;
+      border-color: var(--navy-800);
+      width: auto;
+      padding: 0 12px;
+      font-size: 0.78rem;
+    }
+
+    /* Order Tracking & History Cards */
+    .order-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .st-pending { background: var(--amber-50); color: var(--amber-600); }
+    .st-accepted, .st-picked_up, .st-on_the_way { background: #eff6ff; color: var(--blue-600); }
+    .st-delivered { background: var(--emerald-50); color: var(--emerald-600); }
+    .st-cancelled { background: var(--rose-50); color: var(--rose-600); }
+
+    .timeline {
+      margin: 12px 0;
+      padding-left: 14px;
+      border-left: 2px solid #cbd5e1;
+      display: grid;
+      gap: 8px;
+    }
+    .tl-step { font-size: 0.8rem; color: var(--muted); position: relative; }
+    .tl-step.done { color: var(--navy-900); font-weight: 700; }
+    .tl-step::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      position: absolute;
+      left: -19.5px;
+      top: 4px;
+    }
+    .tl-step.done::before { background: var(--emerald-600); }
+
+    /* Payment Selector */
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pay-option {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #f8fafd;
+      cursor: pointer;
+      text-align: left;
+    }
+    .pay-option.active {
+      border-color: var(--blue-600);
+      background: #eff6ff;
+    }
+    .pay-option strong { display: block; font-size: 0.84rem; color: var(--navy-900); }
+    .pay-option span { font-size: 0.72rem; color: var(--muted); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      padding: 4px 0;
+    }
+    .nav-btn.active { color: var(--navy-800); }
+    .cart-badge {
+      position: absolute;
+      top: 0;
+      right: 22%;
+      background: var(--rose-600);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 23, 56, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 18px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-900);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== AUTH SCREEN (Email OTP + Password) ==================== -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="brand-badge">ND</div>
+        <div>
+          <div class="brand-title">NileDrop Customer</div>
+          <div class="brand-sub">Food, Groceries, Pharmacy &amp; Express Parcel Delivery</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabSignIn">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUp">Create Account</button>
+      </div>
+
+      <form id="authForm">
+        <div class="field" id="nameField" style="display:none;">
+          <label for="authName">Full Name</label>
+          <input type="text" id="authName" placeholder="e.g., Abebe Kebede" />
+        </div>
+        <div class="field">
+          <label for="authEmail">Email Address</label>
+          <input type="email" id="authEmail" required placeholder="you@example.com" />
+        </div>
+        <div class="field" id="phoneField" style="display:none;">
+          <label for="authPhone">Phone Number (Ethiopia)</label>
+          <input type="tel" id="authPhone" placeholder="+251 9XX XXX XXX" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="Minimum 6 characters" />
+        </div>
+        <button type="submit" class="btn-primary" id="authSubmitBtn">Sign In</button>
+      </form>
+
+      <div id="otpSection" style="display:none; margin-top:12px;">
+        <div class="otp-box">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--navy-800); margin-bottom:6px;">
+            Enter 6-Digit Email Verification Code
+          </div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;" id="otpHintText">
+            Sent via EmailJS to your inbox
+          </div>
+          <input type="text" id="otpCodeInput" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
+        </div>
+        <button type="button" class="btn-primary" id="verifyOtpBtn">Verify &amp; Enter App</button>
+        <button type="button" class="btn-secondary" id="cancelOtpBtn">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CUSTOMER APP ==================== -->
+  <div id="appShell" class="app-shell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="loc-pill" id="changeCityBtn">
+          <span>📍</span>
+          <span id="activeCityLabel">Adama — Bole / Franco</span>
+          <span>▾</span>
+        </div>
+        <div class="sync-chip" id="cloudSyncChip">Cloud Synced</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- TAB 1: HOME / MARKETPLACE -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="hero-card">
+          <h2>Fast Local Delivery to Your Door</h2>
+          <p>Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.</p>
+          <div class="hero-actions">
+            <button type="button" class="hero-btn light" id="openParcelModalBtn">📦 Send Express Parcel</button>
+            <button type="button" class="hero-btn ghost" id="jumpOrdersBtn">Track Active Order</button>
+          </div>
+        </div>
+
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="search" id="searchInput" placeholder="Search restaurants, groceries, medicine, items..." />
+        </div>
+
+        <div class="cat-strip" id="categoryStrip">
+          <button type="button" class="cat-chip active" data-cat="All">All</button>
+          <button type="button" class="cat-chip" data-cat="Food">🍽️ Food</button>
+          <button type="button" class="cat-chip" data-cat="Groceries">🛒 Groceries</button>
+          <button type="button" class="cat-chip" data-cat="Pharmacy">💊 Pharmacy</button>
+          <button type="button" class="cat-chip" data-cat="Copy & Print">🖨️ Copy &amp; Print</button>
+        </div>
+
+        <div class="sec-head">
+          <h3>Nearby Stores &amp; Providers</h3>
+          <span id="storeCountLabel">4 open now</span>
+        </div>
+
+        <div id="storesContainer"></div>
+      </section>
+
+      <!-- TAB 2: CART & CHECKOUT -->
+      <section id="tab-cart" class="tab-panel">
+        <div class="sec-head">
+          <h3>Your Delivery Cart</h3>
+          <button type="button" id="clearCartBtn" style="border:none;background:none;color:var(--rose-600);font-weight:700;font-size:0.8rem;cursor:pointer;">Clear</button>
+        </div>
+
+        <div id="cartItemsContainer"></div>
+
+        <div id="checkoutCard" class="store-card" style="display:none;">
+          <div class="field">
+            <label for="deliveryAddressInput">Drop-off Address &amp; Landmark</label>
+            <input type="text" id="deliveryAddressInput" placeholder="e.g., Adama, Kebele 04, near German Hotel" />
+          </div>
+          <div class="field">
+            <label for="deliveryPhoneInput">Receiver Phone Number</label>
+            <input type="tel" id="deliveryPhoneInput" placeholder="+251 9XX XXX XXX" />
+          </div>
+          <div class="field">
+            <label for="deliveryNoteInput">Rider Instructions (Optional)</label>
+            <input type="text" id="deliveryNoteInput" placeholder="Call on arrival at the main gate" />
+          </div>
+
+          <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--navy-800);margin-bottom:6px;">Payment Method</label>
+          <div class="pay-grid" id="paymentMethodGrid">
+            <button type="button" class="pay-option active" data-pay="Telebirr">
+              <strong>Telebirr SuperApp</strong>
+              <span>Instant mobile transfer</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="CBE Mobile">
+              <strong>CBE Mobile Banking</strong>
+              <span>Commercial Bank transfer</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="Cash on Delivery">
+              <strong>Cash on Delivery</strong>
+              <span>Pay rider at drop-off</span>
+            </button>
+            <button type="button" class="pay-option" data-pay="Chapa / Card">
+              <strong>Chapa / Wallet</strong>
+              <span>Online checkout</span>
+            </button>
+          </div>
+
+          <div class="field" id="txRefField">
+            <label for="paymentRefInput">Payment Reference / FT Number (Optional)</label>
+            <input type="text" id="paymentRefInput" placeholder="e.g., FT26335XXXX or Telebirr Ref" />
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:10px; display:grid; gap:6px; font-size:0.85rem;">
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--muted);">Items Subtotal</span>
+              <strong id="subTotalText">0.00 ETB</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--muted);">Delivery Fee</span>
+              <strong id="deliveryFeeText">60.00 ETB</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:1rem; color:var(--navy-900); margin-top:4px;">
+              <strong>Total Payable</strong>
+              <strong id="grandTotalText">0.00 ETB</strong>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="placeOrderBtn" style="margin-top:14px;">Place Delivery Order</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: LIVE ORDERS & TRACKING -->
+      <section id="tab-orders" class="tab-panel">
+        <div class="sec-head">
+          <h3>My Orders &amp; Live Status</h3>
+          <button type="button" id="refreshOrdersBtn" style="border:none;background:none;color:var(--blue-600);font-weight:700;font-size:0.8rem;cursor:pointer;">↻ Refresh</button>
+        </div>
+        <div id="ordersContainer"></div>
+      </section>
+
+      <!-- TAB 4: PROFILE & SETTINGS -->
+      <section id="tab-profile" class="tab-panel">
+        <div class="store-card">
+          <h3 style="font-size:1.05rem; margin-bottom:4px;" id="profileName">Customer</h3>
+          <p style="font-size:0.82rem; color:var(--muted);" id="profileEmail">user@example.com</p>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:2px;" id="profilePhone">+251 ---</p>
+        </div>
+
+        <div class="store-card">
+          <h4 style="font-size:0.9rem; margin-bottom:10px;">Saved Delivery Address</h4>
+          <div class="field">
+            <label for="savedCitySelect">City / Zone</label>
+            <select id="savedCitySelect">
+              <option value="Adama — Bole / Franco">Adama — Bole / Franco</option>
+              <option value="Adama — Posta / Stadium">Adama — Posta / Stadium</option>
+              <option value="Bishoftu — Babogaya / Town">Bishoftu — Babogaya / Town</option>
+              <option value="Addis Ababa — Bole / Kazanchis">Addis Ababa — Bole / Kazanchis</option>
+              <option value="Dire Dawa — Kezira / Sabian">Dire Dawa — Kezira / Sabian</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="savedAddressInput">Default Landmark</label>
+            <input type="text" id="savedAddressInput" placeholder="House / Office / Shop landmark" />
+          </div>
+          <button type="button" class="btn-primary" id="saveProfileBtn">Save Preferences</button>
+          <button type="button" class="btn-secondary" id="signOutBtn" style="color:var(--rose-600); border-color:#fecdd3;">Sign Out</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="home">
+        <span>🏠</span><span>Browse</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="cart">
+        <span>🛒</span><span>Cart</span>
+        <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="orders">
+        <span>🛵</span><span>Orders</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="profile">
+        <span>👤</span><span>Account</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== EXPRESS PARCEL MODAL ==================== -->
+  <div class="modal-backdrop" id="parcelModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:1.02rem; font-weight:800;">Send Express Parcel / Document</h3>
+        <button type="button" id="closeParcelModalBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+      </div>
+      <div class="field">
+        <label for="parcelPickupInput">Pickup Location</label>
+        <input type="text" id="parcelPickupInput" placeholder="e.g., Franco Copy House, Adama" />
+      </div>
+      <div class="field">
+        <label for="parcelDropoffInput">Drop-off Location</label>
+        <input type="text" id="parcelDropoffInput" placeholder="e.g., ASTU Main Gate, Adama" />
+      </div>
+      <div class="field">
+        <label for="parcelDescInput">Package Description &amp; Size</label>
+        <input type="text" id="parcelDescInput" placeholder="e.g., Printed documents / Small box (1.5 kg)" />
+      </div>
+      <div class="field">
+        <label for="parcelRecipientPhone">Recipient Phone</label>
+        <input type="tel" id="parcelRecipientPhone" placeholder="+251 9XX XXX XXX" />
+      </div>
+      <button type="button" class="btn-primary" id="addParcelToCartBtn">Add Parcel Delivery (90.00 ETB)</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // SHARED BACKEND CONFIG (Matches your BK Ledger Supabase & EmailJS setup)
+    // =========================================================================
+    const SUPABASE_URL = 'https://uyygiyblgmkmiuqszfen.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_rUhThrNnTqf5DCqrQuXh3Q_ZZPLwIVv';
+    const CLOUD_TABLE = 'galmee_user_data'; // Shared row store (partitioned by "nd_customer:" & "nd_orders_feed")
+    const ORDERS_FEED_KEY = 'nd_orders_feed';
+
+    const EMAILJS_CFG = {
+      serviceId: 'service_44bl0ou',
+      templateId: 'template_okbudhx',
+      publicKey: 'N6MGaCfwC5sZuPc7x',
+      privateKey: 'FPOwSdssLbQBvJOozl7as'
+    };
+
+    const STORE_CATALOG = [
+      {
+        id: 'st_rift_grill',
+        name: 'Rift Valley Kitchen & Grill',
+        category: 'Food',
+        eta: '25–35 min',
+        rating: '4.9',
+        fee: 60,
+        items: [
+          { id: 'itm_tibs', name: 'Special Beef Tibs + Injera', desc: 'Sizzling pan-fried beef with awaze & salad', price: 420 },
+          { id: 'itm_beyaynet', name: 'Fasting Beyaynetu Platter', desc: 'Lentils, shiro, gomen, beetroot & injera', price: 240 },
+          { id: 'itm_burger', name: 'Double Cheese Burger & Fries', desc: 'Grilled patty, cheddar, crispy fries', price: 360 }
+        ]
+      },
+      {
+        id: 'st_adama_mart',
+        name: 'Adama Fresh Supermarket',
+        category: 'Groceries',
+        eta: '20–30 min',
+        rating: '4.8',
+        fee: 50,
+        items: [
+          { id: 'itm_oil', name: 'Sunflower Cooking Oil (3L)', desc: 'Pure fortified cooking oil bottle', price: 690 },
+          { id: 'itm_sugar', name: 'White Sugar (2 kg Pack)', desc: 'Fine granulated household sugar', price: 230 },
+          { id: 'itm_water', name: 'Bottled Mineral Water (6 × 1L)', desc: 'Sealed pack of 6 bottles', price: 180 }
+        ]
+      },
+      {
+        id: 'st_care_pharm',
+        name: 'Bole Community Pharmacy',
+        category: 'Pharmacy',
+        eta: '15–25 min',
+        rating: '4.9',
+        fee: 55,
+        items: [
+          { id: 'itm_para', name: 'Paracetamol 500mg (Strip of 10)', desc: 'Pain & fever relief tablets', price: 65 },
+          { id: 'itm_vitc', name: 'Vitamin C + Zinc Effervescent', desc: '20 tablets immune support tube', price: 340 },
+          { id: 'itm_firstaid', name: 'First Aid Bandage & Antiseptic Kit', desc: 'Sterile gauze, tape & povidone', price: 290 }
+        ]
+      },
+      {
+        id: 'st_copy_hub',
+        name: 'Digital Copy & Print Express',
+        category: 'Copy & Print',
+        eta: '20–30 min',
+        rating: '5.0',
+        fee: 50,
+        items: [
+          { id: 'itm_fayda_card', name: 'Fayda ID CR80 PVC Card Print', desc: 'Wallet-size laminated double-sided print', price: 120 },
+          { id: 'itm_doc_bind', name: 'Spiral Document Print & Binding (50p)', desc: 'A4 crisp laser print + clear cover', price: 260 },
+          { id: 'itm_usb_c', name: 'Fast Type-C Braided Cable (1.5m)', desc: 'High-speed charging & data cable', price: 320 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'niledrop_customer_state_v1';
+    let state = {
+      user: null,
+      city: 'Adama — Bole / Franco',
+      address: '',
+      cart: [],
+      orders: [],
+      paymentMethod: 'Telebirr'
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') state = Object.assign(state, saved);
+    } catch (_) {}
+
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function money(n) {
+      return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ETB';
+    }
+
+    // =========================================================================
+    // SUPABASE REST SYNC (Connects Customer App <-> Provider App)
+    // =========================================================================
+    function sbHeaders() {
+      return {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=representation'
+      };
+    }
+
+    async function cloudGetRow(rowKey) {
+      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?user_email=eq.${encodeURIComponent(rowKey)}&select=payload,updated_at`;
+      const res = await fetch(url, { headers: sbHeaders() });
+      if (!res.ok) throw new Error('Cloud fetch failed');
+      const rows = await res.json();
+      return Array.isArray(rows) && rows[0] ? rows[0].payload : null;
+    }
+
+    async function cloudUpsertRow(rowKey, payloadObj) {
+      const url = `${SUPABASE_URL}/rest/v1/${CLOUD_TABLE}?on_conflict=user_email`;
+      const body = [{
+        user_email: rowKey,
+        payload: payloadObj,
+        updated_at: new Date().toISOString()
+      }];
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: sbHeaders(),
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('Cloud save failed');
+    }
+
+    async function syncCustomerAndOrders(silent = true) {
+      if (!state.user) return;
+      const chip = document.getElementById('cloudSyncChip');
+      try {
+        // 1. Pull shared live order feed so provider status updates appear immediately
+        const sharedFeed = await cloudGetRow(ORDERS_FEED_KEY);
+        const remoteOrders = Array.isArray(sharedFeed && sharedFeed.orders) ? sharedFeed.orders : [];
+        const myRemoteOrders = remoteOrders.filter(o => o && o.customerEmail === state.user.email);
+
+        // Merge status updates from provider into local orders
+        const byId = new Map();
+        state.orders.forEach(o => byId.set(o.id, o));
+        myRemoteOrders.forEach(ro => {
+          const local = byId.get(ro.id);
+          if (!local || (ro.updatedAt || 0) >= (local.updatedAt || 0)) {
+            byId.set(ro.id, ro);
+          }
+        });
+        state.orders = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        // 2. Push any local customer orders that are missing from shared feed
+        const feedMap = new Map();
+        remoteOrders.forEach(o => { if (o && o.id) feedMap.set(o.id, o); });
+        let feedDirty = false;
+        state.orders.forEach(lo => {
+          const existing = feedMap.get(lo.id);
+          if (!existing || (lo.updatedAt || 0) > (existing.updatedAt || 0)) {
+            feedMap.set(lo.id, lo);
+            feedDirty = true;
+          }
+        });
+        if (feedDirty) {
+          await cloudUpsertRow(ORDERS_FEED_KEY, { orders: Array.from(feedMap.values()).slice(0, 200) });
+        }
+
+        // 3. Save customer profile snapshot
+        await cloudUpsertRow('nd_customer:' + state.user.email, {
+          user: state.user,
+          city: state.city,
+          address: state.address,
+          orders: state.orders
+        });
+
+        saveLocal();
+        renderOrders();
+        if (chip) chip.textContent = 'Live Synced';
+        if (!silent) showToast('Orders synced with delivery riders');
+      } catch (_) {
+        if (chip) chip.textContent = 'Offline Mode';
+      }
+    }
+
+    // =========================================================================
+    // EMAIL OTP AUTHENTICATION (Uses your EmailJS credentials)
+    // =========================================================================
+    let isSignUp = false;
+    let pendingAuth = null;
+    let generatedOtp = '';
+
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const nameField = document.getElementById('nameField');
+    const phoneField = document.getElementById('phoneField');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+
+    function setAuthMode(signup) {
+      isSignUp = signup;
+      tabSignIn.classList.toggle('active', !signup);
+      tabSignUp.classList.toggle('active', signup);
+      nameField.style.display = signup ? 'block' : 'none';
+      phoneField.style.display = signup ? 'block' : 'none';
+      authSubmitBtn.textContent = signup ? 'Send Email Verification Code' : 'Sign In';
+    }
+    tabSignIn.addEventListener('click', () => setAuthMode(false));
+    tabSignUp.addEventListener('click', () => setAuthMode(true));
+
+    async function sendOtpViaEmailJS(toEmail, toName, otpCode) {
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: EMAILJS_CFG.serviceId,
+          template_id: EMAILJS_CFG.templateId,
+          user_id: EMAILJS_CFG.publicKey,
+          accessToken: EMAILJS_CFG.privateKey,
+          template_params: {
+            to_email: toEmail,
+            to_name: toName || toEmail.split('@')[0],
+            otp_code: otpCode
+          }
+        })
+      });
+      if (!res.ok) throw new Error('EmailJS delivery failed');
+    }
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+      const phone = document.getElementById('authPhone').value.trim() || '+251 900 000 000';
+
+      if (!email || password.length < 6) {
+        showToast('Enter a valid email and 6+ character password');
+        return;
+      }
+
+      if (!isSignUp) {
+        // Direct sign in + cloud restore if available
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = 'Signing in...';
+        try {
+          const remoteProfile = await cloudGetRow('nd_customer:' + email).catch(() => null);
+          state.user = (remoteProfile && remoteProfile.user) || { email, name, phone };
+          if (remoteProfile && remoteProfile.city) state.city = remoteProfile.city;
+          if (remoteProfile && remoteProfile.address) state.address = remoteProfile.address;
+          if (remoteProfile && Array.isArray(remoteProfile.orders)) state.orders = remoteProfile.orders;
+          saveLocal();
+          enterApp();
+        } finally {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = 'Sign In';
+        }
+        return;
+      }
+
+      // Sign-up with 6-digit EmailJS OTP
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      pendingAuth = { email, name, phone };
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = 'Sending code...';
+      try {
+        await sendOtpViaEmailJS(email, name, generatedOtp);
+        document.getElementById('authForm').style.display = 'none';
+        document.getElementById('otpSection').style.display = 'block';
+        document.getElementById('otpHintText').textContent = `Verification code sent to ${email}`;
+        showToast('6-digit OTP sent to your email');
+      } catch (_) {
+        showToast('Could not send email OTP. Check EmailJS or connection.');
+      } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = 'Send Email Verification Code';
+      }
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      const code = document.getElementById('otpCodeInput').value.trim();
+      if (!pendingAuth || code !== generatedOtp) {
+        showToast('Incorrect 6-digit verification code');
+        return;
+      }
+      state.user = pendingAuth;
+      pendingAuth = null;
+      generatedOtp = '';
+      saveLocal();
+      enterApp();
+      showToast('Account verified & signed in');
+    });
+
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => {
+      document.getElementById('otpSection').style.display = 'none';
+      document.getElementById('authForm').style.display = 'block';
+    });
+
+    // =========================================================================
+    // STORE BROWSING, CART & CHECKOUT
+    // =========================================================================
+    let activeCategory = 'All';
+    let searchQuery = '';
+
+    function getItemQty(itemId) {
+      const found = state.cart.find(c => c.id === itemId);
+      return found ? found.qty : 0;
+    }
+
+    function updateCartQty(store, item, delta) {
+      const idx = state.cart.findIndex(c => c.id === item.id);
+      if (idx === -1 && delta > 0) {
+        state.cart.push({
+          id: item.id,
+          storeId: store.id,
+          storeName: store.name,
+          name: item.name,
+          price: item.price,
+          fee: store.fee || 60,
+          qty: 1
+        });
+      } else if (idx !== -1) {
+        state.cart[idx].qty += delta;
+        if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      }
+      saveLocal();
+      renderStores();
+      renderCart();
+    }
+
+    function renderStores() {
+      const wrap = document.getElementById('storesContainer');
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = STORE_CATALOG.filter(st => {
+        const catOk = activeCategory === 'All' || st.category === activeCategory;
+        if (!catOk) return false;
+        if (!q) return true;
+        return st.name.toLowerCase().includes(q) ||
+          st.category.toLowerCase().includes(q) ||
+          st.items.some(i => i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q));
+      });
+
+      document.getElementById('storeCountLabel').textContent = `${filtered.length} open now`;
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);">No matching stores or items found.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = filtered.map(st => `
+        <div class="store-card">
+          <div class="store-top">
+            <div>
+              <div class="store-name">${st.name}</div>
+              <div class="store-meta">${st.category} • ⏱ ${st.eta} • Delivery ${money(st.fee)}</div>
+            </div>
+            <div class="rating-badge">★ ${st.rating}</div>
+          </div>
+          <div class="item-grid">
+            ${st.items.map(it => {
+              const qty = getItemQty(it.id);
+              return `
+                <div class="item-row">
+                  <div class="item-info">
+                    <h4>${it.name}</h4>
+                    <p>${it.desc}</p>
+                    <div class="item-price">${money(it.price)}</div>
+                  </div>
+                  <div class="qty-ctrl">
+                    ${qty > 0 ? `
+                      <button type="button" class="qty-btn" data-act="dec" data-store="${st.id}" data-item="${it.id}">−</button>
+                      <strong style="min-width:18px;text-align:center;font-size:0.86rem;">${qty}</strong>
+                      <button type="button" class="qty-btn" data-act="inc" data-store="${st.id}" data-item="${it.id}">+</button>
+                    ` : `
+                      <button type="button" class="qty-btn add" data-act="inc" data-store="${st.id}" data-item="${it.id}">+ Add</button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.qty-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = STORE_CATALOG.find(s => s.id === btn.dataset.store);
+          const it = st && st.items.find(i => i.id === btn.dataset.item);
+          if (!st || !it) return;
+          updateCartQty(st, it, btn.dataset.act === 'inc' ? 1 : -1);
+        });
+      });
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItemsContainer');
+      const checkoutCard = document.getElementById('checkoutCard');
+      const badge = document.getElementById('cartBadge');
+      const totalCount = state.cart.reduce((s, c) => s + c.qty, 0);
+
+      badge.style.display = totalCount > 0 ? 'grid' : 'none';
+      badge.textContent = totalCount;
+
+      if (!state.cart.length) {
+        container.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">Your cart is empty. Browse food, groceries, or send an express parcel.</div>`;
+        checkoutCard.style.display = 'none';
+        return;
+      }
+
+      checkoutCard.style.display = 'block';
+      container.innerHTML = state.cart.map(c => `
+        <div class="store-card" style="padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-size:0.72rem; color:var(--blue-600); font-weight:700;">${c.storeName}</div>
+            <div style="font-size:0.9rem; font-weight:800;">${c.name}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${money(c.price)} × ${c.qty}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" data-cart-dec="${c.id}">−</button>
+            <strong style="min-width:18px;text-align:center;font-size:0.86rem;">${c.qty}</strong>
+            <button type="button" class="qty-btn" data-cart-inc="${c.id}">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-cart-dec]').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = state.cart.find(x => x.id === b.dataset.cartDec);
+          if (item) updateCartQty({ id: item.storeId, name: item.storeName, fee: item.fee }, item, -1);
+        });
+      });
+      container.querySelectorAll('[data-cart-inc]').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = state.cart.find(x => x.id === b.dataset.cartInc);
+          if (item) updateCartQty({ id: item.storeId, name: item.storeName, fee: item.fee }, item, 1);
+        });
+      });
+
+      const subTotal = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const deliveryFee = Math.max(...state.cart.map(c => c.fee || 60));
+      const grandTotal = subTotal + deliveryFee;
+
+      document.getElementById('subTotalText').textContent = money(subTotal);
+      document.getElementById('deliveryFeeText').textContent = money(deliveryFee);
+      document.getElementById('grandTotalText').textContent = money(grandTotal);
+    }
+
+    // Express Parcel Modal
+    const parcelModal = document.getElementById('parcelModal');
+    document.getElementById('openParcelModalBtn').addEventListener('click', () => parcelModal.classList.add('open'));
+    document.getElementById('closeParcelModalBtn').addEventListener('click', () => parcelModal.classList.remove('open'));
+    document.getElementById('addParcelToCartBtn').addEventListener('click', () => {
+      const pickup = document.getElementById('parcelPickupInput').value.trim();
+      const dropoff = document.getElementById('parcelDropoffInput').value.trim();
+      const desc = document.getElementById('parcelDescInput').value.trim();
+      const rPhone = document.getElementById('parcelRecipientPhone').value.trim();
+      if (!pickup || !dropoff || !desc) {
+        showToast('Enter pickup, drop-off, and package details');
+        return;
+      }
+      state.cart.push({
+        id: 'parcel_' + Date.now(),
+        storeId: 'express_parcel',
+        storeName: 'NileDrop Express Courier',
+        name: `Parcel: ${desc} (${pickup} → ${dropoff})`,
+        price: 90,
+        fee: 0,
+        qty: 1,
+        recipientPhone: rPhone
+      });
+      if (dropoff && !document.getElementById('deliveryAddressInput').value) {
+        document.getElementById('deliveryAddressInput').value = dropoff;
+      }
+      if (rPhone && !document.getElementById('deliveryPhoneInput').value) {
+        document.getElementById('deliveryPhoneInput').value = rPhone;
+      }
+      saveLocal();
+      renderCart();
+      parcelModal.classList.remove('open');
+      switchTab('cart');
+      showToast('Express parcel added to cart');
+    });
+
+    // Payment method selection
+    document.querySelectorAll('.pay-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pay-option').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.paymentMethod = btn.dataset.pay;
+        document.getElementById('txRefField').style.display = state.paymentMethod === 'Cash on Delivery' ? 'none' : 'block';
+      });
+    });
+
+    // Place Order -> Syncs straight to Provider App via Supabase
+    document.getElementById('placeOrderBtn').addEventListener('click', async () => {
+      if (!state.cart.length) return;
+      const address = document.getElementById('deliveryAddressInput').value.trim() || state.address;
+      const phone = document.getElementById('deliveryPhoneInput').value.trim() || (state.user && state.user.phone) || '';
+      const note = document.getElementById('deliveryNoteInput').value.trim();
+      const paymentRef = document.getElementById('paymentRefInput').value.trim();
+
+      if (!address || !phone) {
+        showToast('Please enter drop-off address and phone number');
+        return;
+      }
+
+      const subTotal = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
+      const deliveryFee = Math.max(...state.cart.map(c => c.fee || 60));
+      const grandTotal = subTotal + deliveryFee;
+
+      const order = {
+        id: 'ORD-' + Date.now().toString().slice(-6),
+        customerEmail: state.user.email,
+        customerName: state.user.name,
+        customerPhone: phone,
+        city: state.city,
+        address,
+        note,
+        paymentMethod: state.paymentMethod,
+        paymentRef,
+        items: state.cart.map(c => ({ name: c.name, storeName: c.storeName, qty: c.qty, price: c.price })),
+        subTotal,
+        deliveryFee,
+        total: grandTotal,
+        status: 'pending',
+        providerName: '',
+        providerPhone: '',
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+
+      state.orders.unshift(order);
+      state.cart = [];
+      state.address = address;
+      saveLocal();
+      renderStores();
+      renderCart();
+      renderOrders();
+      switchTab('orders');
+      showToast('Order placed! Broadcasting to nearby riders...');
+      await syncCustomerAndOrders(true);
+    });
+
+    // =========================================================================
+    // LIVE ORDERS & TRACKING RENDERER
+    // =========================================================================
+    function statusBadgeInfo(st) {
+      const map = {
+        pending: ['st-pending', 'Waiting for Rider'],
+        accepted: ['st-accepted', 'Rider Assigned'],
+        picked_up: ['st-picked_up', 'Picked Up'],
+        on_the_way: ['st-on_the_way', 'On The Way'],
+        delivered: ['st-delivered', 'Delivered'],
+        cancelled: ['st-cancelled', 'Cancelled']
+      };
+      return map[st] || ['st-pending', st || 'Pending'];
+    }
+
+    function renderOrders() {
+      const wrap = document.getElementById('ordersContainer');
+      if (!state.orders.length) {
+        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No orders yet. Place your first delivery from Browse.</div>`;
+        return;
+      }
+
+      const stepOrder = ['pending', 'accepted', 'picked_up', 'on_the_way', 'delivered'];
+
+      wrap.innerHTML = state.orders.map(o => {
+        const [cls, label] = statusBadgeInfo(o.status);
+        const curIdx = stepOrder.indexOf(o.status);
+        const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
+        return `
+          <div class="order-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <div>
+                <strong style="font-size:0.95rem; color:var(--navy-900);">${o.id}</strong>
+                <div style="font-size:0.74rem; color:var(--muted);">${new Date(o.createdAt).toLocaleString()}</div>
+              </div>
+              <span class="status-pill ${cls}">${label}</span>
+            </div>
+
+            <div style="font-size:0.83rem; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
+            <div style="font-size:0.77rem; color:var(--muted);">📍 ${o.address}</div>
+            <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">💳 ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
+
+            ${o.providerName ? `
+              <div style="margin-top:10px; padding:9px 11px; border-radius:11px; background:#eff6ff; font-size:0.8rem; color:var(--navy-900);">
+                🛵 <strong>Rider:</strong> ${o.providerName} ${o.providerPhone ? '• ' + o.providerPhone : ''}
+              </div>
+            ` : ''}
+
+            ${o.status !== 'cancelled' ? `
+              <div class="timeline">
+                <div class="tl-step ${curIdx >= 0 ? 'done' : ''}">Order Placed &amp; Broadcasted</div>
+                <div class="tl-step ${curIdx >= 1 ? 'done' : ''}">Accepted by Delivery Provider</div>
+                <div class="tl-step ${curIdx >= 2 ? 'done' : ''}">Package / Meal Picked Up</div>
+                <div class="tl-step ${curIdx >= 3 ? 'done' : ''}">Rider On The Way</div>
+                <div class="tl-step ${curIdx >= 4 ? 'done' : ''}">Delivered at Drop-off</div>
+              </div>
+            ` : ''}
+
+            ${o.status === 'pending' ? `
+              <button type="button" class="btn-secondary" data-cancel-ord="${o.id}" style="color:var(--rose-600); border-color:#fecdd3; margin-top:6px;">Cancel Order</button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-cancel-ord]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ord = state.orders.find(x => x.id === btn.dataset.cancelOrd);
+          if (!ord || ord.status !== 'pending') return;
+          ord.status = 'cancelled';
+          ord.updatedAt = Date.now();
+          saveLocal();
+          renderOrders();
+          showToast('Order cancelled');
+          await syncCustomerAndOrders(true);
+        });
+      });
+    }
+
+    // =========================================================================
+    // NAVIGATION & INITIALIZATION
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById('tab-' + tabName);
+      const nav = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+      if (panel) panel.classList.add('active');
+      if (nav) nav.classList.add('active');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('jumpOrdersBtn').addEventListener('click', () => switchTab('orders'));
+    document.getElementById('changeCityBtn').addEventListener('click', () => switchTab('profile'));
+
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeCategory = chip.dataset.cat;
+        renderStores();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderStores();
+    });
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      state.cart = [];
+      saveLocal();
+      renderStores();
+      renderCart();
+      showToast('Cart cleared');
+    });
+
+    document.getElementById('refreshOrdersBtn').addEventListener('click', () => syncCustomerAndOrders(false));
+
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+      state.city = document.getElementById('savedCitySelect').value;
+      state.address = document.getElementById('savedAddressInput').value.trim();
+      document.getElementById('activeCityLabel').textContent = state.city;
+      document.getElementById('deliveryAddressInput').value = state.address;
+      saveLocal();
+      showToast('Preferences saved');
+      await syncCustomerAndOrders(true);
+    });
+
+    document.getElementById('signOutBtn').addEventListener('click', () => {
+      state.user = null;
+      saveLocal();
+      document.getElementById('appShell').classList.remove('active');
+      document.getElementById('authScreen').classList.remove('hidden');
+    });
+
+    function enterApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.add('active');
+
+      document.getElementById('profileName').textContent = state.user.name || 'Customer';
+      document.getElementById('profileEmail').textContent = state.user.email || '';
+      document.getElementById('profilePhone').textContent = state.user.phone || '';
+      document.getElementById('activeCityLabel').textContent = state.city;
+      document.getElementById('savedCitySelect').value = state.city;
+      document.getElementById('savedAddressInput').value = state.address || '';
+      document.getElementById('deliveryAddressInput').value = state.address || '';
+      document.getElementById('deliveryPhoneInput').value = state.user.phone || '';
+
+      renderStores();
+      renderCart();
+      renderOrders();
+      syncCustomerAndOrders(true);
+    }
+
+    // Poll live order status every 10 seconds while active
+    setInterval(() => {
+      if (state.user && document.visibilityState === 'visible') {
+        syncCustomerAndOrders(true);
+      }
+    }, 10000);
+
+    if (state.user && state.user.email) {
+      enterApp();
+    }
+  </script>
+</body>
+</html>
