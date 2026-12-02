@@ -1,4 +1,4 @@
-# Ergaa Delivery - Customer – PWA
+# Ergaa Delivery - Platform Admin – PWA
 
 ## Files
 - index.html – the full application
