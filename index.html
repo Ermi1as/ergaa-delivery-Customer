@@ -179,11 +179,27 @@
     }
     .search-bar input { border: none; outline: none; width: 100%; font-size: 0.88rem; background: transparent; }
 
-    .cat-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
-    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
     .cat-chip {
-      flex-shrink: 0; border: 1.5px solid var(--border); background: #fff; color: var(--navy-800);
-      padding: 7px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: linear-gradient(160deg, #ffffff, #f4f8ff);
+      color: var(--navy-800);
+      padding: 10px 8px;
+      border-radius: 13px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
     .cat-chip.active { background: var(--navy-800); color: #fff; border-color: var(--navy-800); }
 
@@ -676,7 +692,7 @@
       <!-- TAB 1: HOME / MARKETPLACE -->
       <section id="tab-home" class="tab-panel active">
         <div class="hero-card">
-          <h2 data-i18n="heroTitle">E Fast Delivery to Your Door</h2>
+          <h2 data-i18n="heroTitle">E Delivery — Fast Delivery to Your Door</h2>
           <p data-i18n="heroSub">Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.</p>
           <div class="hero-actions">
             <button type="button" class="hero-btn light" id="openParcelModalBtn" data-i18n="sendParcelBtn">📦 Express Parcel</button>
@@ -746,6 +762,17 @@
               <strong>Chapa / Wallet</strong>
               <span>Online checkout</span>
             </button>
+          </div>
+
+          <div id="paymentAccountInfoBox" style="background:linear-gradient(155deg,#eff6ff,#f8fbff); border:1.5px solid #bfdbfe; border-radius:14px; padding:11px 13px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div style="font-size:0.72rem; font-weight:800; color:#1d4ed8; text-transform:uppercase; letter-spacing:0.03em;" id="payAccountProviderLabel">Telebirr Number &amp; Name</div>
+                <div style="font-size:0.95rem; font-weight:800; color:#091738; margin-top:2px;" id="payAccountNumberVal">+251 902 682 361</div>
+                <div style="font-size:0.8rem; font-weight:700; color:#334155;" id="payAccountHolderVal">Account Name: E Delivery</div>
+              </div>
+              <button type="button" id="copyPayAccountBtn" style="border:1.5px solid #93c5fd; background:#ffffff; color:#1d4ed8; font-weight:800; font-size:0.76rem; padding:7px 11px; border-radius:10px; cursor:pointer; flex-shrink:0;">Copy</button>
+            </div>
           </div>
 
           <div class="field" id="txRefField">
@@ -1302,10 +1329,10 @@
       en: {
         label: 'English',
         navBrowse: 'Browse', navCart: 'Cart', navOrders: 'Orders', navSettings: 'Settings',
-        heroTitle: 'E Fast Delivery to Your Door',
-        heroSub: 'Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.',
+        heroTitle: 'E Delivery — Fast Delivery to Your Door',
+        heroSub: 'Order meals, groceries, pharmacy items, or send an express rider with E Delivery.',
         sendParcelBtn: '📦 Express Parcel', trackOrderBtn: 'Track Order',
-        nearbyStores: 'Nearby Stores & Providers', yourCart: 'Your E Cart', myOrdersTitle: 'My Orders & Live Status',
+        nearbyStores: 'Nearby Stores & Providers', yourCart: 'Your E Delivery Cart', myOrdersTitle: 'My Orders & Live Status',
         deliveryAddressSec: 'DELIVERY PROFILE & ADDRESS', accountSec: 'ACCOUNT',
         signOutSwitch: 'Sign Out / Switch User', settingsSec: 'SETTINGS',
         language: 'Language', currency: 'Currency', textSize: 'Text Size',
@@ -1319,10 +1346,10 @@
       om: {
         label: 'Afaan Oromoo',
         navBrowse: 'Sakatta\'i', navCart: 'Kaartii', navOrders: 'Ajaja', navSettings: 'Qindaa\'ina',
-        heroTitle: 'E Saffisaa Balbala Keessanitti',
-        heroSub: 'Nyaata, mi\'a manaa, qoricha ykn E ariifachiisaa Telebirr, CBE ykn Maallaqaan ajajadhaa.',
-        sendParcelBtn: '📦 E Ergi', trackOrderBtn: 'Ajaja Hordofi',
-        nearbyStores: 'Suuqiiwwan Dhihoo Jiran', yourCart: 'Kaartii E Keessan', myOrdersTitle: 'Ajajawwan Koo',
+        heroTitle: 'E Delivery — Balbala Keessanitti',
+        heroSub: 'Nyaata, mi\'a manaa, qoricha ykn ergaa ariifachiisaa E Delivery irratti ajajadhaa.',
+        sendParcelBtn: '📦 E Delivery Parcel', trackOrderBtn: 'Ajaja Hordofi',
+        nearbyStores: 'Suuqiiwwan Dhihoo Jiran', yourCart: 'Kaartii E Delivery Keessan', myOrdersTitle: 'Ajajawwan Koo',
         deliveryAddressSec: 'TEESSOO GEESSAA', accountSec: 'HERREGA',
         signOutSwitch: 'Ba\'i / Fayyadamaa Jijjiiri', settingsSec: 'QINDAA\'INA',
         language: 'Afaan', currency: 'Maallaqa', textSize: 'Guddina Barreeffamaa',
@@ -1336,8 +1363,8 @@
       am: {
         label: 'አማርኛ',
         navBrowse: 'ፈልግ', navCart: 'ጋሪ', navOrders: 'ትዕዛዞች', navSettings: 'ቅንብሮች',
-        heroTitle: 'ፈጣን የኤርጋ ዴሊቨሪ እስከ በርዎ',
-        heroSub: 'ምግብ፣ ግሮሰሪ፣ መድኃኒት ወይም ፈጣን እሽግ በቴሌብር፣ ሲቢኢ ወይም በጥሬ ገንዘብ ይዘዙ።',
+        heroTitle: 'E Delivery — ፈጣን አገልግሎት እስከ በርዎ',
+        heroSub: 'ምግብ፣ ግሮሰሪ፣ መድኃኒት ወይም ፈጣን እሽግ በ E Delivery ይዘዙ።',
         sendParcelBtn: '📦 ፈጣን እሽግ', trackOrderBtn: 'ትዕዛዝ ተከታተል',
         nearbyStores: 'በአቅራቢያ ያሉ መደብሮች', yourCart: 'የእርስዎ ጋሪ', myOrdersTitle: 'የእኔ ትዕዛዞች',
         deliveryAddressSec: 'የመድረሻ አድራሻ', accountSec: 'መለያ',
@@ -1540,7 +1567,14 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       const chip = document.getElementById('cloudSyncChip');
       try {
         // 1. Pull Admin-published Store Catalog
-        const remoteCatalog = await cloudGetRow(CATALOG_FEED_KEY).catch(() => null);
+        const [remoteCatalog, remotePayCfg] = await Promise.all([
+          cloudGetRow(CATALOG_FEED_KEY).catch(() => null),
+          cloudGetRow(PAYMENT_INFO_KEY).catch(() => null)
+        ]);
+        if (remotePayCfg && typeof remotePayCfg === 'object') {
+          paymentAccountsConfig = Object.assign(paymentAccountsConfig, remotePayCfg);
+          renderSelectedPaymentAccountBox();
+        }
         if (remoteCatalog && Array.isArray(remoteCatalog.stores) && remoteCatalog.stores.length) {
           state.catalog = remoteCatalog.stores;
           renderStores();
@@ -2020,15 +2054,65 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       showToast('Express parcel added to cart');
     });
 
+
+    const PAYMENT_INFO_KEY = 'ergaa_payment_info';
+    let paymentAccountsConfig = {
+      telebirrNumber: '+251 902 682 361',
+      telebirrName: 'E Delivery',
+      cbeAccount: '1000482917365',
+      cbeName: 'E Delivery'
+    };
+
+    function renderSelectedPaymentAccountBox() {
+      const box = document.getElementById('paymentAccountInfoBox');
+      const provLbl = document.getElementById('payAccountProviderLabel');
+      const numEl = document.getElementById('payAccountNumberVal');
+      const nameEl = document.getElementById('payAccountHolderVal');
+      const txField = document.getElementById('txRefField');
+      if (!box || !provLbl || !numEl || !nameEl) return;
+
+      const method = state.paymentMethod || 'Telebirr';
+      if (txField) txField.style.display = method === 'Cash on Delivery' ? 'none' : 'block';
+
+      if (method === 'Telebirr') {
+        box.style.display = 'block';
+        provLbl.textContent = 'Telebirr Number & Name';
+        numEl.textContent = paymentAccountsConfig.telebirrNumber || '+251 902 682 361';
+        nameEl.textContent = 'Account Name: ' + (paymentAccountsConfig.telebirrName || 'E Delivery');
+      } else if (method === 'CBE Mobile') {
+        box.style.display = 'block';
+        provLbl.textContent = 'CBE Account Number & Name';
+        numEl.textContent = paymentAccountsConfig.cbeAccount || '1000482917365';
+        nameEl.textContent = 'Account Name: ' + (paymentAccountsConfig.cbeName || 'E Delivery');
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    const copyPayBtnEl = document.getElementById('copyPayAccountBtn');
+    if (copyPayBtnEl) {
+      copyPayBtnEl.addEventListener('click', async () => {
+        const val = (document.getElementById('payAccountNumberVal')?.textContent || '').trim();
+        if (!val) return;
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast('Copied: ' + val);
+        } catch (_) {
+          showToast('Account: ' + val);
+        }
+      });
+    }
+
     // Payment method selection
     document.querySelectorAll('.pay-option').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.pay-option').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.paymentMethod = btn.dataset.pay;
-        document.getElementById('txRefField').style.display = state.paymentMethod === 'Cash on Delivery' ? 'none' : 'block';
+        renderSelectedPaymentAccountBox();
       });
     });
+    renderSelectedPaymentAccountBox();
 
     // Place Order -> Syncs straight to E Service Provider App via Supabase
     document.getElementById('placeOrderBtn').addEventListener('click', async () => {
@@ -2114,68 +2198,84 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         const curIdx = stepOrder.indexOf(o.status);
         const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
         const pinCode = o.handoverPin || '----';
+        const isExpanded = Boolean(window.__expandedCustomerReceipts && window.__expandedCustomerReceipts[o.id]);
         return `
-          <div class="order-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-              <div>
-                <strong style="font-size:0.95rem; color:var(--navy-900);">${o.id}</strong>
-                <div style="font-size:0.74rem; color:var(--muted);">${toEthiopianDateTime(o.createdAt)}</div>
+          <div class="order-card" style="padding:13px 15px;">
+            <div data-toggle-receipt="${o.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:0.9rem; color:var(--blue-600); font-weight:800;">🧾</span>
+                <strong style="font-size:0.98rem; color:var(--navy-900); letter-spacing:0.02em;">${o.id}</strong>
               </div>
-              <span class="status-pill ${cls}">${label}</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="status-pill ${cls}">${label}</span>
+                <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">${isExpanded ? '▴' : '▾'}</span>
+              </div>
             </div>
 
-            <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
-            <div style="font-size:0.84rem; font-weight:600; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
-            <div style="font-size:0.77rem; color:var(--muted);">📍 ${o.address}</div>
-            <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">💳 ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
+            <div data-receipt-details="${o.id}" style="display:${isExpanded ? 'block' : 'none'}; margin-top:11px; padding-top:11px; border-top:1px solid #e2e8f0;">
+              <div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.createdAt)}</div>
+              <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
+              <div style="font-size:0.84rem; font-weight:600; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
+              <div style="font-size:0.77rem; color:var(--muted);">📍 ${o.address}</div>
+              <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">💳 ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
 
-            ${o.status !== 'cancelled' && o.status !== 'delivered' ? `
-              <div style="margin-top:9px; padding:8px 11px; border-radius:11px; background:#f0fdf4; border:1px dashed #6ee7b7; display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.76rem; font-weight:700; color:#065f46;">🔐 Delivery Handover PIN (Give to Rider):</span>
-                <strong style="font-size:1rem; letter-spacing:3px; color:#047857;">${pinCode}</strong>
-              </div>
-            ` : ''}
+              ${o.status !== 'cancelled' && o.status !== 'delivered' ? `
+                <div style="margin-top:9px; padding:8px 11px; border-radius:11px; background:#f0fdf4; border:1px dashed #6ee7b7; display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.76rem; font-weight:700; color:#065f46;">🔐 Delivery Handover PIN (Give to Rider):</span>
+                  <strong style="font-size:1rem; letter-spacing:3px; color:#047857;">${pinCode}</strong>
+                </div>
+              ` : ''}
 
-            ${o.providerName ? `
-              <div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:#eff6ff; font-size:0.8rem; color:var(--navy-900); display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <span>🛵 <strong>Rider:</strong> ${o.providerName}</span>
-                ${o.providerPhone ? `<a href="tel:${o.providerPhone}" style="color:var(--blue-600);font-weight:800;text-decoration:none;">📞 Call</a>` : ''}
-              </div>
-            ` : ''}
+              ${o.providerName ? `
+                <div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:#eff6ff; font-size:0.8rem; color:var(--navy-900); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span>🛵 <strong>Rider:</strong> ${o.providerName}</span>
+                  ${o.providerPhone ? `<a href="tel:${o.providerPhone}" style="color:var(--blue-600);font-weight:800;text-decoration:none;">📞 Call</a>` : ''}
+                </div>
+              ` : ''}
 
-            ${o.disputed || o.customerClaimNotReceived ? `
-              <div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:#fff1f2; border:1px solid #fecdd3; font-size:0.78rem; font-weight:700; color:var(--rose-600);">
-                ⚠️ Dispute Under Admin Review: ${o.disputeNote || 'Not received reported'}
-              </div>
-            ` : ''}
+              ${o.disputed || o.customerClaimNotReceived ? `
+                <div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:#fff1f2; border:1px solid #fecdd3; font-size:0.78rem; font-weight:700; color:var(--rose-600);">
+                  ⚠️ Dispute Under Admin Review: ${o.disputeNote || 'Not received reported'}
+                </div>
+              ` : ''}
 
-            ${o.status !== 'cancelled' ? `
-              <div class="timeline">
-                <div class="tl-step ${curIdx >= 0 ? 'done' : ''}">Order Placed &amp; Broadcasted</div>
-                <div class="tl-step ${curIdx >= 1 ? 'done' : ''}">Accepted by Delivery Provider</div>
-                <div class="tl-step ${curIdx >= 2 ? 'done' : ''}">Package / Meal Picked Up</div>
-                <div class="tl-step ${curIdx >= 3 ? 'done' : ''}">Rider On The Way</div>
-                <div class="tl-step ${curIdx >= 4 ? 'done' : ''}">Delivered at Drop-off</div>
-              </div>
-            ` : ''}
+              ${o.status !== 'cancelled' ? `
+                <div class="timeline">
+                  <div class="tl-step ${curIdx >= 0 ? 'done' : ''}">Order Placed &amp; Broadcasted</div>
+                  <div class="tl-step ${curIdx >= 1 ? 'done' : ''}">Accepted by Delivery Provider</div>
+                  <div class="tl-step ${curIdx >= 2 ? 'done' : ''}">Package / Meal Picked Up</div>
+                  <div class="tl-step ${curIdx >= 3 ? 'done' : ''}">Rider On The Way</div>
+                  <div class="tl-step ${curIdx >= 4 ? 'done' : ''}">Delivered at Drop-off</div>
+                </div>
+              ` : ''}
 
-            ${o.status === 'pending' ? `
-              <button type="button" class="btn-secondary" data-cancel-ord="${o.id}" style="color:var(--rose-600); border-color:#fecdd3; margin-top:6px;">Cancel Order</button>
-            ` : ''}
+              ${o.status === 'pending' ? `
+                <button type="button" class="btn-secondary" data-cancel-ord="${o.id}" style="color:var(--rose-600); border-color:#fecdd3; margin-top:6px;">Cancel Order</button>
+              ` : ''}
 
-            ${o.status === 'delivered' && !o.adminDeliveryConfirmed && o.customerReceiptStatus !== 'received' ? `
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-                <button type="button" class="btn-primary" data-confirm-received="${o.id}" style="padding:10px; font-size:0.8rem; background:var(--emerald-600);">✅ Received Item</button>
-                <button type="button" class="btn-secondary" data-not-received="${o.id}" style="margin-top:0; padding:10px; font-size:0.8rem; color:var(--rose-600); border-color:#fecdd3;">⚠️ Not Received</button>
-              </div>
-            ` : ''}
+              ${o.status === 'delivered' && !o.adminDeliveryConfirmed && o.customerReceiptStatus !== 'received' ? `
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                  <button type="button" class="btn-primary" data-confirm-received="${o.id}" style="padding:10px; font-size:0.8rem; background:var(--emerald-600);">✅ Received Item</button>
+                  <button type="button" class="btn-secondary" data-not-received="${o.id}" style="margin-top:0; padding:10px; font-size:0.8rem; color:var(--rose-600); border-color:#fecdd3;">⚠️ Not Received</button>
+                </div>
+              ` : ''}
 
-            ${o.customerReceiptStatus === 'received' || o.adminDeliveryConfirmed ? `
-              <div style="margin-top:8px; font-size:0.76rem; font-weight:700; color:var(--emerald-600);">✅ Receipt Confirmed</div>
-            ` : ''}
+              ${o.customerReceiptStatus === 'received' || o.adminDeliveryConfirmed ? `
+                <div style="margin-top:8px; font-size:0.76rem; font-weight:700; color:var(--emerald-600);">✅ Receipt Confirmed</div>
+              ` : ''}
+            </div>
           </div>
         `;
       }).join('');
+
+      window.__expandedCustomerReceipts = window.__expandedCustomerReceipts || {};
+      wrap.querySelectorAll('[data-toggle-receipt]').forEach(hdr => {
+        hdr.addEventListener('click', () => {
+          const id = hdr.dataset.toggleReceipt;
+          window.__expandedCustomerReceipts[id] = !window.__expandedCustomerReceipts[id];
+          renderOrders();
+        });
+      });
 
       wrap.querySelectorAll('[data-cancel-ord]').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -2699,7 +2799,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v31')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v32')) {
             reg.update().catch(() => {});
           }
         });
@@ -2710,7 +2810,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v31';
+    const APP_BUILD = 'v32';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
