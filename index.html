@@ -791,14 +791,8 @@
             <div style="font-size:0.8rem; color:var(--muted);" id="profilePhone">+251 ---</div>
           </div>
           <div class="field">
-            <label for="savedCitySelect">City / Zone</label>
-            <select id="savedCitySelect">
-              <option value="Adama — Bole / Franco">Adama — Bole / Franco</option>
-              <option value="Adama — Posta / Stadium">Adama — Posta / Stadium</option>
-              <option value="Bishoftu — Babogaya / Town">Bishoftu — Babogaya / Town</option>
-              <option value="Addis Ababa — Bole / Kazanchis">Addis Ababa — Bole / Kazanchis</option>
-              <option value="Dire Dawa — Kezira / Sabian">Dire Dawa — Kezira / Sabian</option>
-            </select>
+            <label for="savedCityInput">City / Zone</label>
+            <input type="text" id="savedCityInput" placeholder="Enter your city or zone (e.g., Adama — Bole)" />
           </div>
           <div class="field" style="margin-bottom:8px;">
             <label for="savedAddressInput">Manual Address / Default Landmark</label>
@@ -1064,14 +1058,8 @@
         <div style="font-size:0.78rem; color:#1d4ed8; font-weight:700; margin-top:4px;" id="modalCurrentLocSummary">📍 Adama — Bole / Franco</div>
       </div>
       <div class="field">
-        <label for="modalCitySelect">City / Zone</label>
-        <select id="modalCitySelect">
-          <option value="Adama — Bole / Franco">Adama — Bole / Franco</option>
-          <option value="Adama — Posta / Stadium">Adama — Posta / Stadium</option>
-          <option value="Bishoftu — Babogaya / Town">Bishoftu — Babogaya / Town</option>
-          <option value="Addis Ababa — Bole / Kazanchis">Addis Ababa — Bole / Kazanchis</option>
-          <option value="Dire Dawa — Kezira / Sabian">Dire Dawa — Kezira / Sabian</option>
-        </select>
+        <label for="modalCityInput">City / Zone</label>
+        <input type="text" id="modalCityInput" placeholder="Enter your city or zone (e.g., Adama — Bole)" />
       </div>
       <div class="field">
         <label for="modalManualAddressInput">Manual Address / Landmark</label>
@@ -2529,9 +2517,22 @@
             const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
             if (resp.ok) {
               const geo = await resp.json();
-              if (geo && geo.display_name) {
-                const shortParts = geo.display_name.split(',').slice(0, 3).map(s => s.trim()).filter(Boolean);
-                if (shortParts.length) readablePlace = `${shortParts.join(', ')} (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+              if (geo) {
+                const addrObj = geo.address || {};
+                const cityPart = addrObj.city || addrObj.town || addrObj.village || addrObj.state_district || addrObj.county || '';
+                const subPart = addrObj.suburb || addrObj.neighbourhood || addrObj.quarter || addrObj.road || '';
+                const detectedZone = [cityPart, subPart].filter(Boolean).join(' — ');
+                if (detectedZone) {
+                  state.city = detectedZone;
+                  const sCity = document.getElementById('savedCityInput');
+                  const mCity = document.getElementById('modalCityInput');
+                  if (sCity) sCity.value = detectedZone;
+                  if (mCity) mCity.value = detectedZone;
+                }
+                if (geo.display_name) {
+                  const shortParts = geo.display_name.split(',').slice(0, 3).map(s => s.trim()).filter(Boolean);
+                  if (shortParts.length) readablePlace = `${shortParts.join(', ')} (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                }
               }
             }
           } catch (_) {}
@@ -2561,7 +2562,7 @@
         document.getElementById('modalUserName').textContent = state.user.name || 'Customer';
         document.getElementById('modalUserEmail').textContent = state.user.email || '';
       }
-      document.getElementById('modalCitySelect').value = state.city;
+      document.getElementById('modalCityInput').value = state.city || '';
       document.getElementById('modalManualAddressInput').value = state.address || '';
       updateLocationDisplays();
       document.getElementById('userLocationModal').classList.add('open');
@@ -2582,9 +2583,9 @@
       if (inp) { inp.focus(); inp.select(); }
     });
     document.getElementById('saveModalLocationBtn').addEventListener('click', async () => {
-      state.city = document.getElementById('modalCitySelect').value;
+      state.city = document.getElementById('modalCityInput').value.trim() || 'Adama';
       state.address = document.getElementById('modalManualAddressInput').value.trim();
-      document.getElementById('savedCitySelect').value = state.city;
+      document.getElementById('savedCityInput').value = state.city || '';
       document.getElementById('savedAddressInput').value = state.address;
       document.getElementById('deliveryAddressInput').value = state.address;
       saveLocal();
@@ -2628,7 +2629,7 @@
     document.getElementById('refreshOrdersBtn').addEventListener('click', () => syncCustomerAndOrders(false));
 
     document.getElementById('saveProfileBtn').addEventListener('click', async () => {
-      state.city = document.getElementById('savedCitySelect').value;
+      state.city = document.getElementById('savedCityInput').value.trim() || 'Adama';
       state.address = document.getElementById('savedAddressInput').value.trim();
       updateLocationDisplays();
       document.getElementById('deliveryAddressInput').value = state.address;
@@ -2645,7 +2646,7 @@
       document.getElementById('profileEmail').textContent = state.user.email || '';
       document.getElementById('profilePhone').textContent = state.user.phone || '';
       updateLocationDisplays();
-      document.getElementById('savedCitySelect').value = state.city;
+      document.getElementById('savedCityInput').value = state.city || '';
       document.getElementById('savedAddressInput').value = state.address || '';
       document.getElementById('deliveryAddressInput').value = state.address || '';
       document.getElementById('deliveryPhoneInput').value = state.user.phone || '';
@@ -2687,7 +2688,7 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v21')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v23')) {
             reg.update().catch(() => {});
           }
         });
@@ -2696,9 +2697,9 @@
 
 
     // =========================================================================
-    // CHECK FOR UPDATES (Silently clears SW & caches and reloads latest version)
+    // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v21';
+    const APP_BUILD = 'v23';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -2708,26 +2709,9 @@
       try { info = JSON.parse(localStorage.getItem('ergaa_just_updated_customer') || 'null'); } catch (_) {}
       if (!info) return;
       try { localStorage.removeItem('ergaa_just_updated_customer'); } catch (_) {}
-      setTimeout(async () => {
-        if (info.from === APP_BUILD) {
-          showToast('Updated (' + APP_BUILD + ')');
-          return;
-        }
-        try {
-          const res = await fetch('./changelog.json?_u=' + Date.now(), { cache: 'no-store' });
-          if (res.ok) {
-            const log = await res.json();
-            const notes = Object.keys(log)
-              .filter(k => buildNum(k) > buildNum(info.from) && buildNum(k) <= buildNum(APP_BUILD))
-              .sort((x, y) => buildNum(y) - buildNum(x))
-              .map(k => k + ': ' + (log[k] || []).join('; '))
-              .join(' | ');
-            showToast(notes ? 'Updated to ' + APP_BUILD + ' — ' + notes : 'Updated to ' + APP_BUILD);
-            return;
-          }
-        } catch (_) {}
-        showToast('Updated to ' + APP_BUILD);
-      }, 700);
+      setTimeout(() => {
+        showToast('Updated');
+      }, 600);
     })();
 
     async function hardRefreshApp(newVersion) {
@@ -2770,10 +2754,14 @@
           return;
         }
         if (!remote) {
-          showToast('Could not read the latest version.');
+          showToast('Up to date');
           return;
         }
-        await hardRefreshApp(remote);
+        if (buildNum(remote) > buildNum(APP_BUILD)) {
+          await hardRefreshApp(remote);
+        } else {
+          showToast('Up to date');
+        }
       } finally {
         updateBusy = false;
       }
