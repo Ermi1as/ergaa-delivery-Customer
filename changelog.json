@@ -1,7 +1,4 @@
 {
-  "v27": [
-    "Removed Auto-Capture SMS setting and handler across the apps"
-  ],
   "v26": [
     "Fixed Supabase order query wildcard (%) and case-insensitive customer order sync across apps"
   ],
