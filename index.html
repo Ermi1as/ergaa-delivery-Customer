@@ -149,10 +149,20 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%;
     }
     .sync-chip {
-      font-size: 0.72rem; font-weight: 700; padding: 6px 11px; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35);
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      width: 36px; height: 36px; padding: 0; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.12); color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer; flex-shrink: 0; transition: transform .2s, background .2s, color .2s;
     }
+    .sync-chip.synced {
+      background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: rgba(110, 231, 183, 0.45);
+    }
+    .sync-chip.offline {
+      background: rgba(244, 63, 94, 0.25); color: #fda4af; border-color: rgba(253, 164, 175, 0.45);
+    }
+    .sync-chip.spinning svg { animation: spinSyncIcon 0.85s linear infinite; }
+    @keyframes spinSyncIcon { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
     .container { padding: 12px 14px 24px; }
     .tab-panel { display: none; }
@@ -684,7 +694,14 @@
           <span id="topUserNameLabel">Customer</span>
           <span>▾</span>
         </div>
-        <button type="button" class="sync-chip" id="cloudSyncChip">Synced</button>
+        <button type="button" class="sync-chip" id="cloudSyncChip" aria-label="Sync with server" title="Sync with server">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+    <path d="M3 3v5h5"/>
+    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+    <path d="M16 16h5v5"/>
+  </svg>
+</button>
       </div>
     </header>
 
@@ -976,7 +993,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v33</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v35</span> ›</span>
           </div>
         </div>
       </section>
@@ -1565,6 +1582,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
     async function syncCustomerAndOrders(silent = true) {
       if (!state.user) return;
       const chip = document.getElementById('cloudSyncChip');
+      if (chip) chip.classList.add('spinning');
       try {
         // 1. Pull Admin-published Store Catalog
         const [remoteCatalog, remotePayCfg] = await Promise.all([
@@ -1628,17 +1646,21 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         saveLocal();
         renderOrders();
         if (chip) {
-          chip.textContent = 'Synced';
-          chip.style.background = 'rgba(16, 185, 129, 0.2)';
-          chip.style.color = '#6ee7b7';
+          chip.classList.remove('offline', 'spinning');
+          chip.classList.add('synced');
+          chip.title = 'Synced with server';
+        }
+        if (!window.__customerSyncOpenedToastShown || !silent) {
+          window.__customerSyncOpenedToastShown = true;
+          showToast('Synced');
         }
         /* silent sync */
       } catch (err) {
         lastSyncError = err && err.message ? err.message : 'Network error';
         if (chip) {
-          chip.textContent = 'Offline Mode';
-          chip.style.background = 'rgba(244, 63, 94, 0.25)';
-          chip.style.color = '#fda4af';
+          chip.classList.remove('synced', 'spinning');
+          chip.classList.add('offline');
+          chip.title = 'Offline: ' + lastSyncError;
         }
         /* silent sync */
       }
@@ -2213,7 +2235,11 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       const stepOrder = ['pending', 'accepted', 'picked_up', 'on_the_way', 'delivered'];
 
       wrap.innerHTML = state.orders.map(o => {
-        const [cls, label] = statusBadgeInfo(o.status);
+        let [cls, label] = statusBadgeInfo(o.status);
+        if (o.status === 'accepted' && !o.adminDispatchApproved) {
+          cls = 'st-pending';
+          label = 'Awaiting Admin Approval';
+        }
         const curIdx = stepOrder.indexOf(o.status);
         const itemsSummary = (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ');
         const pinCode = o.handoverPin || '----';
@@ -2261,7 +2287,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
               ${o.status !== 'cancelled' ? `
                 <div class="timeline">
                   <div class="tl-step ${curIdx >= 0 ? 'done' : ''}">Order Placed &amp; Broadcasted</div>
-                  <div class="tl-step ${curIdx >= 1 ? 'done' : ''}">Accepted by Delivery Provider</div>
+                  <div class="tl-step ${curIdx >= 1 ? 'done' : ''}">${o.status === 'accepted' && !o.adminDispatchApproved ? 'Rider Accepted — Waiting for Admin Approval' : 'Rider Accepted &amp; Approved by Admin'}</div>
                   <div class="tl-step ${curIdx >= 2 ? 'done' : ''}">Package / Meal Picked Up</div>
                   <div class="tl-step ${curIdx >= 3 ? 'done' : ''}">Rider On The Way</div>
                   <div class="tl-step ${curIdx >= 4 ? 'done' : ''}">Delivered at Drop-off</div>
@@ -2636,6 +2662,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     document.getElementById('signOutRow').addEventListener('click', () => {
       state.user = null;
       saveLocal();
+      window.__customerSyncOpenedToastShown = false;
       document.getElementById('appShell').classList.remove('active');
       document.getElementById('authScreen').classList.remove('hidden');
       showToast('Signed out');
@@ -2777,7 +2804,6 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       const inp = document.getElementById('savedAddressInput');
       if (inp) { inp.focus(); inp.select(); }
     });
-    document.getElementById('cloudSyncChip').addEventListener('click', () => syncCustomerAndOrders(false));
 
     document.querySelectorAll('.cat-chip').forEach(chip => {
       chip.addEventListener('click', () => {
@@ -2866,7 +2892,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v33')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v35')) {
             reg.update().catch(() => {});
           }
         });
@@ -2877,7 +2903,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v33';
+    const APP_BUILD = 'v35';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
