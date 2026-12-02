@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "E Deliver",
-  "short_name": "E Deliver",
+  "name": "Ergaa Delivery - Customer",
+  "short_name": "Ergaa Customer",
   "description": "Fast local delivery for meals, groceries, pharmacy items, and express parcels with Telebirr, CBE, or Cash.",
   "start_url": "./index.html",
   "scope": "./",
@@ -47,14 +47,14 @@
       "sizes": "540x720",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "E Deliver Mobile View"
+      "label": "Ergaa Customer Mobile View"
     },
     {
       "src": "./screenshot-wide.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "E Deliver Desktop & Tablet View"
+      "label": "Ergaa Customer Desktop & Tablet View"
     }
   ],
   "prefer_related_applications": false,
@@ -111,7 +111,7 @@
   "file_handlers": [
     {
       "action": "./index.html",
-      "name": "E Deliver data",
+      "name": "Ergaa Customer data",
       "accept": {
         "text/csv": [
           ".csv"
@@ -146,7 +146,7 @@
     {
       "name": "My Orders",
       "short_name": "My Orders",
-      "description": "Track your active E Deliver orders and cart",
+      "description": "Track your active Ergaa Delivery orders and cart",
       "tag": "ergaa-customer-orders",
       "template": "ergaa-customer-orders",
       "ms_ac_template": "./widgets/status-template.json",

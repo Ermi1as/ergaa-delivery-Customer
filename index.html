@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>E Deliver — Customer App</title>
+  <title>Ergaa Delivery — Customer App</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -595,7 +595,7 @@
     <div class="pin-lock-card">
       <div class="brand-badge" style="margin:0 auto 12px;">ER</div>
       <h3 style="font-size:1.1rem; font-weight:800; color:var(--navy-900); margin-bottom:4px;" data-i18n="enterPinTitle">Enter App PIN</h3>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock E Deliver</p>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" data-i18n="enterPinSub">Enter your 4-digit security PIN to unlock Ergaa Delivery</p>
       <div class="field">
         <input type="password" id="unlockPinInput" class="otp-input" maxlength="4" inputmode="numeric" placeholder="••••" />
       </div>
@@ -609,7 +609,7 @@
       <div class="brand-row">
         <div class="brand-badge">ER</div>
         <div>
-          <div class="brand-title">E Deliver</div>
+          <div class="brand-title">Ergaa Delivery</div>
           <div class="brand-sub">Customer App — Food, Groceries, Pharmacy &amp; Express Parcel</div>
         </div>
       </div>
@@ -676,7 +676,7 @@
       <!-- TAB 1: HOME / MARKETPLACE -->
       <section id="tab-home" class="tab-panel active">
         <div class="hero-card">
-          <h2 data-i18n="heroTitle">E Deliver — Fast Delivery to Your Door</h2>
+          <h2 data-i18n="heroTitle">Ergaa Fast Delivery to Your Door</h2>
           <p data-i18n="heroSub">Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.</p>
           <div class="hero-actions">
             <button type="button" class="hero-btn light" id="openParcelModalBtn" data-i18n="sendParcelBtn">📦 Express Parcel</button>
@@ -708,7 +708,7 @@
       <!-- TAB 2: CART & CHECKOUT -->
       <section id="tab-cart" class="tab-panel">
         <div class="sec-head">
-          <h3 data-i18n="yourCart">Your Cart</h3>
+          <h3 data-i18n="yourCart">Your Ergaa Cart</h3>
           <button type="button" id="clearCartBtn" style="border:none;background:none;color:var(--rose-600);font-weight:700;font-size:0.8rem;cursor:pointer;">Clear</button>
         </div>
 
@@ -962,7 +962,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v26</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v15</span> ›</span>
           </div>
         </div>
       </section>
@@ -1081,7 +1081,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid #e2e8f0; flex-shrink:0;">
         <div>
           <h3 style="font-size:1.04rem; font-weight:800; color:#091738;" id="supportChatTitle">Direct Message to Support Team</h3>
-          <div style="font-size:0.75rem; font-weight:800; color:#059669;" id="agentPresenceIndicator">● Checking E Deliver Support status...</div>
+          <div style="font-size:0.75rem; font-weight:800; color:#059669;" id="agentPresenceIndicator">● Checking E Delivery Support status...</div>
         </div>
         <button type="button" id="closeSupportChatBtn" style="border:none;background:#eef2f7;color:#0f2557;width:32px;height:32px;border-radius:50%;font-size:1rem;font-weight:800;cursor:pointer;">✕</button>
       </div>
@@ -1247,31 +1247,66 @@
     }
 
     async function cloudFetchAllOrders() {
-      const q = `email=like.${encodeURIComponent(ORDER_PREFIX + '*')}&select=*&limit=500`;
-      let res = await rawRest(CLOUD_TABLE, q, 'GET');
-      if (!res.ok) {
-        const q2 = `user_email=like.${encodeURIComponent(ORDER_PREFIX + '*')}&select=*&limit=500`;
-        const res2 = await rawRest(CLOUD_TABLE, q2, 'GET');
-        if (!res2.ok) {
-          throw new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
+      const patterns = [
+        `email=like.${encodeURIComponent(ORDER_PREFIX + '%')}&select=*&limit=500`,
+        `user_email=like.${encodeURIComponent(ORDER_PREFIX + '%')}&select=*&limit=500`
+      ];
+      let rows = [];
+      let lastErr = null;
+      for (const q of patterns) {
+        try {
+          const res = await rawRest(CLOUD_TABLE, q, 'GET');
+          if (res.ok && Array.isArray(res.json)) {
+            rows = rows.concat(res.json);
+          } else if (!res.ok) {
+            lastErr = new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
+          }
+        } catch (e) {
+          lastErr = e;
         }
-        res = res2;
       }
+
+      try {
+        const allRows = await cloudListAllRows();
+        allRows.forEach(r => {
+          const key = String(r.user_email || r.email || '');
+          const p = parsePayloadValue(r.payload);
+          if (key.startsWith(ORDER_PREFIX) || (p && typeof p === 'object' && typeof p.id === 'string' && p.id.startsWith('ERG-'))) {
+            rows.push({
+              email: key,
+              user_email: key,
+              payload: p,
+              updated_at: r.updated_at
+            });
+          }
+        });
+      } catch (e) {
+        if (!rows.length && !lastErr) lastErr = e;
+      }
+
+      if (!rows.length && lastErr) {
+        throw lastErr;
+      }
+
       const map = new Map();
-      (Array.isArray(res.json) ? res.json : []).forEach(r => {
+      rows.forEach(r => {
         const p = parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records);
         if (p && typeof p === 'object' && p.id) {
+          if (p.customerEmail) p.customerEmail = String(p.customerEmail).trim().toLowerCase();
+          if (p.providerEmail) p.providerEmail = String(p.providerEmail).trim().toLowerCase();
           const prev = map.get(p.id);
-          if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) {
-            map.set(p.id, p);
+          if (!prev || Number(p.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
+            map.set(p.id, Object.assign({}, prev || {}, p));
           }
         }
       });
-      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return Array.from(map.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
 
     async function cloudSaveSingleOrder(orderObj) {
       if (!orderObj || !orderObj.id) return;
+      if (orderObj.customerEmail) orderObj.customerEmail = String(orderObj.customerEmail).trim().toLowerCase();
+      if (orderObj.providerEmail) orderObj.providerEmail = String(orderObj.providerEmail).trim().toLowerCase();
       orderObj.updatedAt = Date.now();
       await cloudUpsertRow(ORDER_PREFIX + orderObj.id, orderObj);
     }
@@ -1280,10 +1315,10 @@
       en: {
         label: 'English',
         navBrowse: 'Browse', navCart: 'Cart', navOrders: 'Orders', navSettings: 'Settings',
-        heroTitle: 'E Deliver — Fast Delivery to Your Door',
+        heroTitle: 'Ergaa Fast Delivery to Your Door',
         heroSub: 'Order meals, groceries, pharmacy items, or send an express rider across town with Telebirr, CBE, or Cash.',
         sendParcelBtn: '📦 Express Parcel', trackOrderBtn: 'Track Order',
-        nearbyStores: 'Nearby Stores & Providers', yourCart: 'Your Cart', myOrdersTitle: 'My Orders & Live Status',
+        nearbyStores: 'Nearby Stores & Providers', yourCart: 'Your Ergaa Cart', myOrdersTitle: 'My Orders & Live Status',
         deliveryAddressSec: 'DELIVERY PROFILE & ADDRESS', accountSec: 'ACCOUNT',
         signOutSwitch: 'Sign Out / Switch User', settingsSec: 'SETTINGS',
         language: 'Language', currency: 'Currency', textSize: 'Text Size',
@@ -1292,12 +1327,12 @@
         dataMgmtSec: 'DATA MANAGEMENT', backupCsv: 'Backup Data (.csv)', restoreCsv: 'Restore Data (.csv)',
         securitySec: 'SECURITY', pinLock: 'Set up PIN Lock',
         supportSec: 'SUPPORT TEAM', directMessage: 'Direct Message', emailSupport: 'Email Support', appSec: 'APP', checkForUpdates: 'Check for Updates',
-        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock E Deliver', unlockBtn: 'Unlock'
+        enterPinTitle: 'Enter App PIN', enterPinSub: 'Enter your 4-digit security PIN to unlock Ergaa Delivery', unlockBtn: 'Unlock'
       },
       om: {
         label: 'Afaan Oromoo',
         navBrowse: 'Sakatta\'i', navCart: 'Kaartii', navOrders: 'Ajaja', navSettings: 'Qindaa\'ina',
-        heroTitle: 'E Deliver: Ergaa Saffisaa Balbala Keessanitti',
+        heroTitle: 'Ergaa Saffisaa Balbala Keessanitti',
         heroSub: 'Nyaata, mi\'a manaa, qoricha ykn ergaa ariifachiisaa Telebirr, CBE ykn Maallaqaan ajajadhaa.',
         sendParcelBtn: '📦 Ergaa Ergi', trackOrderBtn: 'Ajaja Hordofi',
         nearbyStores: 'Suuqiiwwan Dhihoo Jiran', yourCart: 'Kaartii Ergaa Keessan', myOrdersTitle: 'Ajajawwan Koo',
@@ -1309,7 +1344,7 @@
         dataMgmtSec: 'BULCHIINSA DAATAA', backupCsv: 'Daataa Kuusi (.csv)', restoreCsv: 'Daataa Deebisi (.csv)',
         securitySec: 'NAGEENYA', pinLock: 'PIN Cufiinsa Qindeessi',
         supportSec: 'GARGAARSA', directMessage: 'Ergaa Kallattii', emailSupport: 'Deeggarsa Imeelii', appSec: 'APP', checkForUpdates: 'Fooyya\'iinsa Sakatta\'i',
-        enterPinTitle: 'PIN Galchi', enterPinSub: 'E Deliver banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
+        enterPinTitle: 'PIN Galchi', enterPinSub: 'Ergaa Delivery banuuf lakkoofsa PIN 4 galchi', unlockBtn: 'Bani'
       },
       am: {
         label: 'አማርኛ',
@@ -1326,7 +1361,7 @@
         dataMgmtSec: 'የዳታ አስተዳደር', backupCsv: 'ዳታ አስቀምጥ (.csv)', restoreCsv: 'ዳታ መልስ (.csv)',
         securitySec: 'ደህንነት', pinLock: 'የPIN መቆለፊያ አዘጋጅ',
         supportSec: 'የድጋፍ ቡድን', directMessage: 'ቀጥታ መልዕክት', emailSupport: 'የኢሜይል ድጋፍ', appSec: 'መተግበሪያ', checkForUpdates: 'ዝማኔዎችን ይፈትሹ',
-        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'E Deliver ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
+        enterPinTitle: 'የመተግበሪያ PIN ያስገቡ', enterPinSub: 'Ergaa Delivery ለመክፈት ባለ 4-አሃዝ PIN ያስገቡ', unlockBtn: 'ክፈት'
       }
     };
 
@@ -1564,14 +1599,22 @@
         }
 
         // 4. Merge latest rider/admin updates into local customer orders
+        const myEmailLower = String((state.user && state.user.email) || '').trim().toLowerCase();
         const myOrders = [];
         remoteById.forEach(o => {
-          if (o && o.customerEmail === state.user.email) {
+          if (!o) return;
+          const oCustLower = String(o.customerEmail || '').trim().toLowerCase();
+          if (!myEmailLower || !oCustLower || oCustLower === myEmailLower) {
             const prev = state.orders.find(x => x.id === o.id);
             if (prev && prev.status !== o.status && state.settings.pushEnabled && 'Notification' in window && Notification.permission === 'granted') {
-              try { new Notification('E Deliver Update', { body: `Order ${o.id} is now ${o.status.replace('_', ' ')}` }); } catch (_) {}
+              try { new Notification('Ergaa Delivery Update', { body: `Order ${o.id} is now ${o.status.replace('_', ' ')}` }); } catch (_) {}
             }
             myOrders.push(o);
+          }
+        });
+        (state.orders || []).forEach(lo => {
+          if (lo && lo.id && !myOrders.some(m => m.id === lo.id)) {
+            myOrders.push(lo);
           }
         });
         state.orders = myOrders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -1649,8 +1692,8 @@
           to_name: toName || toEmail.split('@')[0],
           otp_code: otpCode,
           code: otpCode,
-          from_name: 'E Deliver',
-          app_name: 'E Deliver'
+          from_name: 'Ergaa Delivery',
+          app_name: 'Ergaa Delivery'
         }
       };
       if (EMAILJS_CFG.privateKey) payload.accessToken = EMAILJS_CFG.privateKey;
@@ -1994,7 +2037,7 @@
       state.cart.push({
         id: 'parcel_' + Date.now(),
         storeId: 'express_parcel',
-        storeName: 'E Deliver Express Courier',
+        storeName: 'Ergaa Express Courier',
         name: `Parcel: ${desc} (${pickup} → ${dropoff})`,
         price: 90,
         image: parcelImg,
@@ -2025,7 +2068,7 @@
       });
     });
 
-    // Place Order -> Syncs straight to E Deliver Rider App via Supabase
+    // Place Order -> Syncs straight to Ergaa Service Provider App via Supabase
     document.getElementById('placeOrderBtn').addEventListener('click', async () => {
       if (!state.cart.length) return;
       const address = document.getElementById('deliveryAddressInput').value.trim() || state.address;
@@ -2046,7 +2089,7 @@
       const order = {
         id: 'ERG-' + Date.now().toString().slice(-6),
         handoverPin,
-        customerEmail: state.user.email,
+        customerEmail: String(state.user.email || '').trim().toLowerCase(),
         customerName: state.user.name,
         customerPhone: phone,
         city: state.city,
@@ -2098,7 +2141,7 @@
     function renderOrders() {
       const wrap = document.getElementById('ordersContainer');
       if (!state.orders.length) {
-        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No orders yet. Place your first delivery from Browse.</div>`;
+        wrap.innerHTML = `<div class="store-card" style="text-align:center;color:var(--muted);padding:28px 16px;">No orders yet. Place your first Ergaa delivery from Browse.</div>`;
         return;
       }
 
@@ -2341,7 +2384,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `e-deliver-customer-backup-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `ergaa-customer-backup-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -2383,12 +2426,12 @@
             const createdMs = Date.parse(cols[1]) || Date.now();
             state.orders.push({
               id,
-              customerEmail: state.user.email,
+              customerEmail: String(state.user.email || '').trim().toLowerCase(),
               customerName: state.user.name,
               customerPhone: state.user.phone,
               city: cols[2] || state.city,
               address: cols[3] || '',
-              items: [{ name: cols[4] || 'Restored Order', storeName: 'E Deliver', qty: 1, price: Number(cols[7]) || 0 }],
+              items: [{ name: cols[4] || 'Restored Order', storeName: 'Ergaa Delivery', qty: 1, price: Number(cols[7]) || 0 }],
               paymentMethod: cols[5] || 'Telebirr',
               paymentRef: cols[6] || '',
               subTotal: Number(cols[7]) || 0,
@@ -2464,8 +2507,8 @@
     });
 
     document.getElementById('emailSupportRow').addEventListener('click', () => {
-      const subject = encodeURIComponent(`E Deliver Support — ${state.user ? state.user.email : ''}`);
-      const body = encodeURIComponent(`Hello E Deliver Support Team,\n\nCustomer: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nCity: ${state.city}\n\nHow can we help you?\n`);
+      const subject = encodeURIComponent(`Ergaa Delivery Support — ${state.user ? state.user.email : ''}`);
+      const body = encodeURIComponent(`Hello Ergaa Support Team,\n\nCustomer: ${state.user ? state.user.name : ''}\nEmail: ${state.user ? state.user.email : ''}\nCity: ${state.city}\n\nHow can we help you?\n`);
       window.location.href = `mailto:support@ergaadelivery.com?subject=${subject}&body=${body}`;
     });
 
@@ -2698,7 +2741,7 @@
         .observe(chip, { childList: true, characterData: true, subtree: true });
     })();
   
-    // Auto-unregister any stale E Deliver service workers so updated builds activate immediately
+    // Auto-unregister any stale Ergaa service workers so updated builds activate immediately
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
@@ -2782,33 +2825,6 @@
     }
     const checkUpdateRowEl = document.getElementById('checkUpdateRow');
     if (checkUpdateRowEl) checkUpdateRowEl.addEventListener('click', checkForUpdates);
-
-    // Silent update check on launch (loop-guarded) + gentle notice when returning to the app
-    let _autoChkAt = 0;
-    async function autoCheckUpdate(silentReload) {
-      const now = Date.now();
-      if (now - _autoChkAt < 60000) return;
-      _autoChkAt = now;
-      try {
-        const res = await fetch('./sw.js?_u=' + now, { cache: 'no-store' });
-        if (!res || !res.ok) return;
-        const m = (await res.text()).match(/CACHE_NAME\s*=\s*'[^']*?(v\d+)'/);
-        const remote = m ? m[1] : null;
-        if (remote && buildNum(remote) > buildNum(APP_BUILD)) {
-          if (silentReload) {
-            const tries = Number(sessionStorage.getItem('e_upd_tries') || 0);
-            if (tries < 2) { sessionStorage.setItem('e_upd_tries', String(tries + 1)); await hardRefreshApp(remote); }
-          } else {
-            showToast('New version available — open Settings › Check for Updates');
-          }
-        } else {
-          sessionStorage.removeItem('e_upd_tries');
-        }
-      } catch (_) {}
-    }
-    setTimeout(() => autoCheckUpdate(true), 2500);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) autoCheckUpdate(false); });
-
 
 
     // =========================================================================
@@ -2951,8 +2967,8 @@
           {
             id: 'welcome_msg',
             from: 'support',
-            senderName: 'E Deliver Support',
-            text: `Welcome to E Deliver, ${uName}! 👋 Do you have any question, suggestion, or recommendation for our team? Send your message below—once our live support agent accepts it, you can chat directly right here.`,
+            senderName: 'E Delivery Support',
+            text: `Welcome to E Delivery, ${uName}! 👋 Do you have any question, suggestion, or recommendation for our team? Send your message below—once our live support agent accepts it, you can chat directly right here.`,
             ts: Date.now()
           }
         ]
@@ -2967,7 +2983,7 @@
       const inputEl = document.getElementById('supportChatInput');
 
       const agentLive = isSupportAgentCurrentlyLive(liveAgentPresence);
-      const agentName = (liveAgentPresence && liveAgentPresence.agentName) || 'E Deliver Agent';
+      const agentName = (liveAgentPresence && liveAgentPresence.agentName) || 'E Delivery Agent';
 
       if (presEl) {
         if (agentLive) {
@@ -3032,7 +3048,7 @@
         return `
           <div class="chat-bubble ${isMe ? 'me' : 'support'}">
             <div>${safeText}</div>
-            <span class="chat-meta">${isMe ? 'You' : (m.senderName || 'E Deliver Support')} • ${timeStr}</span>
+            <span class="chat-meta">${isMe ? 'You' : (m.senderName || 'E Delivery Support')} • ${timeStr}</span>
           </div>
         `;
       }).join('');
