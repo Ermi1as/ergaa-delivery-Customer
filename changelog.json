@@ -1,7 +1,4 @@
 {
-  "v28": [
-    "Removed Auto-Capture SMS toggle and SMS capture code"
-  ],
   "v27": [
     "Removed Auto-Capture SMS setting and handler across the apps"
   ],

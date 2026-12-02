@@ -1458,7 +1458,27 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
     }
 
     // =========================================================================
-// =========================================================================
+    window.onNativeSmsReceived = function(sender, body) {
+      if (!state.settings.autoSmsCapture) return { status: 'disabled' };
+      const txt = String(body || '');
+      const refMatch = txt.match(/\b(FT[A-Z0-9]{6,}|[A-Z0-9]{10,14})\b/i);
+      if (refMatch) {
+        const refInput = document.getElementById('paymentRefInput');
+        if (refInput && !refInput.value) {
+          refInput.value = refMatch[1].toUpperCase();
+        }
+        if (/telebirr/i.test(txt)) state.paymentMethod = 'Telebirr';
+        else if (/cbe|commercial bank/i.test(txt)) state.paymentMethod = 'CBE Mobile';
+        document.querySelectorAll('.pay-option').forEach(b => {
+          b.classList.toggle('active', b.dataset.pay === state.paymentMethod);
+        });
+        showToast(`Captured SMS payment ref: ${refMatch[1].toUpperCase()}`);
+        return { status: 'captured', ref: refMatch[1] };
+      }
+      return { status: 'ignored' };
+    };
+
+    // =========================================================================
     // SUPABASE REST SYNC (Orders Feed + Admin Published Store Catalog)
     // =========================================================================
 
@@ -2628,7 +2648,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v28')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v27')) {
             reg.update().catch(() => {});
           }
         });
@@ -2639,7 +2659,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v28';
+    const APP_BUILD = 'v27';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
