@@ -993,7 +993,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v36</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v37</span> ›</span>
           </div>
         </div>
       </section>
@@ -1141,8 +1141,8 @@
     // =========================================================================
     // RESILIENT SUPABASE SYNC ENGINE FOR `ergaa-delivery_user_data`
     // =========================================================================
-    const SUPABASE_URL = 'https://qjuolditddurvzuamkka.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_rUhThrNnTqf5DCqrQuXh3Q_ZZPLwIVv';
+    const SUPABASE_URL = 'https://nfovqqytoursqrnxflkn.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable__UyEJEEjRK8m4z4qCKGqnA_CFLt0Y5i';
     const CLOUD_TABLE = 'ergaa-delivery_user_data';
     const ORDER_PREFIX = 'ergaa_ord:';
     const ORDERS_FEED_KEY = 'ergaa_orders_feed';
@@ -2892,7 +2892,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v36')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v37')) {
             reg.update().catch(() => {});
           }
         });
@@ -2903,7 +2903,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v36';
+    const APP_BUILD = 'v37';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
