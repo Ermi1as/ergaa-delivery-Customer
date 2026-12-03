@@ -2912,7 +2912,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     setInterval(() => { if ((state.admin || state.user) && document.visibilityState === 'visible' && navigator.onLine !== false) { syncCustomerAndOrders(true); } }, 18000);
 
     if (state.user && state.user.email) {
-      enterApp();
+      setTimeout(() => enterApp(), 0);
     }
   
     // Tap the sync chip to retry immediately and display exact reason if Offline Mode persists
@@ -2945,7 +2945,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v39';
+    const APP_BUILD = 'v40';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -3384,6 +3384,165 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
         refreshAgentPresenceOnly();
       }
     }, 30000);
+
+  
+    /* ==========================================================================
+       GOVERNANCE: emergency shutdown (kill switch) + account suspension
+       Cloud rows:  ergaa_system_state | ergaa_suspend:<role>:<email> | ergaa_withdraw:<id>
+       ========================================================================== */
+    const GOV_LOCK_KEY = 'ergaa_system_state';
+    const GOV_SUSP_PREFIX = 'ergaa_suspend:';
+    const WD_PREFIX = 'ergaa_withdraw:';
+    const WD_REVIEW_MS = 30 * 60 * 1000;
+    const GOV_CACHE_KEY = 'ergaa_gov_cache_v1';
+    const GOV = { role: 'customer', lock: { locked: false }, suspended: null, admin: { wds: [], users: [], susp: {} } };
+    try {
+      const c = JSON.parse(localStorage.getItem(GOV_CACHE_KEY) || 'null');
+      if (c && typeof c === 'object') { GOV.lock = c.lock || GOV.lock; GOV.suspended = c.suspended || null; }
+    } catch (_) {}
+    function govSave() { try { localStorage.setItem(GOV_CACHE_KEY, JSON.stringify({ lock: GOV.lock, suspended: GOV.suspended })); } catch (_) {} }
+    function govEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function govMe() {
+      try {
+        const e = GOV.role === 'admin' ? (state.admin && state.admin.email) : (state.user && state.user.email);
+        return String(e || '').trim().toLowerCase();
+      } catch (_) { return ''; }
+    }
+    function govFmtLeft(ms) {
+      const t = Math.max(0, Math.floor(ms / 1000));
+      return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    }
+    async function govListPrefix(prefix, limit = 500) {
+      const qs = [
+        `email=like.${encodeURIComponent(prefix + '%')}&select=*&limit=${limit}`,
+        `user_email=like.${encodeURIComponent(prefix + '%')}&select=*&limit=${limit}`
+      ];
+      let lastErr = null;
+      for (const q of qs) {
+        try {
+          const res = await rawRest(CLOUD_TABLE, q, 'GET');
+          if (res.ok && Array.isArray(res.json)) {
+            return res.json.map(r => ({
+              key: String(r.email || r.user_email || ''),
+              payload: parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records),
+              updated_at: r.updated_at || ''
+            }));
+          }
+          lastErr = new Error(`LIST ${res.status}: ${String(res.text || '').slice(0, 120)}`);
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error('List failed');
+    }
+
+    /* ---------- bottom-sheet helper (confirmations, results, inputs) ---------- */
+    function govSheet(title, bodyHtml, actions) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:rgba(5,13,36,.6);display:flex;align-items:flex-end;justify-content:center;';
+      wrap.innerHTML = '<div style="width:100%;max-width:480px;background:#fff;color:#0f172a;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3);max-height:88vh;overflow:auto;font-family:inherit">' +
+        '<div style="font-size:1.05rem;font-weight:800;margin-bottom:8px">' + title + '</div>' +
+        '<div style="font-size:.9rem;line-height:1.45">' + bodyHtml + '</div>' +
+        '<div class="gov-sheet-actions" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"></div></div>';
+      const box = wrap.querySelector('.gov-sheet-actions');
+      const close = () => { try { wrap.remove(); } catch (_) {} };
+      (actions && actions.length ? actions : [{ label: 'OK' }]).forEach(a => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = a.label;
+        const bg = a.kind === 'danger' ? '#e11d48' : a.kind === 'ok' ? '#059669' : a.kind === 'ghost' ? '#eef2f7' : '#0f2557';
+        b.style.cssText = 'flex:1;min-width:120px;border:none;border-radius:12px;padding:12px 14px;font-weight:800;font-size:.9rem;cursor:pointer;background:' + bg + ';color:' + (a.kind === 'ghost' ? '#0f172a' : '#fff');
+        b.addEventListener('click', async () => {
+          if (a.onClick) {
+            b.disabled = true;
+            try {
+              const keep = await a.onClick(wrap);
+              if (keep === false) { b.disabled = false; return; }
+            } catch (e) {
+              b.disabled = false;
+              showToast('Failed: ' + ((e && e.message) || 'error'));
+              return;
+            }
+          }
+          close();
+        });
+        box.appendChild(b);
+      });
+      document.body.appendChild(wrap);
+      return close;
+    }
+
+    /* ---------- full-screen block for customers & riders ---------- */
+    function govOverlayEl() {
+      let el = document.getElementById('govOverlay');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'govOverlay';
+        el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(5,13,36,.97);color:#fff;text-align:center;font-family:inherit;';
+        document.body.appendChild(el);
+      }
+      return el;
+    }
+    function govBlockHtml(icon, title, msg, reason, canSignOut) {
+      return '<div style="max-width:380px;width:100%"><div style="font-size:3.2rem;margin-bottom:8px">' + icon + '</div>' +
+        '<div style="font-size:1.35rem;font-weight:800;margin-bottom:8px">' + title + '</div>' +
+        '<div style="opacity:.85;line-height:1.5;margin-bottom:12px">' + msg + '</div>' +
+        (reason ? '<div style="background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:.88rem"><b>Reason:</b> ' + govEsc(reason) + '</div>' : '') +
+        '<button type="button" id="govRecheckBtn" style="width:100%;border:none;border-radius:12px;padding:13px;font-weight:800;font-size:.95rem;background:#fff;color:#0f2557;cursor:pointer;margin-bottom:8px">Check again</button>' +
+        (canSignOut ? '<button type="button" id="govSignOutBtn" style="width:100%;border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:12px;font-weight:700;background:transparent;color:#fff;cursor:pointer">Sign out</button>' : '') +
+        '</div>';
+    }
+    function govApplyUI() {
+      if (GOV.role === 'admin') { if (typeof govAdminBanner === 'function') govAdminBanner(); return; }
+      const el = govOverlayEl();
+      const me = govMe();
+      let html = '';
+      if (GOV.lock && GOV.lock.locked) {
+        html = govBlockHtml('🚧', 'System temporarily paused', 'All E Delivery services are paused for a security check. Your orders, balance and data are safe. This screen clears automatically when service resumes.', GOV.lock.reason, false);
+      } else if (me && GOV.suspended && GOV.suspended.suspended && String(GOV.suspended.email || '').toLowerCase() === me) {
+        html = govBlockHtml('⛔', 'Account suspended', 'Your account has been suspended by the platform admin. You cannot use the app until it is reinstated.', GOV.suspended.reason, true);
+      }
+      if (!html) { el.style.display = 'none'; el.innerHTML = ''; el.dataset.sig = ''; return; }
+      if (el.dataset.sig !== html) {
+        el.innerHTML = html;
+        el.dataset.sig = html;
+        const re = el.querySelector('#govRecheckBtn');
+        if (re) re.addEventListener('click', () => { re.textContent = 'Checking…'; govRefresh().finally(() => { re.textContent = 'Check again'; }); });
+        const so = el.querySelector('#govSignOutBtn');
+        if (so) so.addEventListener('click', () => { try { state.user = null; if (state.online !== undefined) state.online = false; saveLocal(); } catch (_) {} location.reload(); });
+      }
+      el.style.display = 'flex';
+    }
+    async function govRefresh() {
+      if (GOV.role === 'admin') return;
+      const me = govMe();
+      const myKey = me ? GOV_SUSP_PREFIX + GOV.role + ':' + me : '';
+      try {
+        const [lock, susp] = await Promise.all([
+          cloudGetRow(GOV_LOCK_KEY),
+          myKey ? cloudGetRow(myKey) : Promise.resolve(null)
+        ]);
+        GOV.lock = (lock && typeof lock === 'object') ? lock : { locked: false };
+        GOV.suspended = (susp && typeof susp === 'object' && susp.suspended) ? susp : null;
+        govSave();
+      } catch (_) { /* offline: keep the last known state so a lock stays in force */ }
+      govApplyUI();
+    }
+
+    /* ---------- boot ---------- */
+    function govBoot() {
+      govApplyUI();
+      if (GOV.role === 'admin') {
+        govAdminWire(); govAdminRender(); govAdminRefresh();
+        setInterval(govAdminRefresh, 15000);
+      } else {
+        govRefresh();
+        setInterval(govRefresh, 15000);
+      }
+      window.addEventListener('online', () => { if (GOV.role === 'admin') govAdminRefresh(); else govRefresh(); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (GOV.role === 'admin') govAdminRefresh(); else govRefresh(); } });
+    }
+    const __govEnter = enterApp;
+    enterApp = function () { const r = __govEnter.apply(this, arguments); try { if (GOV.role === 'admin') { govAdminRender(); govAdminRefresh(); } else govRefresh(); } catch (_) {} return r; };
+    govBoot();
 
   </script>
 
