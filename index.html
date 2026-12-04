@@ -613,6 +613,18 @@
     }
 
   </style>
+    <style>
+      html.has-session #authScreen { display: none !important; }
+      html.has-session #appShell { display: block; }
+    </style>
+    <script>
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('ergaa_delivery_customer_v4') || 'null');
+          if (s && s.user && s.user.email) document.documentElement.classList.add('has-session');
+        } catch (e) {}
+      })();
+    </script>
 </head>
 <body>
 
@@ -993,7 +1005,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v44</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v46</span> ›</span>
           </div>
         </div>
       </section>
@@ -1521,8 +1533,29 @@
       }
     } catch (_) {}
 
+    let __profilePushTimer = null;
+    function queueCloudProfileSync() {
+      if (!state || !state.user || !state.user.email) return;
+      if (__profilePushTimer) clearTimeout(__profilePushTimer);
+      __profilePushTimer = setTimeout(async () => {
+        try {
+          const em = String(state.user.email).trim().toLowerCase();
+          await cloudUpsertRow('ergaa_customer:' + em, {
+            user: state.user,
+            passwordHash: state.user.passwordHash || '',
+            city: state.city || '',
+            address: state.address || '',
+            settings: state.settings || {},
+            orders: Array.isArray(state.orders) ? state.orders : [],
+            updatedAt: Date.now()
+          });
+        } catch (_) {}
+      }, 450);
+    }
+
     function saveLocal() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      queueCloudProfileSync();
     }
 
     function getLocalAccounts() {
@@ -1611,11 +1644,25 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       const chip = document.getElementById('cloudSyncChip');
       if (chip) chip.classList.add('spinning');
       try {
-        // 1. Pull Admin-published Store Catalog
-        const [remoteCatalog, remotePayCfg] = await Promise.all([
+        // 1. Pull Admin-published Store Catalog, Payment Config & Customer Cross-Device Profile
+        const myProfKey = (state.user && state.user.email) ? ('ergaa_customer:' + String(state.user.email).trim().toLowerCase()) : '';
+        const [remoteCatalog, remotePayCfg, remoteCustProf] = await Promise.all([
           cloudGetRow(CATALOG_FEED_KEY).catch(() => null),
-          cloudGetRow(PAYMENT_INFO_KEY).catch(() => null)
+          cloudGetRow(PAYMENT_INFO_KEY).catch(() => null),
+          myProfKey ? cloudGetRow(myProfKey).catch(() => null) : Promise.resolve(null)
         ]);
+        if (remoteCustProf && typeof remoteCustProf === 'object') {
+          if (remoteCustProf.city && !state.city) state.city = remoteCustProf.city;
+          if (remoteCustProf.address && !state.address) state.address = remoteCustProf.address;
+          if (Array.isArray(remoteCustProf.orders)) {
+            const localIds = new Set((state.orders || []).map(x => x && x.id));
+            remoteCustProf.orders.forEach(ro => {
+              if (ro && ro.id && !localIds.has(ro.id)) {
+                state.orders.push(ro);
+              }
+            });
+          }
+        }
         if (remotePayCfg && typeof remotePayCfg === 'object') {
           paymentAccountsConfig = Object.assign(paymentAccountsConfig, remotePayCfg);
           renderSelectedPaymentAccountBox();
@@ -2697,6 +2744,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       saveLocal();
       window.__customerSyncOpenedToastShown = false;
       document.getElementById('appShell').classList.remove('active');
+      document.documentElement.classList.remove('has-session');
       document.getElementById('authScreen').classList.remove('hidden');
       showToast('Signed out');
     });
@@ -2705,12 +2753,18 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // NAVIGATION & INITIALIZATION
     // =========================================================================
     function switchTab(tabName) {
+      const valid = ["browse", "cart", "orders", "settings"];
+      const targetTab = valid.includes(tabName) ? tabName : 'browse';
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      const panel = document.getElementById('tab-' + tabName);
-      const nav = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+      const panel = document.getElementById('tab-' + targetTab);
+      const nav = document.querySelector(`.nav-btn[data-tab="${targetTab}"]`);
       if (panel) panel.classList.add('active');
       if (nav) nav.classList.add('active');
+      if (typeof state === 'object' && state) {
+        state.activeTab = targetTab;
+        if (typeof saveLocal === 'function') saveLocal();
+      }
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -2873,6 +2927,8 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     });
 
     function enterApp() {
+      const __restoreTab = (typeof state === 'object' && state && state.activeTab) ? state.activeTab : 'browse';
+      switchTab(__restoreTab);
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.add('active');
 
@@ -2921,7 +2977,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v44')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v46')) {
             reg.update().catch(() => {});
           }
         });
@@ -2932,7 +2988,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v44';
+    const APP_BUILD = 'v46';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -3479,6 +3535,58 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       setInterval(() => {
         if (document.visibilityState === 'visible') checkShutdownAndSuspension();
       }, 15000);
+    })();
+
+  
+    // BK Ledger cross-device sync & scroll-persistence lifecycle
+    (function initBkStyleCrossDeviceLifecycle() {
+      const SCROLL_KEY = 'ergaa_customer_scroll_v1';
+      let scrollRestored = false;
+
+      function saveScrollPos() {
+        try {
+          const tab = (typeof state === 'object' && state && state.activeTab) ? state.activeTab : '';
+          sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ tab, y: window.scrollY }));
+        } catch (_) {}
+      }
+
+      function restoreScrollOnce() {
+        if (scrollRestored) return;
+        scrollRestored = true;
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || 'null');
+          const curTab = (typeof state === 'object' && state && state.activeTab) ? state.activeTab : '';
+          if (saved && saved.tab === curTab && saved.y > 0) {
+            requestAnimationFrame(() => window.scrollTo(0, saved.y));
+          }
+        } catch (_) {}
+      }
+
+      window.addEventListener('pagehide', saveScrollPos);
+      window.addEventListener('online', () => {
+        if ((typeof state === 'object' && state && (state.admin || state.user))) {
+          syncCustomerAndOrders(true);
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          saveScrollPos();
+        } else if (document.visibilityState === 'visible') {
+          if (typeof state === 'object' && state && (state.admin || state.user)) {
+            syncCustomerAndOrders(true);
+          }
+        }
+      });
+
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && navigator.onLine !== false) {
+          if (typeof state === 'object' && state && (state.admin || state.user)) {
+            syncCustomerAndOrders(true);
+          }
+        }
+      }, 8000);
+
+      setTimeout(restoreScrollOnce, 120);
     })();
 
   </script>
