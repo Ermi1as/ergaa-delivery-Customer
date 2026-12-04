@@ -1,4 +1,48 @@
 {
+  "v41": [
+    "Added 560px parcel photo quality, 64px thumbnails with full-screen tap viewer, published-change catalog sync, and emergency shutdown / suspension screens"
+  ],
+  "v39": [
+    "Updated Supabase project URL to https://drzgtgrhldctydidlcsn.supabase.co and publishable key to sb_publishable_FRdhjEa-VoLlfwFDXmG3tw_0P5fJ5yg"
+  ],
+  "v38": [
+    "Added low-data connection resilience: 22s timeout, automatic retry, queued non-overlapping syncs, and auto-sync on reconnect"
+  ],
+  "v37": [
+    "Updated Supabase project URL to https://nfovqqytoursqrnxflkn.supabase.co and publishable key to sb_publishable__UyEJEEjRK8m4z4qCKGqnA_CFLt0Y5i"
+  ],
+  "v36": [
+    "Updated Supabase publishable API key to sb_publishable_rUhThrNnTqf5DCqrQuXh3Q_ZZPLwIVv across all apps"
+  ],
+  "v35": [
+    "Added Awaiting Admin Approval order status and timeline step after rider acceptance"
+  ],
+  "v34": [
+    "Replaced Synced text badge with circular sync icon button and showed 'Synced' notice once on app open or manual tap"
+  ],
+  "v33": [
+    "Fixed version badge to v33, collapsed store menus behind an Open button, and added 1-5 star Rider Rating after delivery receipt"
+  ],
+  "v32": [
+    "Standardized brand name 'E Delivery' across all languages",
+    "Added Telebirr & CBE payment account number and name card at checkout",
+    "Laid out categories in a clean multi-row grid and made order receipts tap-to-expand by ERG- ID"
+  ],
+  "v31": [
+    "Replaced the word Ergaa with the letter E and regenerated the full package"
+  ],
+  "v30": [
+    "Restored Account, Settings, and Preferences DOM nodes so all buttons and navigation tabs work properly"
+  ],
+  "v29": [
+    "Updated live support chat status to show 'Agent is live' instead of owner name"
+  ],
+  "v28": [
+    "Removed Auto-Capture SMS toggle and SMS capture code"
+  ],
+  "v27": [
+    "Removed Auto-Capture SMS setting and handler across the apps"
+  ],
   "v26": [
     "Fixed Supabase order query wildcard (%) and case-insensitive customer order sync across apps"
   ],

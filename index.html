@@ -993,7 +993,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v38</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v41</span> ›</span>
           </div>
         </div>
       </section>
@@ -1141,8 +1141,8 @@
     // =========================================================================
     // RESILIENT SUPABASE SYNC ENGINE FOR `ergaa-delivery_user_data`
     // =========================================================================
-    const SUPABASE_URL = 'https://nfovqqytoursqrnxflkn.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable__UyEJEEjRK8m4z4qCKGqnA_CFLt0Y5i';
+    const SUPABASE_URL = 'https://drzgtgrhldctydidlcsn.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_FRdhjEa-VoLlfwFDXmG3tw_0P5fJ5yg';
     const CLOUD_TABLE = 'ergaa-delivery_user_data';
     const ORDER_PREFIX = 'ergaa_ord:';
     const ORDERS_FEED_KEY = 'ergaa_orders_feed';
@@ -1166,6 +1166,7 @@
     }
 
     // Low-data & slow-connection resilient fetch helper (20s timeout + automatic retry + backoff)
+    const __origRawRest = rawRest;
     let __lowDataSyncInFlight = false;
     let __consecutiveSyncFailures = 0;
 
@@ -1185,6 +1186,40 @@
       }
     }
 
+    rawRest = async function(table, queryStr, method = 'GET', bodyObj = null, extraHeaders = {}) {
+      const safeTable = encodeURIComponent(table);
+      const url = `${SUPABASE_URL}/rest/v1/${safeTable}${queryStr ? '?' + queryStr : ''}`;
+      const opts = {
+        method,
+        headers: sbHeaders(extraHeaders)
+      };
+      if (bodyObj !== null && method !== 'GET' && method !== 'HEAD') {
+        opts.body = JSON.stringify(bodyObj);
+      }
+      let lastErr = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await fetchWithLowDataTimeout(url, opts, 22000);
+          const txt = await res.text().catch(() => '');
+          let json = null;
+          try { json = txt ? JSON.parse(txt) : null; } catch (_) {}
+          if (!res.ok) {
+            const msg = (json && (json.message || json.hint || json.error_description)) || txt || `HTTP ${res.status}`;
+            throw new Error(`${String(table).toUpperCase()} ${res.status}: ${msg}`);
+          }
+          __consecutiveSyncFailures = 0;
+          return json;
+        } catch (e) {
+          lastErr = e;
+          if (attempt === 0) {
+            await new Promise(r => setTimeout(r, 900));
+          }
+        }
+      }
+      __consecutiveSyncFailures = Math.min(6, __consecutiveSyncFailures + 1);
+      const reason = (lastErr && lastErr.message) ? lastErr.message : 'Low data / connection stalled';
+      throw new Error(`Low data / network stalled (${reason})`);
+    };
 
     window.addEventListener('online', () => {
       if (state.admin || state.user) { syncCustomerAndOrders(true).catch(() => {}); }
@@ -1200,32 +1235,23 @@
     async function rawRest(table, queryStr, method = 'GET', bodyObj = null, extraHeaders = {}) {
       const safeTable = encodeURIComponent(table);
       const url = `${SUPABASE_URL}/rest/v1/${safeTable}${queryStr ? '?' + queryStr : ''}`;
-      const opts = { method, headers: sbHeaders(extraHeaders) };
+      const opts = {
+        method,
+        headers: sbHeaders(extraHeaders)
+      };
       if (bodyObj !== null && method !== 'GET' && method !== 'HEAD') {
         opts.body = JSON.stringify(bodyObj);
       }
-      // Always resolves to { ok, status, text, json } for HTTP replies (callers rely on this shape).
-      // Only genuine network failures / timeouts throw. One retry for network errors and 5xx.
-      let lastErr = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const res = await fetchWithLowDataTimeout(url, opts, 22000);
-          const txt = await res.text().catch(() => '');
-          let json = null;
-          try { json = txt ? JSON.parse(txt) : null; } catch (_) {}
-          if (res.status >= 500 && attempt === 0) {
-            await new Promise(r => setTimeout(r, 900));
-            continue;
-          }
-          __consecutiveSyncFailures = 0;
-          return { ok: res.ok, status: res.status, text: txt, json };
-        } catch (e) {
-          lastErr = e;
-          if (attempt === 0) await new Promise(r => setTimeout(r, 900));
-        }
+      let res;
+      try {
+        res = await fetch(url, opts);
+      } catch (e) {
+        throw new Error(`Network unreachable (${(e && e.message) || 'fetch failed'})`);
       }
-      __consecutiveSyncFailures = Math.min(6, __consecutiveSyncFailures + 1);
-      throw new Error(`Network unreachable (${(lastErr && lastErr.message) || 'fetch failed'})`);
+      const txt = await res.text().catch(() => '');
+      let json = null;
+      try { json = txt ? JSON.parse(txt) : null; } catch (_) {}
+      return { ok: res.ok, status: res.status, text: txt, json };
     }
 
     function parsePayloadValue(raw) {
@@ -1243,7 +1269,7 @@
       if (!res.ok) {
         const q2 = `user_email=eq.${encodeURIComponent(rowKey)}&select=*&limit=1`;
         const res2 = await rawRest(CLOUD_TABLE, q2, 'GET');
-        if (!res2.ok) throw new Error(`GET ${res2.status}: ${String(res2.text || '').slice(0, 180)}`);
+        if (!res2.ok) throw new Error(`GET ${res.status}: ${res.text.slice(0, 180)}`);
         res = res2;
       }
       if (!Array.isArray(res.json) || !res.json.length) return null;
@@ -1293,7 +1319,7 @@
         { 'Prefer': 'return=representation' }
       );
       if (!postRes.ok) {
-        throw new Error(`SAVE ${postRes.status}: ${String(postRes.text || '').slice(0, 190)}`);
+        throw new Error(`SAVE ${postRes.status}: ${postRes.text.slice(0, 190)}`);
       }
       return Array.isArray(postRes.json) ? postRes.json[0] : postRes.json;
     }
@@ -1301,7 +1327,7 @@
     async function cloudDeleteRow(rowKey) {
       const q = `email=eq.${encodeURIComponent(rowKey)}`;
       const res = await rawRest(CLOUD_TABLE, q, 'DELETE');
-      if (!res.ok) throw new Error(`DELETE ${res.status}: ${String(res.text || '').slice(0, 150)}`);
+      if (!res.ok) throw new Error(`DELETE ${res.status}: ${res.text.slice(0, 150)}`);
     }
 
     async function cloudListAllRows() {
@@ -1310,7 +1336,7 @@
       if (!res.ok) {
         res = await rawRest(CLOUD_TABLE, 'select=*&limit=300', 'GET');
       }
-      if (!res.ok) throw new Error(`LIST ${res.status}: ${String(res.text || '').slice(0, 160)}`);
+      if (!res.ok) throw new Error(`LIST ${res.status}: ${res.text.slice(0, 160)}`);
       return (Array.isArray(res.json) ? res.json : []).map(r => ({
         user_email: r.email || r.user_email || '',
         payload: parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records),
@@ -1331,7 +1357,7 @@
           if (res.ok && Array.isArray(res.json)) {
             rows = rows.concat(res.json);
           } else if (!res.ok) {
-            lastErr = new Error(`ORDERS ${res.status}: ${String(res.text || '').slice(0, 180)}`);
+            lastErr = new Error(`ORDERS ${res.status}: ${res.text.slice(0, 180)}`);
           }
         } catch (e) {
           lastErr = e;
@@ -1640,8 +1666,12 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
           renderSelectedPaymentAccountBox();
         }
         if (remoteCatalog && Array.isArray(remoteCatalog.stores) && remoteCatalog.stores.length) {
-          state.catalog = remoteCatalog.stores;
-          renderStores();
+          const pubTs = Number(remoteCatalog.updatedAt || 0);
+          if (!silent || pubTs !== Number(window.__lastSyncedCatalogTs || 0) || !Array.isArray(state.catalog) || !state.catalog.length) {
+            window.__lastSyncedCatalogTs = pubTs;
+            state.catalog = remoteCatalog.stores;
+            renderStores();
+          }
         }
 
         // 2. Fetch all atomic order rows from Supabase
@@ -1891,7 +1921,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
     let searchQuery = '';
 
 
-    function compressImageFileToDataUrl(file, maxDim = 320, quality = 0.76) {
+    function compressImageFileToDataUrl(file, maxDim = 560, quality = 0.80) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type || !file.type.startsWith('image/')) {
           reject(new Error('Please select a valid image file'));
@@ -1981,7 +2011,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
           <div class="store-card" style="padding:13px 15px;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
               <div data-toggle-store="${st.id}" style="display:flex; align-items:center; gap:10px; min-width:0; flex:1; cursor:pointer;">
-                ${st.image ? `<img src="${st.image}" alt="${st.name}" style="width:44px;height:44px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />` : `<div style="width:40px;height:40px;border-radius:11px;background:#eef4ff;color:var(--navy-800);display:grid;place-items:center;font-weight:800;flex-shrink:0;">🏪</div>`}
+                ${st.image ? `<img src="${st.image}" alt="${st.name}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);" />` : `<div style="width:40px;height:40px;border-radius:11px;background:#eef4ff;color:var(--navy-800);display:grid;place-items:center;font-weight:800;flex-shrink:0;">🏪</div>`}
                 <div style="min-width:0;">
                   <div class="store-name" style="font-size:0.98rem;">${st.name}</div>
                   <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">★ ${st.rating || '4.9'} • ${itemCount} item${itemCount === 1 ? '' : 's'}</div>
@@ -2305,7 +2335,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
 
             <div data-receipt-details="${o.id}" style="display:${isExpanded ? 'block' : 'none'}; margin-top:11px; padding-top:11px; border-top:1px solid #e2e8f0;">
               <div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px;">${toEthiopianDateTime(o.createdAt)}</div>
-              <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
+              <div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;">${(o.items || []).filter(i => i.image).map(i => `<img src="${i.image}" alt="${i.name}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`).join('')}</div>
               <div style="font-size:0.84rem; font-weight:600; color:var(--text); margin-bottom:6px;">${itemsSummary}</div>
               <div style="font-size:0.77rem; color:var(--muted);">📍 ${o.address}</div>
               <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">💳 ${o.paymentMethod}${o.paymentRef ? ' (' + o.paymentRef + ')' : ''} • <strong>${money(o.total)}</strong></div>
@@ -2912,7 +2942,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     setInterval(() => { if ((state.admin || state.user) && document.visibilityState === 'visible' && navigator.onLine !== false) { syncCustomerAndOrders(true); } }, 18000);
 
     if (state.user && state.user.email) {
-      setTimeout(() => enterApp(), 0);
+      enterApp();
     }
   
     // Tap the sync chip to retry immediately and display exact reason if Offline Mode persists
@@ -2934,7 +2964,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v38')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v41')) {
             reg.update().catch(() => {});
           }
         });
@@ -2945,7 +2975,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v40';
+    const APP_BUILD = 'v41';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');
@@ -3385,165 +3415,6 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       }
     }, 30000);
 
-  
-    /* ==========================================================================
-       GOVERNANCE: emergency shutdown (kill switch) + account suspension
-       Cloud rows:  ergaa_system_state | ergaa_suspend:<role>:<email> | ergaa_withdraw:<id>
-       ========================================================================== */
-    const GOV_LOCK_KEY = 'ergaa_system_state';
-    const GOV_SUSP_PREFIX = 'ergaa_suspend:';
-    const WD_PREFIX = 'ergaa_withdraw:';
-    const WD_REVIEW_MS = 30 * 60 * 1000;
-    const GOV_CACHE_KEY = 'ergaa_gov_cache_v1';
-    const GOV = { role: 'customer', lock: { locked: false }, suspended: null, admin: { wds: [], users: [], susp: {} } };
-    try {
-      const c = JSON.parse(localStorage.getItem(GOV_CACHE_KEY) || 'null');
-      if (c && typeof c === 'object') { GOV.lock = c.lock || GOV.lock; GOV.suspended = c.suspended || null; }
-    } catch (_) {}
-    function govSave() { try { localStorage.setItem(GOV_CACHE_KEY, JSON.stringify({ lock: GOV.lock, suspended: GOV.suspended })); } catch (_) {} }
-    function govEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-    function govMe() {
-      try {
-        const e = GOV.role === 'admin' ? (state.admin && state.admin.email) : (state.user && state.user.email);
-        return String(e || '').trim().toLowerCase();
-      } catch (_) { return ''; }
-    }
-    function govFmtLeft(ms) {
-      const t = Math.max(0, Math.floor(ms / 1000));
-      return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-    }
-    async function govListPrefix(prefix, limit = 500) {
-      const qs = [
-        `email=like.${encodeURIComponent(prefix + '%')}&select=*&limit=${limit}`,
-        `user_email=like.${encodeURIComponent(prefix + '%')}&select=*&limit=${limit}`
-      ];
-      let lastErr = null;
-      for (const q of qs) {
-        try {
-          const res = await rawRest(CLOUD_TABLE, q, 'GET');
-          if (res.ok && Array.isArray(res.json)) {
-            return res.json.map(r => ({
-              key: String(r.email || r.user_email || ''),
-              payload: parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records),
-              updated_at: r.updated_at || ''
-            }));
-          }
-          lastErr = new Error(`LIST ${res.status}: ${String(res.text || '').slice(0, 120)}`);
-        } catch (e) { lastErr = e; }
-      }
-      throw lastErr || new Error('List failed');
-    }
-
-    /* ---------- bottom-sheet helper (confirmations, results, inputs) ---------- */
-    function govSheet(title, bodyHtml, actions) {
-      const wrap = document.createElement('div');
-      wrap.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:rgba(5,13,36,.6);display:flex;align-items:flex-end;justify-content:center;';
-      wrap.innerHTML = '<div style="width:100%;max-width:480px;background:#fff;color:#0f172a;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3);max-height:88vh;overflow:auto;font-family:inherit">' +
-        '<div style="font-size:1.05rem;font-weight:800;margin-bottom:8px">' + title + '</div>' +
-        '<div style="font-size:.9rem;line-height:1.45">' + bodyHtml + '</div>' +
-        '<div class="gov-sheet-actions" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"></div></div>';
-      const box = wrap.querySelector('.gov-sheet-actions');
-      const close = () => { try { wrap.remove(); } catch (_) {} };
-      (actions && actions.length ? actions : [{ label: 'OK' }]).forEach(a => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = a.label;
-        const bg = a.kind === 'danger' ? '#e11d48' : a.kind === 'ok' ? '#059669' : a.kind === 'ghost' ? '#eef2f7' : '#0f2557';
-        b.style.cssText = 'flex:1;min-width:120px;border:none;border-radius:12px;padding:12px 14px;font-weight:800;font-size:.9rem;cursor:pointer;background:' + bg + ';color:' + (a.kind === 'ghost' ? '#0f172a' : '#fff');
-        b.addEventListener('click', async () => {
-          if (a.onClick) {
-            b.disabled = true;
-            try {
-              const keep = await a.onClick(wrap);
-              if (keep === false) { b.disabled = false; return; }
-            } catch (e) {
-              b.disabled = false;
-              showToast('Failed: ' + ((e && e.message) || 'error'));
-              return;
-            }
-          }
-          close();
-        });
-        box.appendChild(b);
-      });
-      document.body.appendChild(wrap);
-      return close;
-    }
-
-    /* ---------- full-screen block for customers & riders ---------- */
-    function govOverlayEl() {
-      let el = document.getElementById('govOverlay');
-      if (!el) {
-        el = document.createElement('div');
-        el.id = 'govOverlay';
-        el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(5,13,36,.97);color:#fff;text-align:center;font-family:inherit;';
-        document.body.appendChild(el);
-      }
-      return el;
-    }
-    function govBlockHtml(icon, title, msg, reason, canSignOut) {
-      return '<div style="max-width:380px;width:100%"><div style="font-size:3.2rem;margin-bottom:8px">' + icon + '</div>' +
-        '<div style="font-size:1.35rem;font-weight:800;margin-bottom:8px">' + title + '</div>' +
-        '<div style="opacity:.85;line-height:1.5;margin-bottom:12px">' + msg + '</div>' +
-        (reason ? '<div style="background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:.88rem"><b>Reason:</b> ' + govEsc(reason) + '</div>' : '') +
-        '<button type="button" id="govRecheckBtn" style="width:100%;border:none;border-radius:12px;padding:13px;font-weight:800;font-size:.95rem;background:#fff;color:#0f2557;cursor:pointer;margin-bottom:8px">Check again</button>' +
-        (canSignOut ? '<button type="button" id="govSignOutBtn" style="width:100%;border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:12px;font-weight:700;background:transparent;color:#fff;cursor:pointer">Sign out</button>' : '') +
-        '</div>';
-    }
-    function govApplyUI() {
-      if (GOV.role === 'admin') { if (typeof govAdminBanner === 'function') govAdminBanner(); return; }
-      const el = govOverlayEl();
-      const me = govMe();
-      let html = '';
-      if (GOV.lock && GOV.lock.locked) {
-        html = govBlockHtml('🚧', 'System temporarily paused', 'All E Delivery services are paused for a security check. Your orders, balance and data are safe. This screen clears automatically when service resumes.', GOV.lock.reason, false);
-      } else if (me && GOV.suspended && GOV.suspended.suspended && String(GOV.suspended.email || '').toLowerCase() === me) {
-        html = govBlockHtml('⛔', 'Account suspended', 'Your account has been suspended by the platform admin. You cannot use the app until it is reinstated.', GOV.suspended.reason, true);
-      }
-      if (!html) { el.style.display = 'none'; el.innerHTML = ''; el.dataset.sig = ''; return; }
-      if (el.dataset.sig !== html) {
-        el.innerHTML = html;
-        el.dataset.sig = html;
-        const re = el.querySelector('#govRecheckBtn');
-        if (re) re.addEventListener('click', () => { re.textContent = 'Checking…'; govRefresh().finally(() => { re.textContent = 'Check again'; }); });
-        const so = el.querySelector('#govSignOutBtn');
-        if (so) so.addEventListener('click', () => { try { state.user = null; if (state.online !== undefined) state.online = false; saveLocal(); } catch (_) {} location.reload(); });
-      }
-      el.style.display = 'flex';
-    }
-    async function govRefresh() {
-      if (GOV.role === 'admin') return;
-      const me = govMe();
-      const myKey = me ? GOV_SUSP_PREFIX + GOV.role + ':' + me : '';
-      try {
-        const [lock, susp] = await Promise.all([
-          cloudGetRow(GOV_LOCK_KEY),
-          myKey ? cloudGetRow(myKey) : Promise.resolve(null)
-        ]);
-        GOV.lock = (lock && typeof lock === 'object') ? lock : { locked: false };
-        GOV.suspended = (susp && typeof susp === 'object' && susp.suspended) ? susp : null;
-        govSave();
-      } catch (_) { /* offline: keep the last known state so a lock stays in force */ }
-      govApplyUI();
-    }
-
-    /* ---------- boot ---------- */
-    function govBoot() {
-      govApplyUI();
-      if (GOV.role === 'admin') {
-        govAdminWire(); govAdminRender(); govAdminRefresh();
-        setInterval(govAdminRefresh, 15000);
-      } else {
-        govRefresh();
-        setInterval(govRefresh, 15000);
-      }
-      window.addEventListener('online', () => { if (GOV.role === 'admin') govAdminRefresh(); else govRefresh(); });
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (GOV.role === 'admin') govAdminRefresh(); else govRefresh(); } });
-    }
-    const __govEnter = enterApp;
-    enterApp = function () { const r = __govEnter.apply(this, arguments); try { if (GOV.role === 'admin') { govAdminRender(); govAdminRefresh(); } else govRefresh(); } catch (_) {} return r; };
-    govBoot();
-
   </script>
 
     <script>
@@ -3552,6 +3423,87 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
       }
-    </script>
+    
+    (function initCustomerOverlaysAndPhotoViewer() {
+      const modal = document.getElementById('fullPhotoModal');
+      const imgEl = document.getElementById('fullPhotoImg');
+      const closeBtn = document.getElementById('closeFullPhotoBtn');
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+      }
+      if (modal) {
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+      }
+      document.addEventListener('click', (e) => {
+        const t = e.target;
+        if (t && t.tagName === 'IMG' && t.src && !t.closest('#fullPhotoModal')) {
+          const inCardOrItem = t.closest('.order-card, .store-card, .item-row, [data-order-id], [data-store-id]');
+          if (inCardOrItem) {
+            if (imgEl) imgEl.src = t.src;
+            if (modal) modal.style.display = 'flex';
+          }
+        }
+      });
+
+      async function checkShutdownAndSuspension() {
+        try {
+          const [sh, susp] = await Promise.all([
+            cloudGetRow('ergaa_system_shutdown_state').catch(() => null),
+            cloudGetRow('ergaa_suspended_accounts').catch(() => null)
+          ]);
+          const shOv = document.getElementById('systemShutdownOverlay');
+          const shTxt = document.getElementById('systemShutdownReasonText');
+          if (shOv) {
+            if (sh && sh.active) {
+              if (shTxt) shTxt.textContent = sh.reason || 'Operations are temporarily paused by Admin.';
+              shOv.style.display = 'flex';
+            } else {
+              shOv.style.display = 'none';
+            }
+          }
+          const suspOv = document.getElementById('accountSuspendedOverlay');
+          const suspTxt = document.getElementById('accountSuspendedReasonText');
+          const curEmail = state && state.user && state.user.email ? String(state.user.email).trim().toLowerCase() : '';
+          const map = susp && (susp.accounts || susp);
+          if (suspOv) {
+            if (curEmail && map && map[curEmail] && map[curEmail].suspended) {
+              if (suspTxt) suspTxt.textContent = map[curEmail].reason || 'Account suspended by Admin.';
+              suspOv.style.display = 'flex';
+            } else {
+              suspOv.style.display = 'none';
+            }
+          }
+        } catch (_) {}
+      }
+
+      setTimeout(checkShutdownAndSuspension, 800);
+      setInterval(() => {
+        if (document.visibilityState === 'visible') checkShutdownAndSuspension();
+      }, 15000);
+    })();
+
+  </script>
+
+    <div id="fullPhotoModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.94);align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:12px;">
+      <img id="fullPhotoImg" src="" alt="Full View" style="max-width:100%;max-height:80vh;border-radius:14px;object-fit:contain;box-shadow:0 12px 32px rgba(0,0,0,0.5);" />
+      <button type="button" id="closeFullPhotoBtn" style="padding:10px 22px;border-radius:999px;border:none;background:#ffffff;color:#0f172a;font-weight:800;cursor:pointer;">Close</button>
+    </div>
+
+    <div id="systemShutdownOverlay" style="display:none;position:fixed;inset:0;z-index:9998;background:#0f172a;color:#ffffff;align-items:center;justify-content:center;padding:24px;text-align:center;">
+      <div style="max-width:380px;">
+        <div style="font-size:2.4rem;margin-bottom:10px;">🚨</div>
+        <h2 style="margin:0 0 8px;font-size:1.3rem;">System temporarily paused</h2>
+        <p id="systemShutdownReasonText" style="margin:0;color:#cbd5e1;font-size:0.92rem;">Operations are temporarily paused by Admin. Please check back shortly.</p>
+      </div>
+    </div>
+
+    <div id="accountSuspendedOverlay" style="display:none;position:fixed;inset:0;z-index:9997;background:#1e1b4b;color:#ffffff;align-items:center;justify-content:center;padding:24px;text-align:center;">
+      <div style="max-width:380px;">
+        <div style="font-size:2.4rem;margin-bottom:10px;">⛔</div>
+        <h2 style="margin:0 0 8px;font-size:1.3rem;">Account suspended</h2>
+        <p id="accountSuspendedReasonText" style="margin:0;color:#e2e8f0;font-size:0.92rem;">Your account has been suspended.</p>
+      </div>
+    </div>
+
 </body>
 </html>
