@@ -1,4 +1,7 @@
 {
+  "v42": [
+    "Fixed 'Offline: Cannot read properties of undefined (reading slice)' by removing duplicate rawRest override and adding null-safe error text handling"
+  ],
   "v41": [
     "Added 560px parcel photo quality, 64px thumbnails with full-screen tap viewer, published-change catalog sync, and emergency shutdown / suspension screens"
   ],
