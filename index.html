@@ -1005,7 +1005,7 @@
               </div>
               <span class="settings-name" data-i18n="checkForUpdates">Check for Updates</span>
             </div>
-            <span class="settings-right"><span id="appVersionLabel">v47</span> ›</span>
+            <span class="settings-right"><span id="appVersionLabel">v48</span> ›</span>
           </div>
         </div>
       </section>
@@ -1731,17 +1731,19 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         }
         if (!window.__customerSyncOpenedToastShown || !silent) {
           window.__customerSyncOpenedToastShown = true;
-          showToast('Synced');
+          showToast('Account synced');
         }
         /* silent sync */
       } catch (err) {
-        lastSyncError = err && err.message ? err.message : 'Network error';
+        lastSyncError = (err && err.message) ? err.message : 'Server unreachable or request failed';
         if (chip) {
           chip.classList.remove('synced', 'spinning');
           chip.classList.add('offline');
-          chip.title = 'Offline: ' + lastSyncError;
+          chip.title = 'Sync failed: ' + lastSyncError;
         }
-        /* silent sync */
+        if (!silent && typeof showToast === 'function') {
+          showToast('Sync failed: ' + lastSyncError);
+        }
       }
     }
 
@@ -2964,9 +2966,21 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
       if (!chip) return;
       chip.style.cursor = 'pointer';
       chip.addEventListener('click', async () => {
-        await syncCustomerAndOrders(false);
-        if (lastSyncError) {
-          showToast('Offline: ' + lastSyncError);
+        lastSyncError = '';
+        __lowDataSyncInFlight = false;
+        chip.classList.remove('offline');
+        chip.classList.add('spinning');
+        try {
+          await syncCustomerAndOrders(false);
+          if (lastSyncError) {
+            showToast('Sync failed: ' + lastSyncError);
+          }
+        } catch (e) {
+          const reason = (e && e.message) ? e.message : (lastSyncError || 'Unable to reach Supabase');
+          lastSyncError = reason;
+          chip.classList.remove('synced', 'spinning');
+          chip.classList.add('offline');
+          showToast('Sync failed: ' + reason);
         }
       });
       new MutationObserver(() => { chip.title = lastSyncError || ''; })
@@ -2977,7 +2991,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v47')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v48')) {
             reg.update().catch(() => {});
           }
         });
@@ -2988,7 +3002,7 @@ document.getElementById('backupCsvRow').addEventListener('click', () => {
     // =========================================================================
     // CHECK FOR UPDATES (Silent update when newer version exists, else latest msg)
     // =========================================================================
-    const APP_BUILD = 'v47';
+    const APP_BUILD = 'v48';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
     (function () {
       const el = document.getElementById('appVersionLabel');

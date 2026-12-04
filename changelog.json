@@ -1,4 +1,10 @@
 {
+  "v48": [
+    "Updated circular sync button to show 'Account synced' on success or exact failure reason when sync fails"
+  ],
+  "v47": [
+    "Aligned build with Admin v46 and Provider v46 for cross-app sync"
+  ],
   "v46": [
     "Adopted BK Ledger cross-device cloud profile/order sync, network-first Service Worker, zero-flash session boot, and scroll-position persistence"
   ],
