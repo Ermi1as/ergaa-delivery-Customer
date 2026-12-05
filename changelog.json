@@ -1,4 +1,7 @@
 {
+  "v53": [
+    "Added 'Updated to v53 / What's new:' release notes dialog, added a Refresh button directly on the Check for Updates row, and automatically returns to the Home screen on refresh without going back to login."
+  ],
   "v52": [
     "Added automatic 24-hour deletion of delivered orders from Supabase and history lists, plus 'Remove Pending Withdrawals & Reset' controls in Admin and Rider apps"
   ],
