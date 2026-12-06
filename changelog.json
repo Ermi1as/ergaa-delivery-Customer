@@ -1,4 +1,7 @@
 {
+  "v64": [
+    "Fixed the dead buttons: a missing Settings element crashed start-up and blocked every handler after it. Orders are now created atomically and Cancel / Received / Not Received / Rating use conflict-safe updates, so they no longer erase Admin approval or rider progress. Order rows use tiny thumbnails (much faster sync), incremental polling, unique order ids, and the app now obeys Admin Emergency Shutdown, Account Suspension and Announcements."
+  ],
   "v63": [
     "Fixed mobile/APK touch hit-testing on the bottom navigation bar and screen overlays by removing fixed-bar backdrop-filter GPU lock, adding direct touchend tab switching, and keeping all 6 Admin tabs on one single row."
   ],

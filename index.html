@@ -1689,11 +1689,20 @@
       let flushed = 0;
       for (const k of keys) {
         const entry = q[k];
-        if (!entry || entry.payload === undefined) {
-          clearPendingWrite(k);
-          continue;
-        }
+        if (!entry) { clearPendingWrite(k); continue; }
         try {
+          if (k.startsWith(ORDER_PREFIX)) {
+            if (entry.patch) {
+              const r = await cloudPatchOrder(k.slice(ORDER_PREFIX.length), entry.patch);
+              if (r && r.queued) continue;          // still offline
+              clearPendingWrite(k); flushed++;
+            } else if (entry.payload) {
+              await cloudCreateOrderIfAbsent(entry.payload);   // never overwrite a live order with an old snapshot
+              clearPendingWrite(k); flushed++;
+            } else { clearPendingWrite(k); }
+            continue;
+          }
+          if (entry.payload === undefined) { clearPendingWrite(k); continue; }
           await cloudUpsertRowDirect(k, entry.payload);
           clearPendingWrite(k);
           flushed++;
@@ -1731,20 +1740,135 @@
       }));
     }
 
-    async function cloudFetchAllOrders() {
-      const patterns = [
-        `email=like.${encodeURIComponent(ORDER_PREFIX + '%')}&select=*&order=updated_at.desc&limit=500`,
-        `user_email=like.${encodeURIComponent(ORDER_PREFIX + '%')}&select=*&order=updated_at.desc&limit=500`
+    // ---------------------------------------------------------------------
+    // ORDER SYNC (v-fix): incremental polling, atomic creates, compare-and-swap patches
+    // ---------------------------------------------------------------------
+    const __orderCache = new Map();          // id -> order payload (merged view of cloud)
+    let __orderCacheStamp = 0;               // newest updated_at (ms) seen from cloud
+    let __orderLastFull = 0;                 // last time we pulled the complete list
+    const ORDER_FULL_REFRESH_MS = 90 * 1000; // periodic full pull catches deletions / clock skew
+    const ORDER_OVERLAP_MS = 10 * 60 * 1000; // incremental window overlap (device clock skew safety)
+
+    function __normOrderEmails(o) {
+      if (!o || typeof o !== 'object') return o;
+      if (o.customerEmail) o.customerEmail = String(o.customerEmail).trim().toLowerCase();
+      if (o.providerEmail) o.providerEmail = String(o.providerEmail).trim().toLowerCase();
+      return o;
+    }
+
+    function __isNetworkError(err) {
+      return /Network unreachable|timed out|Failed to fetch|blocked/i.test(String((err && err.message) || err || ''));
+    }
+
+    async function cloudGetRowFull(rowKey) {
+      const q = `email=eq.${encodeURIComponent(rowKey)}&select=*&limit=1`;
+      const res = await rawRest(CLOUD_TABLE, q, 'GET');
+      if (!res.ok) throw new Error(formatCloudHttpError(res.status, res.text));
+      if (!Array.isArray(res.json) || !res.json.length) return null;
+      const row = res.json[0];
+      return {
+        payload: parsePayloadValue(row.payload !== null && row.payload !== undefined ? row.payload : row.records),
+        updated_at: row.updated_at || ''
+      };
+    }
+
+    // Insert a brand-new order ONLY if the id is free. Never overwrites an existing (newer) row.
+    async function cloudCreateOrderIfAbsent(orderObj) {
+      if (!orderObj || !orderObj.id) return { created: false };
+      __normOrderEmails(orderObj);
+      const key = ORDER_PREFIX + orderObj.id;
+      const nowIso = new Date().toISOString();
+      const bodies = [
+        { email: key, user_email: key, payload: orderObj, updated_at: nowIso },
+        { email: key, payload: orderObj, updated_at: nowIso },
+        { email: key, records: orderObj, updated_at: nowIso }
       ];
+      let last = null;
+      for (const body of bodies) {
+        const res = await rawRest(CLOUD_TABLE, 'on_conflict=email', 'POST', [body],
+          { 'Prefer': 'return=representation,resolution=ignore-duplicates' });
+        if (res.ok) {
+          const created = Array.isArray(res.json) ? res.json.length > 0 : true;
+          if (created) { __orderCache.set(orderObj.id, Object.assign({}, orderObj)); clearPendingWrite(key); }
+          return { created };
+        }
+        last = res;
+        if (res.status === 401 || res.status === 403 || res.status === 404) break;
+      }
+      throw new Error(formatCloudHttpError((last && last.status) || 0, (last && last.text) || ''));
+    }
+
+    // Read-modify-write with optimistic concurrency. `change` = plain object (shallow merge)
+    // or function(order). `guard(order)` may return a reason string to abort.
+    async function cloudPatchOrder(orderId, change, guard) {
+      const key = ORDER_PREFIX + orderId;
+      try {
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const row = await cloudGetRowFull(key);
+          if (!row || !row.payload || typeof row.payload !== 'object') return { ok: false, reason: 'not_found' };
+          const base = Object.assign({}, row.payload);
+          if (typeof guard === 'function') {
+            const why = guard(base);
+            if (why) { __orderCache.set(orderId, Object.assign({}, base)); return { ok: false, reason: String(why), order: base }; }
+          }
+          const readStamp = base.updatedAt;
+          if (typeof change === 'function') change(base); else Object.assign(base, change);
+          __normOrderEmails(base);
+          base.updatedAt = Math.max(Date.now(), Number(readStamp || 0) + 1);
+          const cond = (readStamp === undefined || readStamp === null)
+            ? 'payload->>updatedAt=is.null'
+            : 'payload->>updatedAt=eq.' + encodeURIComponent(String(readStamp));
+          const res = await rawRest(CLOUD_TABLE, `email=eq.${encodeURIComponent(key)}&${cond}`, 'PATCH',
+            { payload: base, updated_at: new Date().toISOString() }, { 'Prefer': 'return=representation' });
+          if (res.ok) {
+            if (Array.isArray(res.json) && res.json.length) {
+              __orderCache.set(orderId, Object.assign({}, base));
+              clearPendingWrite(key);
+              return { ok: true, order: base };
+            }
+            await new Promise(r => setTimeout(r, 120 + Math.random() * 180));
+            continue; // somebody else wrote between our read and write: retry on fresh data
+          }
+          // Server rejected the conditional filter: degrade to plain read-merge-write
+          await cloudUpsertRowDirect(key, base);
+          __orderCache.set(orderId, Object.assign({}, base));
+          clearPendingWrite(key);
+          return { ok: true, order: base };
+        }
+        return { ok: false, reason: 'conflict' };
+      } catch (err) {
+        if (typeof change !== 'function' && __isNetworkError(err)) {
+          try {
+            const q = loadPendingWrites();
+            const prev = (q[key] && q[key].patch) || {};
+            q[key] = { patch: Object.assign({}, prev, change), queuedAt: Date.now() };
+            localStorage.setItem(PENDING_WRITES_KEY, JSON.stringify(q));
+          } catch (_) {}
+          return { ok: true, queued: true };
+        }
+        throw err;
+      }
+    }
+
+    async function cloudFetchAllOrders() {
+      const now = Date.now();
+      const needFull = !__orderLastFull || (now - __orderLastFull) > ORDER_FULL_REFRESH_MS || !__orderCacheStamp;
       let rows = [];
       let lastErr = null;
       let anySuccess = false;
+      const likeQ = 'like.' + encodeURIComponent(ORDER_PREFIX + '%');
+      const sinceQ = needFull ? '' : '&updated_at=gt.' + encodeURIComponent(new Date(__orderCacheStamp - ORDER_OVERLAP_MS).toISOString());
+      const patterns = [
+        `email=${likeQ}${sinceQ}&select=*&order=updated_at.desc&limit=500`,
+        `user_email=${likeQ}${sinceQ}&select=*&order=updated_at.desc&limit=500`
+      ];
       for (const q of patterns) {
         try {
           const res = await rawRest(CLOUD_TABLE, q, 'GET');
           if (res.ok && Array.isArray(res.json)) {
             anySuccess = true;
             rows = rows.concat(res.json);
+            if (res.json.length || !needFull) break; // both columns hold the same key – ask the 2nd only if the 1st found nothing on a full pull
           } else if (!res.ok) {
             lastErr = new Error(formatCloudHttpError(res.status, res.text));
           }
@@ -1752,7 +1876,7 @@
           lastErr = e;
         }
       }
-      if (!anySuccess) {
+      if (!anySuccess && needFull) {
         try {
           const allRows = await cloudListAllRows();
           anySuccess = true;
@@ -1767,40 +1891,122 @@
           if (!rows.length && !lastErr) lastErr = e;
         }
       }
-      if (!anySuccess && !rows.length && lastErr) {
-        throw lastErr;
+      if (!anySuccess) {
+        if (lastErr) throw lastErr;
       }
-      const map = new Map();
+
+      const seenIds = new Set();
       rows.forEach(r => {
         const p = parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records);
+        if (r.updated_at) {
+          const ts = Date.parse(r.updated_at);
+          if (ts && ts > __orderCacheStamp) __orderCacheStamp = ts;
+        }
         if (p && typeof p === 'object' && p.id) {
-          if (p.customerEmail) p.customerEmail = String(p.customerEmail).trim().toLowerCase();
-          if (p.providerEmail) p.providerEmail = String(p.providerEmail).trim().toLowerCase();
-          const prev = map.get(p.id);
+          __normOrderEmails(p);
+          seenIds.add(p.id);
+          const prev = __orderCache.get(p.id);
           if (!prev || Number(p.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
-            map.set(p.id, Object.assign({}, prev || {}, p));
+            __orderCache.set(p.id, Object.assign({}, p));   // newer row REPLACES (no stale-field resurrection)
           }
         }
       });
+      if (needFull && anySuccess) {
+        // full pull: anything not returned has been deleted in the cloud
+        Array.from(__orderCache.keys()).forEach(id => { if (!seenIds.has(id)) __orderCache.delete(id); });
+        __orderLastFull = now;
+      }
+
+      const out = new Map(__orderCache);
       const pending = loadPendingWrites();
       Object.keys(pending).forEach(k => {
-        if (k.startsWith(ORDER_PREFIX) && pending[k] && pending[k].payload && pending[k].payload.id) {
-          const lp = pending[k].payload;
-          const prev = map.get(lp.id);
-          if (!prev || Number(lp.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
-            map.set(lp.id, Object.assign({}, prev || {}, lp));
-          }
+        if (!k.startsWith(ORDER_PREFIX) || !pending[k]) return;
+        const id = k.slice(ORDER_PREFIX.length);
+        if (pending[k].patch && out.has(id)) {
+          out.set(id, Object.assign({}, out.get(id), pending[k].patch));       // optimistic offline view
+        } else if (pending[k].payload && pending[k].payload.id && !out.has(pending[k].payload.id)) {
+          out.set(pending[k].payload.id, Object.assign({}, pending[k].payload)); // order created offline
         }
       });
-      return Array.from(map.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      return Array.from(out.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
 
+    // Safe replacement for the old "overwrite the whole row" helper: only ever creates.
     async function cloudSaveSingleOrder(orderObj) {
       if (!orderObj || !orderObj.id) return;
-      if (orderObj.customerEmail) orderObj.customerEmail = String(orderObj.customerEmail).trim().toLowerCase();
-      if (orderObj.providerEmail) orderObj.providerEmail = String(orderObj.providerEmail).trim().toLowerCase();
-      orderObj.updatedAt = Date.now();
-      await cloudUpsertRow(ORDER_PREFIX + orderObj.id, orderObj);
+      await cloudCreateOrderIfAbsent(orderObj);
+    }
+
+
+    // =========================================================================
+    // ADMIN CONTROL FEEDS — Emergency Shutdown, Account Suspension, Broadcast Announcements
+    // (Admin Control Center publishes these rows; this app now actually honours them.)
+    // =========================================================================
+    const __CTRL_ROLE = 'customer';
+    const __CTRL_KEYS = ['ergaa_system_shutdown_state', 'ergaa_suspended_accounts', 'ergaa_announcement_feed'];
+
+    function __ctrlOverlay(id, icon, title, message) {
+      let el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement('div');
+        el.id = id;
+        el.style.cssText = 'position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,13,36,0.94);';
+        el.innerHTML = '<div style="width:100%;max-width:380px;background:#fff;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 22px 48px rgba(0,0,0,.45);">' +
+          '<div data-i style="font-size:2.2rem;margin-bottom:8px;"></div>' +
+          '<div data-t style="font-size:1.1rem;font-weight:800;color:#091738;margin-bottom:8px;"></div>' +
+          '<div data-m style="font-size:0.88rem;color:#475569;line-height:1.5;white-space:pre-wrap;"></div>' +
+          '<button type="button" data-r style="margin-top:16px;width:100%;border:none;border-radius:13px;padding:12px;background:#0f2557;color:#fff;font-weight:700;font-size:0.9rem;cursor:pointer;">Check again</button></div>';
+        document.body.appendChild(el);
+        el.querySelector('[data-r]').addEventListener('click', () => { checkLiveAnnouncements(true).catch(() => {}); });
+      }
+      el.querySelector('[data-i]').textContent = icon;
+      el.querySelector('[data-t]').textContent = title;
+      el.querySelector('[data-m]').textContent = message;
+      el.style.display = 'flex';
+    }
+    function __ctrlHide(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
+
+    async function checkLiveAnnouncements(force) {
+      const q = `email=in.(${__CTRL_KEYS.map(k => encodeURIComponent(k)).join(',')})&select=*`;
+      const res = await rawRest(CLOUD_TABLE, q, 'GET');
+      if (!res.ok || !Array.isArray(res.json)) return;
+      const rows = {};
+      res.json.forEach(r => { rows[String(r.email || r.user_email || '')] = parsePayloadValue(r.payload !== null && r.payload !== undefined ? r.payload : r.records); });
+
+      // 1) Emergency shutdown
+      const sh = rows['ergaa_system_shutdown_state'];
+      if (sh && sh.active) {
+        __ctrlOverlay('ctrlShutdownOverlay', '⛔', 'Service temporarily paused', sh.reason || 'E Delivery is paused by the administrator. Please try again shortly.');
+        return;
+      }
+      __ctrlHide('ctrlShutdownOverlay');
+
+      // 2) Account suspension (keyed by lowercase email)
+      const me = String((state.user && state.user.email) || '').trim().toLowerCase();
+      const susp = rows['ergaa_suspended_accounts'];
+      const map = (susp && susp.accounts && typeof susp.accounts === 'object') ? susp.accounts : (susp || {});
+      const mine = me && map[me];
+      if (mine && mine.suspended !== false) {
+        __ctrlOverlay('ctrlSuspendOverlay', '🚫', 'Account suspended', mine.reason || 'Your account has been suspended by the administrator. Contact E Delivery support.');
+        return;
+      }
+      __ctrlHide('ctrlSuspendOverlay');
+
+      // 3) Broadcast announcement (once per announcement id)
+      const an = rows['ergaa_announcement_feed'];
+      if (an && an.id && an.active !== false && (an.audience === 'all' || !an.audience || an.audience === __CTRL_ROLE)) {
+        let seen = '';
+        try { seen = localStorage.getItem('ergaa_seen_announcement_' + __CTRL_ROLE) || ''; } catch (_) {}
+        if (force || seen !== an.id) {
+          try { localStorage.setItem('ergaa_seen_announcement_' + __CTRL_ROLE, an.id); } catch (_) {}
+          showLiquidAlert(an.message || '', an.title || 'E Delivery Announcement', '📢');
+          try {
+            if ('Notification' in window && Notification.permission === 'granted' && state.settings && state.settings.pushEnabled) {
+              new Notification(an.title || 'E Delivery Announcement', { body: an.message || '' });
+            }
+          } catch (_) {}
+        }
+      }
     }
 
     // Automatic 24-hour retention cleanup for delivered orders in database & local history
@@ -2199,10 +2405,12 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         // 3. Push any local customer orders that are newer or not yet in cloud
         for (let i = 0; i < state.orders.length; i++) {
           const lo = state.orders[i];
-          const ro = remoteById.get(lo.id);
-          if (!ro || (lo.updatedAt || 0) > (ro.updatedAt || 0)) {
-            await cloudSaveSingleOrder(lo);
-            remoteById.set(lo.id, lo);
+          if (!lo || !lo.id) continue;
+          if (!remoteById.has(lo.id) && !isDeliveredOrderExpired(lo) && lo.status !== 'delivered') {
+            try {
+              const r = await cloudCreateOrderIfAbsent(lo);   // atomic: never overwrites rider/admin progress
+              remoteById.set(lo.id, lo);
+            } catch (_) { /* stays local, retried next sync */ }
           }
         }
 
@@ -2755,6 +2963,29 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
     });
     renderSelectedPaymentAccountBox();
 
+    function shrinkImageDataUrl(dataUrl, maxDim = 72, quality = 0.55) {
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== 'string') return resolve('');
+        if (!dataUrl.startsWith('data:')) return resolve(dataUrl.length < 400 ? dataUrl : '');
+        if (dataUrl.length < 6000) return resolve(dataUrl);
+        const img = new Image();
+        const timer = setTimeout(() => resolve(''), 2500);
+        img.onload = () => {
+          clearTimeout(timer);
+          try {
+            const r = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * r));
+            c.height = Math.max(1, Math.round(img.height * r));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', quality));
+          } catch (_) { resolve(''); }
+        };
+        img.onerror = () => { clearTimeout(timer); resolve(''); };
+        img.src = dataUrl;
+      });
+    }
+
     // Place Order -> Syncs straight to E Service Provider App via Supabase
     document.getElementById('placeOrderBtn').addEventListener('click', async () => {
       if (!state.cart.length) return;
@@ -2774,7 +3005,7 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
 
       const handoverPin = String(Math.floor(1000 + Math.random() * 9000));
       const order = {
-        id: 'ERG-' + Date.now().toString().slice(-6),
+        id: 'ERG-' + Date.now().toString().slice(-6) + Math.random().toString(36).slice(2, 4).toUpperCase(),
         handoverPin,
         customerEmail: String(state.user.email || '').trim().toLowerCase(),
         customerName: state.user.name,
@@ -2797,6 +3028,9 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         updatedAt: Date.now()
       };
 
+      // Tiny thumbnails only: full base64 pictures made every order row (and every poll) megabytes big
+      order.items = await Promise.all(order.items.map(async (it) => Object.assign({}, it, { image: await shrinkImageDataUrl(it.image) })));
+
       state.orders.unshift(order);
       state.cart = [];
       state.address = address;
@@ -2805,7 +3039,13 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
       renderCart();
       renderOrders();
       switchTab('orders');
-      showToast('Order placed!');
+      try {
+        await cloudCreateOrderIfAbsent(order);
+        showToast('Order placed!');
+      } catch (err) {
+        savePendingWrite(ORDER_PREFIX + order.id, order);
+        showToast('Order saved – will send automatically when online (' + ((err && err.message) || 'network') + ')');
+      }
       await syncCustomerAndOrders(true);
       if (typeof syncSupportChatThread === 'function') { syncSupportChatThread(false).catch(() => {}); }
       refreshAgentPresenceOnly();
@@ -2945,11 +3185,19 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         btn.addEventListener('click', async () => {
           const ord = state.orders.find(x => x.id === btn.dataset.cancelOrd);
           if (!ord || ord.status !== 'pending') return;
-          ord.status = 'cancelled';
-          ord.updatedAt = Date.now();
-          saveLocal();
-          renderOrders();
-          showToast('Order cancelled');
+          try {
+            const r = await cloudPatchOrder(ord.id, { status: 'cancelled', cancelledAt: Date.now() },
+              (o) => (o.status !== 'pending' ? 'already_taken' : ''));
+            if (!r.ok) {
+              showToast(r.reason === 'already_taken' ? 'A rider already accepted – it can no longer be cancelled' : 'Could not cancel order');
+              await syncCustomerAndOrders(true);
+              return;
+            }
+            Object.assign(ord, r.order || { status: 'cancelled' });
+            saveLocal();
+            renderOrders();
+            showToast('Order cancelled');
+          } catch (err) { showToast('Cancel failed: ' + ((err && err.message) || 'network error')); }
           await syncCustomerAndOrders(true);
         });
       });
@@ -2958,14 +3206,13 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         btn.addEventListener('click', async () => {
           const ord = state.orders.find(x => x.id === btn.dataset.confirmReceived);
           if (!ord) return;
-          ord.customerReceiptStatus = 'received';
+          const patch = { customerReceiptStatus: 'received', disputed: false, customerClaimNotReceived: false, customerReceivedAt: Date.now() };
+          Object.assign(ord, patch);
           window.__expandedCustomerReceipts[ord.id] = true;
-          ord.disputed = false;
-          ord.customerClaimNotReceived = false;
-          ord.updatedAt = Date.now();
           saveLocal();
           renderOrders();
-          showToast('Thank you! Delivery receipt confirmed');
+          try { await cloudPatchOrder(ord.id, patch); showToast('Thank you! Delivery receipt confirmed'); }
+          catch (err) { showToast('Saved on phone – cloud sync failed: ' + ((err && err.message) || 'network')); }
           await syncCustomerAndOrders(true);
         });
       });
@@ -2988,13 +3235,12 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
           const stars = Number(window.__draftRiderStars?.[oid] || 5);
           const revInp = wrap.querySelector(`[data-rider-review-input="${oid}"]`);
           const review = revInp ? revInp.value.trim() : '';
-          ord.riderRating = stars;
-          ord.riderReview = review;
-          ord.riderRatedAt = Date.now();
-          ord.updatedAt = Date.now();
+          const ratingPatch = { riderRating: stars, riderReview: review, riderRatedAt: Date.now() };
+          Object.assign(ord, ratingPatch);
           saveLocal();
           renderOrders();
-          showToast(`Rated ${ord.providerName || 'Rider'} ${stars}/5 ★`);
+          try { await cloudPatchOrder(ord.id, ratingPatch); showToast(`Rated ${ord.providerName || 'Rider'} ${stars}/5 ★`); }
+          catch (err) { showToast('Rating saved on phone – cloud sync failed'); }
           await syncCustomerAndOrders(true);
         });
       });
@@ -3003,14 +3249,18 @@ document.getElementById('pinStatusVal').textContent = state.settings.pinCode ? '
         btn.addEventListener('click', async () => {
           const ord = state.orders.find(x => x.id === btn.dataset.notReceived);
           if (!ord) return;
-          ord.customerReceiptStatus = 'not_received';
-          ord.customerClaimNotReceived = true;
-          ord.disputed = true;
-          ord.disputeNote = 'Customer reported item NOT received after rider marked delivered';
-          ord.updatedAt = Date.now();
+          const dispPatch = {
+            customerReceiptStatus: 'not_received',
+            customerClaimNotReceived: true,
+            disputed: true,
+            disputeNote: 'Customer reported item NOT received after rider marked delivered',
+            disputedAt: Date.now()
+          };
+          Object.assign(ord, dispPatch);
           saveLocal();
           renderOrders();
-          showToast('Reported to Admin! Our team will verify immediately');
+          try { await cloudPatchOrder(ord.id, dispPatch); showToast('Reported to Admin! Our team will verify immediately'); }
+          catch (err) { showToast('Saved on phone – cloud sync failed: ' + ((err && err.message) || 'network')); }
           await syncCustomerAndOrders(true);
         });
       });
@@ -3140,8 +3390,9 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
       showToast('CSV backup downloaded');
     });
 
-    const csvFileInput = document.getElementById('csvFileInput');
-    document.getElementById('restoreCsvRow').addEventListener('click', () => csvFileInput.click());
+    const csvFileInput = document.getElementById('csvFileInput') || document.createElement('input');
+    const __restoreCsvRowEl = document.getElementById('restoreCsvRow');
+    if (__restoreCsvRowEl) __restoreCsvRowEl.addEventListener('click', () => csvFileInput.click());
     csvFileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -3544,7 +3795,7 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         regs.forEach(reg => {
-          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v63')) {
+          if (reg.active && reg.active.scriptURL && !reg.active.scriptURL.includes('v64')) {
             reg.update().catch(() => {});
           }
         });
@@ -3555,7 +3806,7 @@ const __bakCsvEl = document.getElementById('backupCsvRow'); if (__bakCsvEl) __ba
     // =========================================================================
     // CHECK FOR UPDATES & REFRESH (Shows "Updated to vX / What's new:" dialog)
     // =========================================================================
-    const APP_BUILD = 'v63';
+    var APP_BUILD = 'v64';
     function buildNum(v) { return parseInt(String(v || '').replace(/\D/g, ''), 10) || 0; }
 
     function showUpdateNotesModal(titleText, notesText) {
